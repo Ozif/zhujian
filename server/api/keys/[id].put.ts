@@ -19,6 +19,6 @@ export default defineEventHandler(async (event) => {
   }
 
   db.prepare('UPDATE ai_keys SET status = ? WHERE id = ?').run(status, id)
-  writeAudit(auth.id, status === 'revoked' ? 'revoke_key' : 'enable_key', id, getRequestIp(event))
+  writeAudit(auth.id, status === 'revoked' ? 'revoke_key' : 'enable_key', id, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

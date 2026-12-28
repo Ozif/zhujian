@@ -19,6 +19,6 @@ export default defineEventHandler((event) => {
     // 人已删除，名下密钥不能再用来访问站点
     db.prepare("UPDATE ai_keys SET status = 'revoked' WHERE admin_id = ? AND status != 'revoked'").run(id)
   })()
-  writeAudit(auth.id, 'delete_admin', target.name, getRequestIp(event))
+  writeAudit(auth.id, 'delete_admin', target.name, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

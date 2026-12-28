@@ -18,6 +18,6 @@ export default defineEventHandler(async (event) => {
   getDb().prepare('INSERT INTO ai_keys(id, admin_id, name, key_hash, key_preview, scopes, status, created_at) VALUES(?,?,?,?,?,?,?,?)')
     .run(id, auth.id, name, keyHash, `${plain.slice(0, 6)}…${plain.slice(-4)}`, scopes, 'active', Date.now())
 
-  writeAudit(auth.id, 'create_key', name, getRequestIp(event))
+  writeAudit(auth.id, 'create_key', name, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true, id, key: plain }
 })

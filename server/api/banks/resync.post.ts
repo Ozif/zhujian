@@ -6,6 +6,6 @@ export default defineEventHandler((event) => {
 
   const report = syncIndexFromDataDir(getDb(), DATA_ROOT, true)
 
-  writeAudit(auth.id, 'resync_index', `新增 ${report.added.length} · 更新 ${report.updated.length} · 清除 ${report.removed.length}`, getRequestIp(event))
+  writeAudit(auth.id, 'resync_index', `新增 ${report.added.length} · 更新 ${report.updated.length} · 清除 ${report.removed.length}`, getRequestIp(event), auth.viaApiKey === true)
   return report
 })

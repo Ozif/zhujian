@@ -109,8 +109,8 @@ set NODE_ENV=production
 ## 目录速览
 
 ```text
-app/          前端：pages（8 页）· components（24 个）· composables（10 个）· layouts · middleware · assets/css · utils
-server/       接口：api/（31 个）· routes/（.well-known 清单）· utils/（10 个数据层文件）
+app/          前端：pages（8 页）· components（26 个）· composables（10 个）· layouts · middleware · assets/css · utils
+server/       接口：api/（36 个）· routes/（.well-known 清单）· utils/（11 个数据层文件）
 shared/       前后端共用：WebMCP 的 19 个工具定义
 scripts/      migrate.ts（建库）· gen-design-css.mjs（生成样式）· check-webmcp.ts（WebMCP 自检）
 data/         运行时数据（index.db、题库 JSON、知识点 PDF、安装包、会话密钥）
@@ -122,6 +122,7 @@ public/       guofeng.js（设计稿运行时）· img/（背景图 + 图标源�
 - [ ] 改掉本地超管 `admin / admin123`
 - [ ] **确认线上域名**：`nuxt.config.ts` 的 `site.url` 现在是 `https://quiz.ozif.codes`（与旧站线上代码一致；之前这里写的是 cozif、带着「待核对」）。规范链接、站点地图、`robots.txt`、分享卡片全都从它取，**域名错了比不配还糟**。如果实际是别的域名：改这里后重新构建，或部署时给进程设 `NUXT_SITE_URL=https://…`（不用重新构建，但预渲染的 `/hub` 里仍是旧域名）。测试 / 预览环境另设 `NUXT_SITE_INDEXABLE=false`，整站不收录
 - [ ] **WebMCP 在真实站点上要满足两个条件**：HTTPS（安全上下文）；Chrome / Edge 默认没开，需要注册 Origin Trial 并把令牌加进 `<head>`（`<meta http-equiv="origin-trial" content="…">`，可在 `nuxt.config.ts` 的 `app.head.meta` 里加）。不满足时代码自动空转，站点其它功能不受影响；拿 AI 密钥走 HTTP 的代理不依赖这两条
+- [ ] **WebMCP 已改为凭 AI 密钥**（2026-12-28）：浏览器里的管理类工具不再用登录会话。要在哪个浏览器上让 AI 用管理工具，就在那个浏览器登录后台 → 密钥页生成一把密钥 → 点「复制」（明文只显示这一次，同时记到本浏览器）；审计里凭密钥做的操作显示为「某某的AI助手」
 - [ ] **AI 密钥上线前确认**：密钥是 Bearer 凭据，泄露等于该管理员的接口权限；确认 nginx 不把 `Authorization` 头写进访问日志，以及站点的 CSP（如果有）不影响代理调用
 - [ ] 部署流程：`npm ci` → `npm run migrate`（或 `--from`）→ `npm run build` → 在项目根目录启动；确认 `better-sqlite3` 在服务器上编译正常。**每次更新代码后的流程**：`git pull` → `npm run build`（依赖没变不用 `npm ci`）→ `npm run migrate`（给表补列、导入新数据；幂等）→ 重启进程
 - [ ] **从旧站迁移时，版本发布数据要单独搬**（2026-12-28 线上实际踩到）：新版不读旧站的 `releases.json`，读 `releases` 表。把旧站 `data/release/apks/*` 拷到新站 `data/release/apk/`、`ota/*` 拷到 `data/release/ota/`、`releases.json` 拷到 `data/release/releases.json`，再跑一次 `npm run migrate` 才会导入；只拷文件不跑脚本，发布页是空的、已发布的手机 APP 检查更新拿不到版本号

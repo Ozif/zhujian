@@ -36,6 +36,8 @@
 
 两套 hero 的导语下方各有一个**「喜欢的可以赞赏一下」**入口（2026-12-28 用户要求），导语也按同一要求只保留「把一套套题库，写成可以慢慢翻阅的竹简。」一句。入口是个写共享状态的小字按钮（`useState('reward-open')`），打开全局的 `RewardModal`（挂在 `app.vue`）；页脚「关于」栏里的入口打开的是同一个弹窗。
 
+导语与赞赏入口之间是**公告跑马灯**（`HomeNotice`，2026-12-28 用户要求）：胶囊形色块，启用中的公告连成一条从右往左循环滚动，数据 `GET /api/notices`（服务端直出）；没有启用的公告时整块不渲染。PC 上宽 25dvw，手机占满卡片。公告在后台「公告」页签管理。
+
 **样式不对时**：先确认是哪一套 DOM（看窗口宽度与 `.home-pc` / `.home-mobile` 的 `display`），再去 `app.css` 的「首页双形态」一节。
 
 ## `hub.vue` — 学习页（100 行）
@@ -106,11 +108,12 @@
 
 ## `admin/index.vue` — 管理后台（26 行）
 
-`definePageMeta({ layout: 'admin', middleware: 'admin-auth' })`，并用 `usePageSeo({ …, noindex: true })` 禁止收录（响应头另有一道 `X-Robots-Tag`，也不进站点地图）。按 `?tab=` 渲染五个页签组件之一（默认 `bank`）：
+`definePageMeta({ layout: 'admin', middleware: 'admin-auth' })`，并用 `usePageSeo({ …, noindex: true })` 禁止收录（响应头另有一道 `X-Robots-Tag`，也不进站点地图）。按 `?tab=` 渲染六个页签组件之一（题库 / 公告 / 发布 / 密钥 / 审计 / 用户，默认 `bank`）：
 
 | `?tab=` | 组件 | 谁能看 |
 |---|---|---|
 | `bank` | `BankManager` | 所有管理员 |
+| `notice` | `NoticeManager` | 登录 |
 | `release` | `ReleaseManager` | 仅超管 |
 | `key` | `KeyManager` | 所有管理员 |
 | `audit` | `AuditTable` | 所有管理员 |

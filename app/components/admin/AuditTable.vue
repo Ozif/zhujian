@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// @description 审计页签：按管理员筛选 + 操作日志表（时间/管理员/操作/对象/IP）
+// @description 审计页签：按管理员筛选 + 操作日志表（时间/管理员/操作/对象/IP）。「管理员」一栏里，凭 AI 密钥做的操作显示为「某某的AI助手」
 // @see ../../../quiz-v2-目录树.md；DOM 平移自设计稿 #adm-tab-audit
 const { isSuper, me } = useAdmin()
 const admins = ref<any[]>([])
@@ -11,6 +11,7 @@ const ACTION_LABEL: Record<string, string> = {
   upload_pdf: '上传 PDF', delete_pdf: '删除 PDF', add_link: '添加链接', edit_link: '编辑链接', delete_link: '删除链接',
   create_release: '发布版本', create_key: '生成密钥', revoke_key: '吊销密钥', enable_key: '启用密钥',
   add_admin: '添加管理员', edit_admin: '编辑管理员', delete_admin: '删除管理员',
+  create_notice: '新建公告', edit_notice: '编辑公告', delete_notice: '删除公告',
 }
 
 async function load() { list.value = await $fetch('/api/audit', { query: filter.value ? { admin: filter.value } : {} }) }
@@ -25,7 +26,7 @@ const fmt = (ts: number) => new Date(ts).toLocaleString('zh-CN', { hour12: false
   <section class="adm-pane">
     <div class="c-page-head" style="margin-bottom:var(--gap)">
       <h1 class="c-h1">审计日志</h1>
-      <p class="c-muted c-body">所有管理端写操作自动记录。</p>
+      <p class="c-muted c-body">所有管理端写操作自动记录。管理员的 AI 助手凭 AI 密钥做的操作，记在「某某的AI助手」名下。</p>
     </div>
     <div class="adm-toolbar">
       <label class="c-field"><span class="c-label">按管理员筛选</span>

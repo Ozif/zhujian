@@ -4,8 +4,11 @@
 // data-mode（明/暗）由 nuxt.config.ts 里的首帧内联脚本按用户上次的选择设置（不能放进 htmlAttrs，原因见那里的注释）；
 // 点击切换与记忆由 public/guofeng.js 负责
 useGuofeng()
-// WebMCP 公开的只读工具：全站每页都挂（服务端渲染与不支持 WebMCP 的浏览器里自动空转，见 useWebMcp.ts）
+// WebMCP：公开工具全站每页都挂；管理类工具凭本浏览器保存的 AI 密钥（不再用登录会话）按角色挂。
+// 服务端渲染与不支持 WebMCP 的浏览器里自动空转，见 useWebMcp.ts
 useWebMcpTools()
+// 读取本浏览器记住的 WebMCP 密钥（没记住过就什么都不做；服务端渲染时空转）
+useWebMcpKey().load()
 </script>
 
 <template>

@@ -5,8 +5,11 @@
 //   - 说明书：public/.well-known/webmcp.md 给 agent 读；scripts/check-webmcp.ts 会核对它与这里的工具名一致
 // 约定沿用旧站：工具不抛错，统一返回 { content: [{ type: 'text', text }] }，text 恒为 JSON 字符串——
 //   成功 { ok: true, data }；失败 { ok: false, error: { code, message } } 且 isError: true（message 是中文原因）
-// 鉴权：工具在页面里执行，请求自动带浏览器的 cookie，由后端 requireAuth / requireSuperAdmin 把关。
-//   工具自己不做权限判断，只靠「谁在哪个页面能看到它」决定挂不挂（见 auth 字段与 useWebMcp.ts 的挂载策略）
+// 鉴权（2026-12-28 用户要求「WebMCP 一律改为用密钥来使用」）：
+//   公开工具（auth 为 public）不需要身份。管理类 / 超管类工具的请求只带 AI 密钥（请求头 Authorization: Bearer sk-…），
+//   故意不带浏览器的登录 cookie——AI 助手能做什么只取决于配置给它的那把密钥，与这个浏览器里有没有登录后台无关。
+//   密钥由浏览器端注入（setWebMcpApiKeyProvider，见 app/composables/useWebMcp.ts），后端 requireAuth / requireSuperAdmin
+//   以密钥创建者的身份与角色把关（只读密钥做写操作 → 403）。工具自己不做权限判断，只靠「这个浏览器配置了什么身份的密钥」决定挂不挂
 // 本文件不依赖 Nuxt 的自动导入（服务端、浏览器端、校验脚本都会直接引用它），只用全局 fetch
 
 /** 工具的使用门槛：public 不用登录；admin 要登录；super 仅超级管理员 */
@@ -81,25 +84,19 @@ function pickErrorMessage(data: unknown, status: number): string {
   return `接口返回 HTTP ${status}`
 }
 
+/** 管理类工具请求时带哪把 AI 密钥。由浏览器端注入（见 setWebMcpApiKeyProvider）；没人注入时返回 null，管理类工具的请求会被入口拦下 */
+let webMcpApiKey: () => string | null = () => null
+
 /**
- * @description 调用本站接口。JSON 请求体自动序列化；失败时抛 ToolError（由 defineTool 统一接住）
- * @param path 以 / 开头的站内路径
- * @param options method 请求方法；body JSON 请求体；formData 要走 multipart 时传它（如上传 PDF）
- * @returns 接口返回的 JSON（解析不出 JSON 时是原始文本）
+ * @description 注入「取 AI 密钥」的函数，只该由浏览器端的 useWebMcp.ts 调用一次
+ * @param provider 返回本地保存的密钥明文；没配置返回 null
  */
-async function apiFetch(
-  path: string,
-  options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; formData?: FormData } = {},
-): Promise<unknown> {
-  const headers: Record<string, string> = {}
-  let body: BodyInit | undefined
-  if (options.formData) {
-    body = options.formData
-  } else if (options.body !== undefined) {
-    headers['Content-Type'] = 'application/json'
-    body = JSON.stringify(options.body)
-  }
-  const res = await fetch(path, { method: options.method ?? 'GET', headers, body, credentials: 'include' })
+export function setWebMcpApiKeyProvider(provider: () => string | null): void {
+  webMcpApiKey = provider
+}
+
+/** 读完一次接口响应：能解析成 JSON 就返回 JSON，否则返回原始文本；状态码不是 2xx 时抛 ToolError */
+async function readResponse(res: Response): Promise<unknown> {
   const raw = await res.text()
   let data: unknown = null
   try {
@@ -109,6 +106,42 @@ async function apiFetch(
   }
   if (!res.ok) throw new ToolError(mapStatusToCode(res.status), pickErrorMessage(data, res.status))
   return data
+}
+
+/**
+ * @description 调用本站接口。JSON 请求体自动序列化；失败时抛 ToolError（由 defineTool 统一接住）
+ * @param path 以 / 开头的站内路径
+ * @param options method 请求方法；body JSON 请求体；formData 要走 multipart 时传它（如上传 PDF）；
+ *               auth 这把工具的身份门槛——公开工具必须显式写 'public'，其余一律凭 AI 密钥
+ * @returns 接口返回的 JSON（解析不出 JSON 时是原始文本）
+ */
+async function apiFetch(
+  path: string,
+  options: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; formData?: FormData; auth?: WebMcpAuth } = {},
+): Promise<unknown> {
+  // 没写 auth 的调用一律按「需要 AI 密钥」处理：以后新加工具忘了标 public，宁可多要一把密钥，也不会把管理接口敞开
+  const auth = options.auth ?? 'admin'
+  const method = options.method ?? 'GET'
+  const headers: Record<string, string> = {}
+  let body: BodyInit | undefined
+  if (options.formData) {
+    body = options.formData
+  } else if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(options.body)
+  }
+
+  if (auth === 'public') {
+    return readResponse(await fetch(path, { method, headers, body, credentials: 'same-origin' }))
+  }
+
+  const apiKey = webMcpApiKey()
+  if (!apiKey) {
+    throw new ToolError('UNAUTHORIZED', '这个浏览器还没有配置 AI 密钥，管理类工具不可用：请管理员在后台「密钥」页的「WebMCP 用的密钥」里保存一把密钥')
+  }
+  headers['Authorization'] = `Bearer ${apiKey}`
+  // credentials: 'omit' —— 只凭密钥，不带这个浏览器里的登录 cookie
+  return readResponse(await fetch(path, { method, headers, body, credentials: 'omit' }))
 }
 
 /** 读一个必填的字符串参数 */
@@ -191,7 +224,7 @@ function defineTool(def: {
 // ---- 几个工具共用的参数定义 ----
 const SUBJECT_PARAM = {
   type: 'string',
-  description: '科目代码：dianqi 发电厂电气部分 / falv 电力法律法规 / xiandai 线性代数 / redian 热电转换。以 list_subjects 返回的 code 为准',
+  description: '科目代码：dianqi 发电厂电气部分 / falv 电力法律法规 / xiandai 线性代数 / redian 热电转换 / sixiu 思想道德与法治 / wulianwang 物联网 / shengwuzhi 生物质 / dianlidianzi 电力电子。以 list_subjects 返回的 code 为准',
 }
 const MODE_PARAM = {
   type: 'string',
@@ -228,7 +261,7 @@ export const WEBMCP_TOOLS: WebMcpToolDef[] = [
     auth: 'public',
     http: { method: 'GET', path: '/api/subjects' },
     annotations: { readOnlyHint: true },
-    run: () => apiFetch('/api/subjects'),
+    run: () => apiFetch('/api/subjects', { auth: 'public' }),
   }),
   defineTool({
     name: 'list_banks',
@@ -248,7 +281,7 @@ export const WEBMCP_TOOLS: WebMcpToolDef[] = [
     run: (args) => {
       const subject = readString(args, 'subject')
       const mode = readEnum(args, 'mode', ['quiz', 'recite'] as const)
-      return apiFetch(`/api/banks?subject=${encodeURIComponent(subject)}&mode=${mode}`)
+      return apiFetch(`/api/banks?subject=${encodeURIComponent(subject)}&mode=${mode}`, { auth: 'public' })
     },
   }),
   defineTool({
@@ -275,7 +308,7 @@ export const WEBMCP_TOOLS: WebMcpToolDef[] = [
       const id = readString(args, 'id')
       const offset = readOptionalInt(args, 'offset', 0, Number.MAX_SAFE_INTEGER) ?? 0
       const limit = readOptionalInt(args, 'limit', 1, 500)
-      const content = (await apiFetch(`/api/banks/${encodeURIComponent(id)}`)) as { meta?: unknown; llm_prompt?: unknown; questions?: unknown[] }
+      const content = (await apiFetch(`/api/banks/${encodeURIComponent(id)}`, { auth: 'public' })) as { meta?: unknown; llm_prompt?: unknown; questions?: unknown[] }
       const questions = Array.isArray(content.questions) ? content.questions : []
       // 没传 limit 就原样返回整个题库；传了就只截一段
       const slice = limit === undefined ? questions : questions.slice(offset, offset + limit)
@@ -301,7 +334,7 @@ export const WEBMCP_TOOLS: WebMcpToolDef[] = [
     annotations: { readOnlyHint: true },
     run: (args) => {
       const bank = readObject(args, 'bank')
-      return apiFetch('/api/local-bank/validate', { method: 'POST', body: { raw: JSON.stringify(bank) } })
+      return apiFetch('/api/local-bank/validate', { method: 'POST', body: { raw: JSON.stringify(bank) }, auth: 'public' })
     },
   }),
   defineTool({
@@ -318,7 +351,7 @@ export const WEBMCP_TOOLS: WebMcpToolDef[] = [
     annotations: { readOnlyHint: true },
     run: (args) => {
       const subject = typeof args.subject === 'string' && args.subject.trim() ? args.subject.trim() : ''
-      return apiFetch(subject ? `/api/knowledge?subject=${encodeURIComponent(subject)}` : '/api/knowledge')
+      return apiFetch(subject ? `/api/knowledge?subject=${encodeURIComponent(subject)}` : '/api/knowledge', { auth: 'public' })
     },
   }),
   defineTool({
@@ -328,7 +361,7 @@ export const WEBMCP_TOOLS: WebMcpToolDef[] = [
     auth: 'public',
     http: { method: 'GET', path: '/api/releases' },
     annotations: { readOnlyHint: true },
-    run: () => apiFetch('/api/releases'),
+    run: () => apiFetch('/api/releases', { auth: 'public' }),
   }),
 
   // ===================== 二、要登录：只在后台页挂 =====================

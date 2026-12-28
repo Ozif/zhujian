@@ -9,7 +9,7 @@
 | 1 | `tokens.css` | 580 | 设计稿 `claude-base.css` + `themes/ink.css` 原样平移 | 不改 |
 | 2 | `guofeng.css` | 644 | 设计稿国风层原样平移（两稿完全一致，只放一份） | 不改 |
 | 3 | `design.css` | 650 | **自动生成**：`node scripts/gen-design-css.mjs` 从两份设计稿的 `index.html` 生成 | **不能**，改了下次生成就没了 |
-| 4 | `app.css` | 758 | 项目手写补充 | **日常改样式就改这里** |
+| 4 | `app.css` | 874 | 项目手写补充 | **日常改样式就改这里** |
 
 ### `tokens.css` — 设计变量
 
@@ -63,6 +63,8 @@
 | KaTeX | 隐藏无障碍 MathML、公式横向滚动 |
 | 后台补充（二） | PC 侧栏末尾的退出链接；**手机顶部页签栏**：外层 `.adm-tabs-top`（通栏 + 右端固定的「退出」按钮）+ 内层 `.adm-tabs-scroll`（页签在它里面横向滚动），窄屏把 `.adm-shell` 改回 `align-items: stretch`（否则纵向排列后子元素不被拉伸，页签条有多宽占多宽、把整页撑宽）；发布日志的 Markdown 排版 |
 | 滚动吸附全部去掉 | 2026-12-28 用户要求「PC端和移动端的所有滚动吸附全部去掉」。集中覆盖、放在文件最后：PC 页头 `.c-nav`、移动页头 `.topbar` 由 `sticky` 改 `relative`（保留层叠关系）；答题 / 背诵 / 知识点侧栏 `.qz-side` 改 `static`；`html` 与首页 `.snap-screen` 的 `scroll-snap` 关掉；后台页签栏 `.adm-tabs` 及其按钮的横向 `scroll-snap` 关掉；给吸顶页头让位的 `scroll-padding-top` 归零。底部 TabBar 与弹窗是 `position: fixed`，不属于吸附，没动。要恢复某一处，删掉对应的覆盖即可 |
+| 首页公告 | 胶囊形色块（圆角 999px、朱砂淡色底）+ 左端「公告」小标签 + 裁切窗口；PC 上宽 `25dvw`（用户要求，原先占满栏目太长），手机占满卡片。窗口设 `contain: inline-size`：轨道里是两份不换行的文字，不隔离会把整列撑宽。滚动由 `HomeNotice.vue` 的脚本驱动；没有 JS 时文字静止显示 |
+| 后台补充（三） | 公告页签的列表（文字在上、按钮在下，停用的变淡）；密钥页「WebMCP 用的密钥」状态行 |
 
 手机页签栏的「退出」必须放在滚动区 `.adm-tabs-scroll` **外面**：放进去的话要么得滑到最右才看得到，要么吸附在右缘时盖住底下的页签。
 

@@ -12,6 +12,6 @@ export default defineEventHandler(async (event) => {
   const delErr = item.file_path ? await deleteKnowledgePdf(item.file_path) : null
   if (delErr) throw createError({ statusCode: 500, statusMessage: delErr.message })
 
-  writeAudit(auth.id, 'delete_pdf', item.title, getRequestIp(event))
+  writeAudit(auth.id, 'delete_pdf', item.title, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

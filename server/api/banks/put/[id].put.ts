@@ -26,6 +26,6 @@ export default defineEventHandler(async (event) => {
     .run(String((bank as any).meta.title), String((bank as any).meta.source ?? ''), String((bank as any).meta.note ?? ''),
       Array.isArray((bank as any).questions) ? (bank as any).questions.length : 0, mtime, mtime, id)
 
-  writeAudit(auth.id, 'edit_bank', meta.file_name, getRequestIp(event))
+  writeAudit(auth.id, 'edit_bank', meta.file_name, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

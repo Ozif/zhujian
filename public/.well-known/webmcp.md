@@ -4,7 +4,7 @@
 
 | 方式 | 适用场景 | 鉴权 | 怎么调用 |
 |---|---|---|---|
-| **A. 浏览器内 WebMCP** | 代理能操作一个浏览器页面（如通过 Chrome DevTools MCP 在标签页里执行脚本） | 沿用页面里管理员的**登录会话** | `document.modelContext.getTools()` → `executeTool(tool, args)` |
+| **A. 浏览器内 WebMCP** | 代理能操作一个浏览器页面（如通过 Chrome DevTools MCP 在标签页里执行脚本） | 公开工具无需身份；管理类工具凭**管理员在后台配置给这个浏览器的 AI 密钥**（不用登录会话） | `document.modelContext.getTools()` → `executeTool(tool, args)` |
 | **B. HTTP + AI 密钥** | 代理只能发 HTTP 请求（脚本、MCP 服务、命令行） | 请求头 `Authorization: Bearer sk-…` | 直接调第 5 节每个工具列出的接口 |
 
 - **机器可读清单**：`/.well-known/webmcp`（或 `/.well-known/webmcp.json`）返回 JSON，含每个工具的 `inputSchema`、行为注解、所需身份与接口地址。本指南与它出自同一份定义，不会不一致。
@@ -15,24 +15,24 @@
 
 ## 1. 工具挂在哪儿、什么时候出现（方式 A 的挂载规则）
 
-WebMCP 的工具属于注册它的那个页面。本站按「**谁在哪个页面、以什么身份，才做得了这个操作**」来挂载：
+WebMCP 的工具属于注册它的那个页面。本站全部工具都在每个页面上注册，管理类工具挂不挂只看一件事：**这个浏览器里记住了哪位管理员的 AI 密钥**（管理员在后台「密钥」页生成密钥后点「复制」即记下，明文只存在那个浏览器里，不做验证；密钥被吊销后工具调用会拿到未授权并自动注销）：
 
 | 分组（清单里的 `auth`） | 工具数 | 出现在哪些页面 | 出现条件 |
 |---|---|---|---|
-| `public` 公开只读 | 6 | **全站每个页面** | 无需登录 |
-| `admin` 管理 | 11 | 仅后台页 `/admin` | 已登录管理员 |
-| `super` 仅超管 | 2 | 仅后台页 `/admin` | 以**超级管理员**登录 |
+| `public` 公开只读 | 6 | **全站每个页面** | 无需任何身份 |
+| `admin` 管理 | 11 | **全站每个页面** | 本浏览器配置了有效的 AI 密钥 |
+| `super` 仅超管 | 2 | **全站每个页面** | 配置的密钥，其创建者是**超级管理员** |
 
 所以 `getTools()` 返回空数组或缺少工具时，按下表排查，**不是 bug**：
 
 | 现象 | 原因 | 怎么办 |
 |---|---|---|
 | 返回 `[]` | 浏览器不支持 WebMCP，或页面脚本还没跑完 | 确认浏览器支持（见 2.1），等页面加载完成再试 |
-| 只有 6 个只读工具 | 不在后台页，或未登录 | 需要管理类工具时：让用户在浏览器里登录后台，再导航到 `/admin` |
-| 少了 `save_web_release`、`list_admins` | 当前登录的不是超级管理员 | 这两个工具仅超管可用，请勿尝试绕过 |
-| 工具列表变了 | 登录 / 退出、角色变化、离开后台 | 监听 `toolchange` 事件（见 2.5） |
+| 只有 6 个只读工具 | 这个浏览器没有记住 AI 密钥，或记住的密钥已被吊销 | 请管理员登录后台「密钥」页，生成一把密钥并点「复制」，然后刷新页面 |
+| 少了 `save_web_release`、`list_admins` | 配置的密钥，其创建者不是超级管理员 | 这两个工具仅超管的密钥可用，请勿尝试绕过 |
+| 工具列表变了 | 管理员保存 / 更换 / 清除了密钥，或密钥被吊销 | 监听 `toolchange` 事件（见 2.5） |
 
-工具的注册与注销完全由站点管理：退出登录时立即注销管理类工具，离开后台页时自动注销。**代理不需要、也不应该自己调用 `unregisterTool` 之类接口。**
+工具的注册与注销完全由站点管理：清除密钥或密钥失效时立即注销管理类工具。**代理不需要、也不应该自己调用 `unregisterTool` 之类接口。**
 
 ---
 
@@ -42,7 +42,7 @@ WebMCP 的工具属于注册它的那个页面。本站按「**谁在哪个页�
 
 1. **浏览器支持 WebMCP**：`document.modelContext` 存在（Chromium 系的受支持版本；需要 HTTPS 或 localhost）。先检查：`typeof document.modelContext`
 2. **在正确的页面上**：见第 1 节
-3. **已登录**（管理类工具）：请让用户自己在浏览器里完成登录。**不要向用户索要、也不要保存任何账号密码**
+3. **本浏览器记住了 AI 密钥**（管理类工具）：请管理员自己在浏览器里登录后台，到「密钥」页生成一把密钥并在弹窗里点「复制」——密钥明文只显示这一次，点「复制」的同时就记到了这个浏览器。**不要向用户索要、也不要保存任何账号密码**
 4. **你的调用环境能执行页面 JS**：例如 Chrome DevTools MCP 的 `evaluate_script`。工具在页面上下文里运行，不在你的进程里
 
 ### 2.2 三步调用
@@ -73,7 +73,7 @@ const result = await document.modelContext.executeTool(tool, { subject: 'xiandai
 | code | 含义 | 建议 |
 |---|---|---|
 | `INVALID_ARGUMENT` | 参数缺失或类型不对，工具入口就拦下了 | 对照 `inputSchema` 改参数 |
-| `UNAUTHORIZED` | 未登录、登录过期 | 请用户重新登录 |
+| `UNAUTHORIZED` | 没有配置 AI 密钥，或密钥无效 / 已吊销 | 请管理员在后台配置一把有效密钥 |
 | `FORBIDDEN` | 权限不够（如普通管理员调了超管接口） | 不要重试，告知用户 |
 | `NOT_FOUND` | 指定的 id 不存在 | 用 `list_*` 工具重新取 id |
 | `VALIDATION_FAILED` | 内容校验不通过（如题库格式错误） | `message` 里有前几条错误，逐条修 |
@@ -116,7 +116,7 @@ Content-Type: application/json
   - `upload_knowledge_pdf` → `POST /api/knowledge/file`，`multipart/form-data`，字段 `subject` + `file`（直接传 PDF 二进制，不用 base64）
   - `save_web_release` → `POST /api/releases`，`multipart/form-data`，字段 `version`、`version_name`、`notes_md`、`has_web=1`
 - `GET /api/admin/me` 带密钥可查看「这把密钥现在以谁的身份生效」。
-- **不接受密钥的接口**：生成 / 吊销 / 启用密钥，以及管理员账号的增删改——这几类只能用浏览器登录会话（一把密钥不该能再造出密钥或改动账号）。
+- **不接受密钥的接口**：生成 / 吊销 / 启用密钥，以及管理员账号的增删改——这几类不在工具清单里，走 HTTP 时也只认浏览器登录会话（一把密钥不该能再造出密钥或改动账号）。
 
 ### 3.3 示例
 
@@ -160,7 +160,7 @@ curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: applicati
 | `list_knowledge` | 列出知识点资料（PDF 与链接） | `GET /api/knowledge?subject=` |
 | `list_releases` | 列出已发布的版本（新→旧） | `GET /api/releases` |
 
-### 4.2 管理（仅后台页，需登录）
+### 4.2 管理（需配置有效的 AI 密钥）
 
 | 工具 | 作用 | 只读 | 重大 | 对应接口 |
 |---|---|---|---|---|
@@ -176,7 +176,7 @@ curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: applicati
 | `list_audit` | 查看审计日志（最近 200 条） | ✓ | | `GET /api/audit?admin=` |
 | `list_keys` | 查看 AI 密钥（只有掩码） | ✓ | | `GET /api/keys` |
 
-### 4.3 仅超级管理员（仅后台页）
+### 4.3 仅超级管理员（配置的密钥，其创建者须是超级管理员）
 
 | 工具 | 作用 | 只读 | 重大 | 对应接口 |
 |---|---|---|---|---|
@@ -427,7 +427,7 @@ curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: applicati
 ### 示例 E：通过 Chrome DevTools MCP 操作的代理（伪代码）
 
 ```text
-1. navigate_page      → https://<本站域名>/admin   （确认用户已登录）
+1. navigate_page      → https://<本站域名>/      （任意页面都有工具；管理类工具要求这个浏览器已配置 AI 密钥）
 2. evaluate_script    → const tools = await document.modelContext.getTools()
                         return tools.map(t => ({ name: t.name, description: t.description }))
 3. evaluate_script    → const tool = (await document.modelContext.getTools()).find(t => t.name === 'list_audit')
@@ -442,10 +442,10 @@ curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: applicati
 
 1. **参数从只读工具来**：`id`、`subject`、`file` 等标识符先通过 `list_*` 工具获取，不要凭空编造。
 2. **重大操作先确认**：带「重大」标记的工具会删除或覆盖数据且不可恢复。调用前向用户复述将要执行的动作，得到确认后再调。
-3. **读错误再重试**：`INVALID_ARGUMENT` / `VALIDATION_FAILED` 修正参数后重试；`UNAUTHORIZED` 请用户重新登录；`FORBIDDEN` 不要重试。
+3. **读错误再重试**：`INVALID_ARGUMENT` / `VALIDATION_FAILED` 修正参数后重试；`UNAUTHORIZED` 请管理员配置一把有效的 AI 密钥；`FORBIDDEN` 不要重试。
 4. **不碰凭据**：不要索要账号密码；方式 B 的密钥由用户在后台生成后交给你，用完不要留在日志里。
 5. **不要绕过**：只使用本指南列出的工具 / 接口；不要自己拼接其它地址，不要调用页面管理接口（注册 / 注销工具）。
-6. **写操作会记审计**：所有修改都会记入审计日志（操作人 = 当前的登录管理员或密钥的创建者）。
+6. **写操作会记审计**：所有修改都会记入审计日志；凭 AI 密钥做的操作记在「密钥创建者的姓名 + 的AI助手」名下，与本人登录操作区分开。
 
 ---
 

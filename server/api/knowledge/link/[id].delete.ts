@@ -6,6 +6,6 @@ export default defineEventHandler((event) => {
 
   const id = getRouterParam(event, 'id') ?? ''
   if (!deleteKnowledge(id)) throw createError({ statusCode: 404, statusMessage: '链接不存在' })
-  writeAudit(auth.id, 'delete_link', id, getRequestIp(event))
+  writeAudit(auth.id, 'delete_link', id, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

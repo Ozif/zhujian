@@ -19,6 +19,6 @@ export default defineEventHandler(async (event) => {
   const id = `adm_${randomBytes(5).toString('hex')}`
   getDb().prepare('INSERT INTO admins(id, name, role, status, password_hash) VALUES(?,?,?,?,?)')
     .run(id, name, role, 'active', hashPassword(password))
-  writeAudit(auth.id, 'add_admin', name, getRequestIp(event))
+  writeAudit(auth.id, 'add_admin', name, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true, id }
 })

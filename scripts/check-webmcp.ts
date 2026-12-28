@@ -6,8 +6,9 @@
 //   ① 工具定义自检：名字合法且唯一、说明非空、schema 自洽、接口方法与路径齐全
 //   ② 说明书核对：public/.well-known/webmcp.md「工具一览」里的工具名与定义完全一致（两边都不多不少）
 //   ③ 挂载 / 卸载逻辑：用一个假的 document.modelContext 跑真实的挂载函数，核对
-//      「未登录只有公开工具 / 登录后才有管理工具 / 超管才多两个 / 退出登录与作用域销毁都会注销」
-//   ④ 接口绑定：用登录态把每个工具真调一遍。写操作只对临时数据做，结束即删
+//      「没配置密钥只有公开工具 / 配了普通管理员的密钥多出管理工具 / 配了超管的密钥再多两个 / 密钥失效立即注销」
+//      （2026-12-28 起管理类工具一律凭 AI 密钥，不再看登录态）
+//   ④ 接口绑定：先验「没配密钥时管理工具被入口拦下」，再把一把临时读写密钥注入给工具，逐个真调。写操作只对临时数据做，结束即删
 //      （一份临时题库、一条临时知识点链接、一个临时 PDF）；不可逆的删除都落在这些临时数据上
 //   ⑤ 密钥鉴权与清单：临时生成只读、读写各一把 AI 密钥验证 Bearer 鉴权（结束即删），再核对 /.well-known 三个地址
 // @see ../quiz-v2-目录树.md；工具定义在 shared/utils/webmcp-tools.ts
@@ -75,18 +76,30 @@ const { effectScope, ref, nextTick } = await import('vue')
 // VueUse 在模块加载时就读 window / document / navigator，所以必须在 import 挂载函数之前把假对象装到全局
 ;(globalThis as any).window = { document: { modelContext: fakeModelContext }, navigator: { userAgent: 'node' } }
 ;(globalThis as any).document = (globalThis as any).window.document
+// 挂载函数在忘掉密钥时会清 localStorage；Node 里没有它，给一个假的
+const fakeStorage = new Map<string, string>()
+;(globalThis as any).localStorage = {
+  getItem: (k: string) => fakeStorage.get(k) ?? null,
+  setItem: (k: string, v: string) => { fakeStorage.set(k, v) },
+  removeItem: (k: string) => { fakeStorage.delete(k) },
+}
+// 挂载函数里的 useWebMcpKey 用了 Nuxt 的 useState（本脚本不在 Nuxt 里跑）：给它一个假的，按 key 存 ref，行为与客户端的 useState 一致
+const fakeStateStore = new Map<string, any>()
+;(globalThis as any).useState = (key: string, init: () => unknown) => {
+  if (!fakeStateStore.has(key)) fakeStateStore.set(key, ref(init()))
+  return fakeStateStore.get(key)
+}
 
-const { useWebMcpTools, useAdminWebMcpTools } = await import('../app/composables/useWebMcp')
-const { WEBMCP_TOOLS, WEBMCP_PUBLIC_TOOLS, WEBMCP_ADMIN_TOOLS } = await import('../shared/utils/webmcp-tools')
+const { useWebMcpTools } = await import('../app/composables/useWebMcp')
+const { WEBMCP_TOOLS, WEBMCP_PUBLIC_TOOLS, WEBMCP_ADMIN_TOOLS, setWebMcpApiKeyProvider } = await import('../shared/utils/webmcp-tools')
 
-// ---------- 让工具里的相对路径请求打到目标站点，并带上登录 cookie ----------
+// ---------- 让工具里的相对路径请求打到目标站点 ----------
+// 不再给工具的请求塞登录 cookie：管理类工具只凭 AI 密钥（由 ③ 里注入的 provider 提供），这正是要验证的行为。
+// 登录态只给脚本自己的 request() 用（生成临时密钥、吊销临时密钥）
 const realFetch = globalThis.fetch
 let cookie = ''
 globalThis.fetch = (async (input: any, init?: any) => {
-  const url = new URL(String(input), BASE + '/')
-  const headers = new Headers(init?.headers)
-  if (cookie) headers.set('cookie', cookie)
-  return realFetch(url, { ...init, headers })
+  return realFetch(new URL(String(input), BASE + '/'), init)
 }) as typeof fetch
 
 /** 直接执行某个工具（走定义里的 execute，等于真实浏览器里 executeTool 做的事） */
@@ -155,50 +168,75 @@ check(listedNames.length === allNames.length && listedNames.every(n => allNames.
 console.log('\n【③ 挂载 / 卸载逻辑（假的 document.modelContext）】')
 const publicNames = WEBMCP_PUBLIC_TOOLS.map(t => t.name).sort()
 const adminOnlyNames = WEBMCP_ADMIN_TOOLS.filter(t => t.auth === 'admin').map(t => t.name).sort()
+const allSorted = allNames.slice().sort()
 
-// 站点根组件：公开工具
+// 站点根组件：公开工具 + 管理类工具（后者看本浏览器配置了什么身份的密钥）
 const siteScope = effectScope()
 siteScope.run(() => useWebMcpTools())
-check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), 'app.vue 挂载后：只有公开工具', liveNames())
+/** 挂载函数里那份密钥状态（经上面的假 useState 创建）。{ key, name, role, error, checking } */
+const keyState = fakeStateStore.get('webmcp-key')
+// 工具发管理类请求时带哪把密钥：真实浏览器里由 useWebMcpTools 注入；脚本环境没有 import.meta.client，这里照它的写法补上
+setWebMcpApiKeyProvider(() => keyState.value.key)
 
-// 后台页：管理类工具，me 为空 = 未登录
-const me = ref<any>(null)
-const isSuper = ref(false)
-const adminScope = effectScope()
-adminScope.run(() => useAdminWebMcpTools(me, isSuper))
-check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), '后台页组件已创建但未登录：管理类工具一个都不注册', liveNames())
+check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), '根组件挂载后（没有配置密钥）：只有公开工具', liveNames())
 
-// 普通管理员登录
-me.value = { id: 'adm_test', name: '测试', role: 'admin' }
+// 配置一把普通管理员的密钥
+keyState.value = { key: 'sk-fake-admin', name: '测试', role: 'admin', error: '', checking: false }
 await nextTick()
-check(JSON.stringify(liveNames()) === JSON.stringify([...publicNames, ...adminOnlyNames].sort()), '普通管理员登录后：多出管理工具，但没有超管工具', liveNames())
+check(JSON.stringify(liveNames()) === JSON.stringify([...publicNames, ...adminOnlyNames].sort()), '配置了普通管理员的密钥：多出管理工具，但没有超管工具', liveNames())
 
-// 升为超管
-isSuper.value = true
+// 换成超级管理员的密钥
+keyState.value = { key: 'sk-fake-super', name: '测试', role: 'super_admin', error: '', checking: false }
 await nextTick()
-check(JSON.stringify(liveNames()) === JSON.stringify(allNames.slice().sort()), '超级管理员登录后：全部工具都在', liveNames())
+check(JSON.stringify(liveNames()) === JSON.stringify(allSorted), '配置了超级管理员的密钥：全部工具都在', liveNames())
 
-// 退出登录
-me.value = null
+// 密钥失效（比如被吊销：下次验证后 role 变空、带上了错误原因）
+keyState.value = { key: 'sk-fake-super', name: null, role: null, error: '已吊销', checking: false }
 await nextTick()
-check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), '退出登录：管理类工具立即全部注销', liveNames())
+check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), '密钥失效：管理类工具立即全部注销', liveNames())
 
-// 重新以超管登录，再销毁后台页组件（相当于离开后台）
-me.value = { id: 'adm_test', name: '测试', role: 'super_admin' }
+// 记住的密钥其实已被服务器吊销：管理工具被调用时拿到未授权，挂载层随即忘掉这把密钥、注销管理类工具
+keyState.value = { key: 'sk-revoked-fake', name: '测试', role: 'super_admin', keyName: '自检' }
 await nextTick()
-check(liveNames().length === allNames.length, '重新登录后工具恢复', liveNames().length)
-adminScope.stop()
-check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), '离开后台（后台页组件销毁）：管理类工具自动全部注销', liveNames())
+const rejected = await fakeModelContext.executeTool((await fakeModelContext.getTools()).find((t: any) => t.name === 'list_audit'), {})
+const rejectedPayload = JSON.parse(rejected.content[0].text)
+check(rejected.isError === true && rejectedPayload.error?.code === 'UNAUTHORIZED' && keyState.value.key === null, '密钥已被吊销：调管理工具拿到 UNAUTHORIZED，随即忘掉本浏览器的密钥', rejectedPayload)
+check(JSON.stringify(liveNames()) === JSON.stringify(publicNames), '忘掉密钥后：管理类工具全部注销', liveNames())
 
 // 通过 modelContext 真调一个已注册的工具，确认注册进去的就是能用的执行函数
 const viaApi = await fakeModelContext.executeTool((await fakeModelContext.getTools()).find((t: any) => t.name === 'list_releases'), {})
 check(JSON.parse(viaApi.content[0].text).ok === true, '经 getTools → executeTool 调用已注册的 list_releases 成功')
 
 siteScope.stop()
-check(liveNames().length === 0, '根组件销毁：公开工具也全部注销', liveNames())
+check(liveNames().length === 0, '根组件销毁：公开工具也全部注销', liveNames().length)
 
 // ===================== ④ 接口绑定：逐个真调 =====================
-console.log('\n【④ 接口绑定（登录态，真调每个工具）】')
+console.log('\n【④ 接口绑定（管理类工具凭一把临时 AI 密钥，真调每个工具）】')
+/** 本脚本生成的临时密钥 id。没有删除密钥的接口，⑤ 结束时直接删库里的这几行 */
+const createdKeys: string[] = []
+/**
+ * @description 用登录态生成一把临时密钥
+ * @param scopes webmcp:read 或 webmcp:rw
+ * @returns 明文与 id
+ */
+async function createTempKey(scopes: string): Promise<{ key: string; id: string }> {
+  const res = await request('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ name: `WebMCP 自检 ${scopes}`, scopes }) })
+  createdKeys.push(res.data?.id)
+  return { key: res.data?.key, id: res.data?.id }
+}
+/** 带密钥发请求（不带登录 cookie） */
+async function withKey(key: string, path: string, init: { method?: string; body?: string } = {}) {
+  return request(path, { ...init, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } })
+}
+const readKey = await createTempKey('webmcp:read')
+const rwKey = await createTempKey('webmcp:rw')
+check(!!readKey.key && !!rwKey.key, '生成只读、读写两把临时密钥')
+
+// 还没给工具配置密钥：管理类工具在发请求之前就被入口拦下（此时脚本手里其实有登录 cookie，但工具不带它）
+keyState.value = { key: null, name: null, role: null, error: '', checking: false }
+const noKey = await call('list_audit', {})
+check(noKey.ok === false && noKey.error?.code === 'UNAUTHORIZED' && String(noKey.error?.message).includes('还没有配置 AI 密钥'), '没配置密钥时调管理类工具：入口直接拦下（UNAUTHORIZED），根本不发请求', noKey)
+
 // ---- 公开只读 ----
 const subjects = await call('list_subjects', {})
 check(subjects.ok && Array.isArray(subjects.data) && subjects.data.length > 0, 'list_subjects', subjects)
@@ -218,6 +256,16 @@ const knowledge = await call('list_knowledge', { subject: 'falv' })
 check(knowledge.ok && knowledge.data.length > 0, 'list_knowledge', knowledge)
 const releases = await call('list_releases', {})
 check(releases.ok && Array.isArray(releases.data), 'list_releases', releases)
+
+// ---- 管理类：先配只读密钥 ——
+keyState.value = { key: readKey.key, name: ADMIN, role: 'super_admin', error: '', checking: false }
+const readOnlyAudit = await call('list_audit', {})
+check(readOnlyAudit.ok && Array.isArray(readOnlyAudit.data), '只读密钥：只读的管理工具可用（list_audit）', readOnlyAudit)
+const readOnlyWrite = await call('add_knowledge_link', { subject: 'xiandai', title: 'x', url: 'https://example.com' })
+check(readOnlyWrite.ok === false && readOnlyWrite.error?.code === 'FORBIDDEN', '只读密钥调写工具：FORBIDDEN（后端 403，没有写入）', readOnlyWrite)
+
+// ---- 换成读写密钥（创建者是超管），后面逐个真调 ----
+keyState.value = { key: rwKey.key, name: ADMIN, role: 'super_admin', error: '', checking: false }
 
 // ---- 管理类：只读 ----
 const audit = await call('list_audit', {})
@@ -240,6 +288,9 @@ check(saved.ok && typeof saved.data?.id === 'string', 'save_bank（上传临时�
 const tempBankId = saved.data?.id
 const afterSave = await call('get_bank', { id: tempBankId })
 check(afterSave.ok && afterSave.data.total === 2, 'save_bank 之后 get_bank 能读到 2 道题', afterSave)
+// 这一步是凭密钥做的：审计里应记在「某某的AI助手」名下
+const auditByKey = await call('list_audit', {})
+check(auditByKey.ok && auditByKey.data.some((a: any) => a.admin_name === `${ADMIN}的AI助手` && a.action === 'upload_bank' && a.via === 'key'), '凭密钥做的操作，审计里记为「' + ADMIN + '的AI助手」', auditByKey.data?.[0])
 const editedBank = { ...(afterSave.data?.bank ?? {}), meta: { title: 'WebMCP自检临时题库', note: '已修改' } }
 const edited = await call('edit_bank', { id: tempBankId, bank: editedBank })
 check(edited.ok, 'edit_bank（修改临时题库）', edited)
@@ -286,24 +337,7 @@ for (const t of WEBMCP_TOOLS) {
 
 // ===================== ⑤ 密钥鉴权与 /.well-known =====================
 console.log('\n【⑤ AI 密钥鉴权 + /.well-known】')
-const createdKeys: string[] = []
-/**
- * @description 用登录态生成一把临时密钥
- * @param scopes webmcp:read 或 webmcp:rw
- * @returns 明文与 id
- */
-async function createTempKey(scopes: string): Promise<{ key: string; id: string }> {
-  const res = await request('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ name: `WebMCP 自检 ${scopes}`, scopes }) })
-  createdKeys.push(res.data?.id)
-  return { key: res.data?.key, id: res.data?.id }
-}
-/** 带密钥发请求（不带登录 cookie） */
-async function withKey(key: string, path: string, init: { method?: string; body?: string } = {}) {
-  return request(path, { ...init, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } })
-}
-const readKey = await createTempKey('webmcp:read')
-const rwKey = await createTempKey('webmcp:rw')
-check(!!readKey.key && !!rwKey.key, '生成只读、读写两把临时密钥')
+// 只读、读写两把临时密钥与 withKey() 已在 ④ 里生成 / 定义，这里接着用
 
 const meByKey = await withKey(rwKey.key, '/api/admin/me')
 check(meByKey.status === 200 && meByKey.data?.name === ADMIN, '带密钥 GET /api/admin/me：以密钥创建者身份生效', meByKey)

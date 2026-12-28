@@ -28,6 +28,7 @@ const rewardOpen = useState('reward-open', () => false)
             <p class="c-micro">题库 · 背诵 · 知识点</p>
             <h1 class="c-display" data-words aria-label="竹简学习台">竹简|学习台</h1>
             <p class="c-lead">把一套套题库，写成可以慢慢翻阅的竹简。</p>
+            <HomeNotice />
             <button class="reward-link" type="button" @click="rewardOpen = true">喜欢的可以赞赏一下</button>
             <div class="c-row" style="margin-top:var(--gap)">
               <NuxtLink class="c-btn c-btn-primary" to="/hub?mode=quiz">开始答题</NuxtLink>
@@ -94,6 +95,7 @@ const rewardOpen = useState('reward-open', () => false)
           <p class="c-micro">题库 · 背诵 · 知识点</p>
           <h1 class="c-display" data-words aria-label="竹简学习台">竹简|学习台</h1>
           <p class="c-body c-muted">把一套套题库，写成可以慢慢翻阅的竹简。</p>
+          <HomeNotice />
           <button class="reward-link" type="button" @click="rewardOpen = true">喜欢的可以赞赏一下</button>
           <div class="c-row" style="--gap:10px">
             <NuxtLink class="c-btn c-btn-primary" to="/hub?mode=quiz" style="flex:1;min-height:44px">开始答题</NuxtLink>

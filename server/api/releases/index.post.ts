@@ -81,6 +81,6 @@ export default defineEventHandler(async (event) => {
     ota?.file ?? null, ota?.sha256 ?? null, ota?.size ?? null, ota ? otaMinApkCode : null,
     hasWeb ? 1 : 0, requirements, auth.id, Date.now())
 
-  writeAudit(auth.id, 'create_release', version, getRequestIp(event))
+  writeAudit(auth.id, 'create_release', version, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true, id }
 })

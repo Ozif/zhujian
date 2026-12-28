@@ -42,6 +42,7 @@
 | `ModeTabs.vue` | 功能 Tab：答题 / 背诵 / 知识点 | props `mode`；emit `change(mode)` |
 | `SubjectCard.vue` | 科目印章卡：科目名 + 题库数 / 题目数（知识点模式显示资料数）+ 简介 + 印章 | props `subject`（来自 `/api/subjects` 的一行）、`mode` |
 | `LocalBankCard.vue` | 本地题库卡 | props `mode`；emit `open`（打开导入弹窗）。未导入 → 显示导入入口；已导入 → 显示题库名可点进练习，右侧「替换」按钮重新打开弹窗 |
+| `HomeNotice.vue` | 首页公告 | 胶囊形色块，文字从右往左循环滚动（两份文字 + requestAnimationFrame 推轨道，速度固定 36px/s）；PC / 手机两套 hero 各一个，同一时刻只有一套可见。数据 `GET /api/notices`，没有启用的公告时不渲染；系统开了「减弱动态效果」时静止显示 |
 
 ## `quiz/`（3 个）
 
@@ -76,7 +77,8 @@
 | `BankManager.vue` | 题库页签：答题 / 背诵 / 知识点三个子页签 + 搜索 + 上传 / 编辑 / 删除 / 导出 + **同步索引**（带同步报告）+ 知识点上传 PDF / 添加 / 编辑 / 删除。知识点行的结构是 `.kn-row` > 图标 + `.kn-row-main`（标题 + 元信息）+ **直接放着的「删除」按钮**（按设计稿，不套 `.adm-row-actions`，原因见 `assets/README.md`）；工具栏的科目下拉在答题 / 背诵 / 知识点三个子页签里宽屏限宽 200px、窄屏占满一行（`.adm-subject`；知识点子页签的那个带「科目」文字标签） | `GET/POST /api/banks`、`PUT /api/banks/put/{id}`、`DELETE /api/banks/delete/{id}`、`POST /api/banks/resync`、`/api/knowledge/*` |
 | `AdminBankEditor.vue` | 题库上传 / 编辑弹窗：粘贴 JSON 或选文件 → 服务端校验 → 逐条错误 → 提交。props `bank`、`mode`、`subject`、`title`；emit `saved` | `GET /api/banks/{id}`、`POST /api/banks`、`PUT /api/banks/put/{id}` |
 | `ReleaseManager.vue` | 发布页签：新建发布表单（**发布类型三选一**：网页版本 / 客户端 / 网页 + 客户端 → 版本号 / 版本名 / 更新日志；客户端类型另有系统要求、apk / exe 拖拽区，以及手机 APP 更新要用的三项——**APP 版本号**（打包时 manifest.json 的 versionCode，传了 apk 或热更新包必填）、**热更新包 WGT**、**热更新最低兼容的 APP 版本号**）+ 历史版本（带平台标签、APP 版本号，下载链接有 APK / Windows / 热更新包三个）。**纯网页版本不要求传安装包**；客户端类型什么都不传、或该填的版本号没填，会被前端拦下 | `GET/POST /api/releases` |
-| `KeyManager.vue` | 密钥页签：生成密钥 + 列表（掩码 / 吊销·启用）。明文只在生成时显示一次。**只列自己创建的密钥；超管看得到全部，列表多一列「所属」标明创建者**（过滤在接口里做，见 `server/api/keys`）。说明文案写明用法：请求头 `Authorization: Bearer sk-…`，只读密钥只能查询，详见 `/.well-known/webmcp.md` | `GET/POST /api/keys`、`PUT /api/keys/{id}` |
+| `KeyManager.vue` | 密钥页签：生成密钥 + 列表（掩码 / 吊销·启用）。明文只在生成时显示一次——弹窗里只有密钥和一个「复制」按钮，点完复制即记到本浏览器供 WebMCP 用并关闭弹窗（用户要求，不做验证）；页面上另有一行「WebMCP 用的密钥」状态与「清除」。**只列自己创建的密钥；超管看得到全部，列表多一列「所属」标明创建者**（过滤在接口里做，见 `server/api/keys`）。说明文案写明用法：请求头 `Authorization: Bearer sk-…`，只读密钥只能查询，详见 `/.well-known/webmcp.md` | `GET/POST /api/keys`、`PUT /api/keys/{id}` |
+| `NoticeManager.vue` | 公告页签（需登录）：新建 / 编辑表单（内容最多 200 字、排序）+ 全部公告列表（停用·启用 / 编辑 / 删除）。首页跑马灯只显示启用中的 | `GET /api/notices/list`、`POST /api/notices`、`PUT /api/notices/put/{id}`、`DELETE /api/notices/delete/{id}` |
 | `AuditTable.vue` | 审计页签：按管理员筛选 + 日志表 | `GET /api/audit`、`GET /api/admins` |
 | `UserManager.vue` | 用户页签：当前管理员工作证卡 + 管理员列表（仅超管）。**删除是软删除**：列表里消失、不能登录、名下密钥全部吊销，但数据库里的行保留（审计记录还要引用它），确认框里写明了这一点 | `GET /api/admins`、`PUT/DELETE /api/admins/{id}` |
 | `AdminFormModal.vue` | 添加 / 编辑管理员弹窗。props `admin`；emit `saved` | `POST /api/admins`、`PUT /api/admins/{id}` |

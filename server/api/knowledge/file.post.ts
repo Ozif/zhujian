@@ -19,6 +19,6 @@ export default defineEventHandler(async (event) => {
   const title = (file.filename as string).replace(/\.pdf$/i, '')
   const id = createKnowledge({ subject_code: subject, kind: 'pdf', title, file_path: saved.filePath, size_bytes: saved.size })
 
-  writeAudit(auth.id, 'upload_pdf', title, getRequestIp(event))
+  writeAudit(auth.id, 'upload_pdf', title, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true, id }
 })

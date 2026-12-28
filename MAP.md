@@ -94,7 +94,7 @@
 
 **⑦ AI 代理操作站点（WebMCP / AI 密钥）**
 工具定义只有一份：`shared/utils/webmcp-tools.ts`（19 个：6 个公开只读、11 个管理、2 个仅超管）。
-- **浏览器里的代理**：`app/composables/useWebMcp.ts` 用 `@vueuse/core` 的 `useWebMCP` 把工具注册到 `document.modelContext`——公开工具在 `app.vue`（全站每页），管理工具在 `app/pages/admin/index.vue`（登录后、按角色）。代理 `getTools()` 发现 → `executeTool()` 调用 → 工具的 `run` 用页面里的 cookie 调 `server/api/*` → `requireAuth()`（`server/utils/auth.ts`）→ `AuthError` 带 401 / 403。
+- **浏览器里的代理**：`app/composables/useWebMcp.ts` 用 `@vueuse/core` 的 `useWebMCP` 把工具注册到 `document.modelContext`——公开工具在 `app.vue`（全站每页），管理类工具也在这里注册，凭本浏览器记住的 AI 密钥（生成密钥后点「复制」即记下，不做验证）按创建者角色挂载，不再用登录会话；请求只带 `Authorization: Bearer`、不带 cookie。代理 `getTools()` 发现 → `executeTool()` 调用 → 工具的 `run` 用页面里的 cookie 调 `server/api/*` → `requireAuth()`（`server/utils/auth.ts`）→ `AuthError` 带 401 / 403。
 - **没有浏览器的代理**：带后台「密钥」页签生成的密钥（`Authorization: Bearer sk-…`）直接调同一个接口 → `requireAuth()` 没有会话时走 `requireApiKey()`（`server/utils/auth.ts`）→ 以密钥创建者身份生效，只读密钥只能 GET。
 - **怎么知道有哪些工具**：`public/.well-known/webmcp.md`（给代理读的说明书）+ `server/routes/.well-known/webmcp.get.ts`（机器可读清单，由 `server/utils/webmcp-manifest.ts` 从 `shared/` 生成）。
 - **改完怎么验**：`scripts/check-webmcp.ts`。
@@ -129,6 +129,9 @@
 | 发布页某条版本的平台标签不对 / 没有「打开网页版」 | `app/pages/release.vue` 的 `platformLabel()`（看 `has_web` 和有没有安装包）；后台表单的发布类型在 `app/components/admin/ReleaseManager.vue`；「当前网页版本」取最新一条 `has_web = 1` |
 | 手机 APP 检查更新失败、收不到热更新包，或提示的版本不对 | 接口 `server/api/release/app/latest.get.ts`（路径被已发布的 APP 硬编码，不能改名；`?code=` 是本机版本号，`apk` 取 APP 版本号最大的那条，`ota` 取「最低兼容版本号 ≤ 本机 < 包的版本号」的最新一条）→ 数据在 `releases` 表的 `app_version_code` / `ota_*` 列（后台发布表单填「APP 版本号」、传 .wgt；旧站记录靠 `npm run migrate` 从 `data/release/releases.json` 导入）→ 热更新包文件要在 `data/release/ota/` 下，下载走 `/api/releases/download/ota/…`（`releases/download/[...path].get.ts`，后缀必须与目录一致）。APP 端逻辑在旧仓库 `pages_APP/pages_APP/utils/otaUpdater.js` |
 | 发布页是空的，可 `data/release/` 里明明有文件 | 新版不读文件、读 `releases` 表。旧站的 `releases.json` 与 apk / wgt 拷进 `data/release/` 后还要跑一次 `npm run migrate`（只拷 JSON 没拷安装包的记录会被跳过并在输出里报告） |
+| 首页不显示公告 / 公告内容、顺序不对 / 不滚动 | 公告存 `notices` 表：后台「公告」页签（`app/components/admin/NoticeManager.vue`）看是否启用、排序；首页跑马灯是 `app/components/home/HomeNotice.vue`（只显示启用中的，多条按排序用「✦」连成一条）；样式在 `app.css`「首页公告」一节（PC 宽 25dvw）；接口 `server/api/notices*` |
+| 浏览器里 AI 代理看不到 WebMCP 管理类工具 | 管理类工具一律凭本浏览器记住的 AI 密钥（不再看登录态）：让管理员在后台「密钥」页生成一把密钥并点「复制」（`KeyManager.vue` 弹窗，明文只显示这一次）。状态与清除在 `app/composables/useWebMcp.ts` 的 `useWebMcpKey()`（`localStorage` 的 `zhujian.webmcp.key`）；请求只带 `Authorization: Bearer`（`shared/utils/webmcp-tools.ts` 的 `apiFetch`）；密钥被吊销后第一次调用会自动忘掉 |
+| 审计日志里「某某的AI助手」是谁 | 管理员的 AI 助手凭 AI 密钥做的操作：`server/utils/audit.ts`（`via` 列 + `writeAudit()` 的第 5 个参数）→ 各接口里 `writeAudit(auth.id, …, auth.viaApiKey === true)` |
 
 ### SEO（标题 / 描述 / 收录 / 分享卡片）
 
@@ -189,7 +192,7 @@
 | 删除管理员报错 / 删不掉 | 删除是软删除：`server/api/admins/[id].delete.ts`。若改回硬删除，登录过的管理员会因审计记录的外键被数据库拒绝（500） |
 | 删除过的管理员还能登录 / 还在列表里 | `server/utils/auth.ts`：登录用 `getAdminByName()`、每次请求用 `requireAuth()`，都只认 `status = 'active'`；列表 `listAdmins()` 排除 `deleted` |
 | 删除过的管理员，他的密钥还能用 | 删除接口在同一个事务里把名下密钥全部置为 `revoked`，检查 `server/api/admins/[id].delete.ts` 里那条 UPDATE |
-| **AI 代理看不到工具 / 工具少了** | 先对照挂载规则（公开全站、管理仅后台页且登录、超管工具仅超管，见 `app/composables/useWebMcp.ts` 头注释）：`getTools()` 返回空多半是浏览器不支持 WebMCP（`typeof document.modelContext`）或不在后台页；工具内容不对看 `shared/utils/webmcp-tools.ts` |
+| **AI 代理看不到工具 / 工具少了** | 先对照挂载规则（公开全站；管理类凭本浏览器记住的 AI 密钥，超管工具还要求密钥创建者是超管，见 `app/composables/useWebMcp.ts` 头注释）：`getTools()` 返回空多半是浏览器不支持 WebMCP（`typeof document.modelContext`）；只有公开工具 = 本浏览器没记住密钥或密钥已被吊销；工具内容不对看 `shared/utils/webmcp-tools.ts` |
 | 工具调了报 `UNAUTHORIZED` / `FORBIDDEN` | 工具本身不做权限判断，看后端：`server/utils/auth.ts` 的 `requireAuth()` / `requireSuperAdmin()`；返回的 `AuthError.statusCode` 是 401 还是 403 |
 | 带 AI 密钥调接口 401 / 403 | `server/utils/auth.ts` 的 `requireApiKey()`：401 = 密钥无效 / 已吊销 / 创建者已停用；403 = 只读密钥发了写请求。密钥在后台「密钥」页签生成，只存 sha256 |
 | 改了工具定义，说明书 / 清单没变 | 清单是实时生成的会自动变；`public/.well-known/webmcp.md` 要手动同步。跑 `npm run check:webmcp`（`scripts/check-webmcp.ts`）会指出哪里不一致 |

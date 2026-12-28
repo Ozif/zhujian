@@ -58,6 +58,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: '索引写入失败，文件已回滚' })
   }
 
-  writeAudit(auth.id, 'upload_bank', fileName, getRequestIp(event))
+  writeAudit(auth.id, 'upload_bank', fileName, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true, id: bankIdOf(mode, fileName, subject) }
 })

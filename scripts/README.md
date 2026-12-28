@@ -87,8 +87,8 @@ BASE_URL=http://127.0.0.1:3000 ZJ_ADMIN=xxx ZJ_PASSWORD=yyy npm run check:webmcp
 |---|---|
 | ① 工具定义 | 名字合法且唯一、说明非空、schema 自洽（必填参数都在 properties 里）、身份与接口齐全 |
 | ② 说明书 | `public/.well-known/webmcp.md` 里每个工具都出现，「工具一览」列出的与定义一一对应 |
-| ③ 挂载 / 卸载 | 用一个**假的 `document.modelContext`** 跑真实的 `useWebMcpTools` / `useAdminWebMcpTools`：未登录只有公开工具 → 普通管理员多出管理工具 → 超管再多个两个 → 退出登录、作用域销毁都会全部注销 |
-| ④ 接口绑定 | 用登录态把每个工具真调一遍；写操作只落在临时数据上（一份临时题库、一条临时链接、一个临时 PDF），结束前删干净；每个工具的缺参分支都应返回 `INVALID_ARGUMENT` |
+| ③ 挂载 / 卸载 | 用一个**假的 `document.modelContext`** 跑真实的挂载函数：没记住密钥只有公开工具 → 记住普通管理员的密钥多出管理工具 → 记住超管的密钥再多两个 → 密钥失效立即注销 → 被服务器拒绝的密钥在调用时自动忘掉 |
+| ④ 接口绑定 | 先验「没记住密钥时管理工具在入口就被拦下」，再把一把临时读写密钥注入给工具，逐个真调（另验只读密钥调写工具 → FORBIDDEN、凭密钥做的操作在审计里记为「某某的AI助手」）；写操作只落在临时数据上（一份临时题库、一条临时链接、一个临时 PDF），结束前删干净；每个工具的缺参分支都应返回 `INVALID_ARGUMENT` |
 | ⑤ 密钥与清单 | 临时生成只读、读写各一把 AI 密钥验证 Bearer 鉴权（只读密钥写 → 403、密钥不能再造密钥 → 401、吊销后 → 401），结束即删；`/.well-known` 三个地址可达且清单与定义一致 |
 
 **它会在站点上留下什么**：审计日志里多出本次登录与那几笔临时写操作的记录（`login` / `upload_bank` / `edit_bank` / `delete_bank` / `add_link` / `edit_link` / `delete_link` / `upload_pdf` / `delete_pdf` / `create_key`）；临时数据本身都会清掉。生产环境不要跑。

@@ -7,8 +7,9 @@ const { isSuper, logout } = useAdmin()
 defineProps<{ tab: string }>()
 const emit = defineEmits<{ change: [tab: string] }>()
 
+// 页签顺序：题库 → 公告 → 发布（仅超管）→ 密钥 → 审计 → 用户（仅超管）。公告是全站显示的内容，所有管理员都能管（与题库同一档）
 const tabs = computed(() => {
-  const base = [{ key: 'bank', label: '题库', icon: 'i-book' }]
+  const base = [{ key: 'bank', label: '题库', icon: 'i-book' }, { key: 'notice', label: '公告', icon: 'i-bell' }]
   if (isSuper.value) base.push({ key: 'release', label: '发布', icon: 'i-download' })
   return [...base, { key: 'key', label: '密钥', icon: 'i-link' }, { key: 'audit', label: '审计', icon: 'i-receipt' }, { key: 'user', label: '用户', icon: 'i-users' }]
 })

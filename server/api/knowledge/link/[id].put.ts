@@ -12,6 +12,6 @@ export default defineEventHandler(async (event) => {
   if (!updateKnowledge(id, { title: body?.title !== undefined ? String(body.title).trim() || undefined : undefined, url })) {
     throw createError({ statusCode: 404, statusMessage: '链接不存在' })
   }
-  writeAudit(auth.id, 'edit_link', id, getRequestIp(event))
+  writeAudit(auth.id, 'edit_link', id, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

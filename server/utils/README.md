@@ -12,6 +12,7 @@
 | `sync.ts` | 索引同步：扫目录 → 比对 → 补建 / 更新 / 清除；题库 id 规则 |
 | `validate.ts` | 题库结构校验（后台上传与浏览器本地导入共用） |
 | `knowledge.ts` | `knowledge_items` 表的增删改 |
+| `notice.ts` | 公告（`notices` 表）的增删改查；`NOTICE_MAX_LENGTH` 正文长度上限 |
 | `auth.ts` | 管理员登录、会话 cookie、AI 密钥校验、权限判定、管理员查询 |
 | `password.ts` | 密码哈希（scrypt） |
 | `audit.ts` | 审计日志的写入与查询 |
@@ -100,6 +101,8 @@
 `hashPassword(password)` → `salt:hash`（scrypt）；`verifyPassword(password, stored)` → 布尔。独立于 h3，所以 `scripts/migrate.ts` 也能直接引用。
 
 ## `audit.ts` — 审计
+
+**身份（`via` 列）**：`session` = 管理员本人在浏览器里登录操作；`key` = 管理员的 AI 助手凭 AI 密钥操作。接口里写 `writeAudit(auth.id, …, auth.viaApiKey === true)`。查询时凭密钥做的记录 `admin_name` 直接是「姓名的AI助手」，审计页与 WebMCP 的 `list_audit` 工具都显示这个。
 
 - `writeAudit(adminId, action, target, ip)`（需要 event 的只有取 IP 那一步，由调用方先调 `getRequestIp`）：写一行日志。
 - `listAudit(adminFilter, limit)`：查询，新→旧。

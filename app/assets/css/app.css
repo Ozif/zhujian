@@ -756,3 +756,119 @@ html {
     scroll-snap-align: none;
   }
 }
+
+/* ===================== 首页公告（2026-12-28 用户要求：导语与「喜欢的可以赞赏一下」之间加一个胶囊形色块，文字从右往左循环滚动） ===================== */
+/* 结构：.home-notice（胶囊）> .home-notice-tag（左端的「公告」小标签）+ .home-notice-window（裁切窗口）> .home-notice-track（轨道，里面是两份相同文字）。
+   胶囊的宽度：轨道的内容宽度（两份文字）通常比栏目宽，被 max-width 限制成占满栏目；公告很短时就按内容收窄。
+   滚动由组件里的脚本驱动（app/components/home/HomeNotice.vue），这里只管外观 */
+.home-notice {
+  display: flex;
+  align-items: center;
+  /* PC 上固定占视口宽的四分之一（2026-12-28 用户反馈「PC端这个公告有点太长了，减小一半吧，大概 25dvw」）；手机上在下方改回占满卡片 */
+  width: 25dvw;
+  min-width: 0;
+  margin: 12px 0 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  overflow: hidden;
+}
+@media (max-width: 768px) {
+  .home-notice {
+    width: auto;
+    max-width: 100%;
+  }
+}
+.home-notice-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px 7px 14px;
+  font-size: 13px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.home-notice-tag .c-icon {
+  --icon: 14px;
+}
+/* contain: inline-size —— 算父级宽度时不把这个窗口里的内容算进去。轨道里是两份不换行的文字，比栏目宽得多，
+   不隔离的话浏览器会按它把整列撑宽、胶囊伸出屏幕；隔离后窗口的宽度只由外层决定，装不下的部分被裁掉 */
+.home-notice-window {
+  flex: 1 1 auto;
+  min-width: 120px;
+  overflow: hidden;
+  contain: inline-size;
+}
+/* 服务端渲染出的轨道先藏在右侧：位移 100% 是轨道自身的宽度（两份文字），一定落在窗口外；水合后由脚本从右缘推进来。
+   页面没有 JS 时拉回来，静止显示开头一段 */
+.home-notice-track {
+  display: flex;
+  width: max-content;
+  transform: translateX(100%);
+  will-change: transform;
+}
+html:not(.js) .home-notice-track {
+  transform: none;
+}
+.home-notice-text {
+  flex: none;
+  padding: 7px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ===================== 后台补充（三）：公告页签的列表、密钥页的「WebMCP 用的密钥」 ===================== */
+.adm-notice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adm-notice-list > li {
+  display: flex;
+  /* 文字在上、按钮在下：右栏卡片不宽，按钮放右边会把公告挤成窄窄的一列 */
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+/* 已停用的公告整体变淡，一眼看出首页不会显示它 */
+.adm-notice-list > li.is-off {
+  opacity: 0.6;
+}
+.adm-notice-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.adm-notice-content {
+  margin: 0 0 4px;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.adm-notice-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+}
+@media (max-width: 768px) {
+  /* 手机上按钮按触控目标给足 44px */
+  .adm-notice-actions .c-btn {
+    min-height: 44px;
+  }
+}
+/* 密钥页里「WebMCP 用的密钥」那一行状态文字；清除按钮跟在文字后面 */
+.adm-webmcp-line {
+  margin: 0 0 var(--gap);
+}
+.adm-webmcp-line .c-btn {
+  margin-left: 8px;
+}

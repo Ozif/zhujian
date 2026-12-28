@@ -12,6 +12,6 @@ export default defineEventHandler(async (event) => {
   const delErr = await deleteBankJson(meta.file_path)
   if (delErr) throw createError({ statusCode: 500, statusMessage: `索引已删除，但文件删除失败：${delErr.message}` })
 
-  writeAudit(auth.id, 'delete_bank', meta.file_name, getRequestIp(event))
+  writeAudit(auth.id, 'delete_bank', meta.file_name, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })

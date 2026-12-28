@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS audit_logs(
   action TEXT NOT NULL,
   target TEXT,
   ip TEXT,
+  via TEXT,
   created_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_audit_admin ON audit_logs(admin_id, created_at);
 
@@ -89,6 +90,14 @@ CREATE TABLE IF NOT EXISTS releases(
   requirements TEXT,
   published_by TEXT REFERENCES admins(id),
   published_at INTEGER NOT NULL);
+
+CREATE TABLE IF NOT EXISTS notices(
+  id TEXT PRIMARY KEY,
+  content TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL);
 `
 
 let _db: Database.Database | null = null
@@ -122,6 +131,9 @@ const COLUMN_MIGRATIONS: Array<{ table: string; column: string; definition: stri
   { table: 'releases', column: 'ota_size', definition: 'ota_size INTEGER' },
   // 2026-12-28：这个热更新包最低能装在哪个 APP 版本号上。不填 = 只给本版本的 apk 用；填小一点，老 apk 也能吃到这次热更新
   { table: 'releases', column: 'ota_min_apk_code', definition: 'ota_min_apk_code INTEGER' },
+  // 2026-12-28：这条审计记录是用什么身份做的：key = 管理员的 AI 助手凭 AI 密钥，session = 本人在浏览器里登录操作。
+  // 为空按 session 理解（这列之前没有，老记录都是本人操作）
+  { table: 'audit_logs', column: 'via', definition: 'via TEXT' },
 ]
 
 /**

@@ -14,7 +14,7 @@
 
 ---
 
-## 公开接口（13 个）
+## 公开接口（14 个）
 
 | 方法与网址 | 文件 | 做什么 |
 |---|---|---|
@@ -27,12 +27,13 @@
 | `GET /api/releases` | `releases.get.ts` | 版本列表，新→旧（发布页、后台发布页签）。每行带 `has_web`（1 = 含网页版本）、`app_version_code`（APP 的整数版本号）与热更新包 `ota_*` |
 | `GET /api/releases/download/{apk\|exe\|ota}/{文件名}` | `releases/download/[...path].get.ts` | 安装包 / 热更新包下载；只允许 `apk/`、`exe/`、`ota/` 三个子目录，文件后缀必须与目录一致（`.apk` / `.exe` / `.wgt`）；文件名含中文时按 RFC 6266 给 `filename*` |
 | `GET /api/release/app/latest?code=` | `release/app/latest.get.ts` | **APP 检查更新**（已发布的手机 APP 硬编码了这个路径，单数 `release`，不能改名）。`code` = 本机 APK 的版本号；返回 `{ apk, ota }`：`apk` 取 APP 版本号最大的那条发布，`ota` 取「最低兼容版本号 ≤ 本机 < 热更新包所属版本号」的最新一条，没有就是 `null`。响应头 `Cache-Control: no-store` |
+| `GET /api/notices` | `notices.get.ts` | 启用中的公告（首页跑马灯用，服务端直出），按 sort 排序 |
 | `GET /api/media/{题库id}/{图片路径}` | `media/[id]/[...path].get.ts` | 题目配图：映射到 `data/{mode}/img/…`；防路径穿越，MIME 白名单；**7 天缓存**（`Cache-Control: public, max-age=604800`，2026-12-28 用户要求图片全部 7 天缓存） |
 | `POST /api/local-bank/validate` | `local-bank/validate.post.ts` | 本地题库结构校验：只收文本、复用 `validate.ts`、不落盘 |
 | `POST /api/admin/login` | `admin/login.post.ts` | 登录：姓名 + 密码 → 签发 cookie `zj_admin`。账号不存在与密码错误返回同一句提示（防枚举）；账号停用返回 403；**已删除的账号等同不存在**（软删除，见下方「仅超管」） |
 | `POST /api/admin/logout` | `admin/logout.post.ts` | 退出：清 cookie |
 
-## 需登录（14 个）
+## 需登录（18 个）
 
 | 方法与网址 | 文件 | 做什么 | 审计动作 |
 |---|---|---|---|
@@ -49,7 +50,11 @@
 | `GET /api/keys` | `keys/index.get.ts` | AI 密钥列表：只回掩码 `key_preview`。**按创建者隔离**：普通管理员只拿到自己创建的；超管拿到全部，每行多带 `admin_id`、`admin_name`（密钥页的「所属」列） | — |
 | `POST /api/keys` | `keys/index.post.ts` | 生成密钥：明文**只在这次响应里出现一次**，库里只存 sha256；密钥归当前登录的管理员所有（`admin_id`）。**只认登录会话，不接受 AI 密钥**（一把密钥不该能再造出密钥） | `create_key` |
 | `PUT /api/keys/{id}` | `keys/[id].put.ts` | 吊销 / 启用：只改状态。**只能动自己创建的**（超管不受限）：密钥不存在返回 404，动别人的返回 403。**只认登录会话，不接受 AI 密钥** | `revoke_key` / `enable_key` |
-| `GET /api/audit?admin=` | `audit/index.get.ts` | 审计日志，可按管理员筛选。管理员被删除后他的记录仍保留、仍能查到（带姓名） | — |
+| `GET /api/notices/list` | `notices/list.get.ts` | 全部公告（含已停用的），后台「公告」页签用 | — |
+| `POST /api/notices` | `notices/index.post.ts` | 新建公告：`content`（必填，最多 200 字）+ `sort`（可选，0～9999，越小越靠前） | `create_notice` |
+| `PUT /api/notices/put/{id}` | `notices/put/[id].put.ts` | 编辑公告：传什么改什么——`content` / `sort` / `enabled`（停用或启用） | `edit_notice` |
+| `DELETE /api/notices/delete/{id}` | `notices/delete/[id].delete.ts` | 删除公告 | `delete_notice` |
+| `GET /api/audit?admin=` | `audit/index.get.ts` | 审计日志，可按管理员筛选。管理员被删除后他的记录仍保留、仍能查到（带姓名）；**凭 AI 密钥做的操作，管理员一栏显示为「某某的AI助手」**（`via` 为 `key`，本人登录操作为 `session`） | — |
 
 ## 仅超管（5 个）
 

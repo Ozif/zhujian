@@ -15,7 +15,7 @@
 | `useAdmin.ts` | 后台登录态与角色 | 两个路由中间件、登录页、后台壳与页签 |
 | `useToast.ts` | 轻提示 | 各页面 |
 | `useGuofeng.ts` | 设计稿动效的 Nuxt 适配 | `app.vue` |
-| `useWebMcp.ts` | 把 WebMCP 工具注册到 `document.modelContext`（公开工具全站挂，管理工具只在后台页挂） | `app.vue`、`pages/admin/index.vue` |
+| `useWebMcp.ts` | 把 WebMCP 工具注册到 `document.modelContext`（公开工具全站挂；管理类工具凭本浏览器记住的 AI 密钥挂），并管理那把密钥 | `app.vue`、`components/admin/KeyManager.vue` |
 | `usePageSeo.ts` | 页面 SEO 一次配齐：标题 / 描述 / canonical / 分享卡片 / robots / 结构化数据 | 除后台外全部页面、两个后台页、错误页 |
 
 ---
@@ -122,17 +122,17 @@ useQuizSession(
 
 [WebMCP](https://developer.chrome.com/docs/ai/webmcp) 让浏览器里的 AI 代理能发现并调用页面提供的工具（`document.modelContext`）。本站把能力整理成 19 个工具，定义在项目根目录 [`shared/utils/webmcp-tools.ts`](../../shared/README.md)（前端注册、服务端出清单、说明书三处共用的单一真源）；本文件只负责「把哪些工具挂到哪个页面」。
 
-两个函数，基于 `@vueuse/core` 的 `useWebMCP`（与旧站同一机制）：
+两个函数（挂载基于 `@vueuse/core` 的 `useWebMCP`，与旧站同一机制）。**鉴权自 2026-12-28 起一律用 AI 密钥，不再用登录会话**（用户要求）：
 
 | 函数 | 在哪调 | 挂什么 |
 |---|---|---|
-| `useWebMcpTools()` | `app.vue` 的 setup | 6 个公开只读工具（`auth = 'public'`），全站每页都有 |
-| `useAdminWebMcpTools(me, isSuper)` | `pages/admin/index.vue` 的 setup | 13 个管理类工具：登录后才注册（`me` 非空），其中 2 个仅超管（`auth = 'super'`，看 `isSuper`） |
+| `useWebMcpTools()` | `app.vue` 的 setup | 6 个公开只读工具（`auth = 'public'`）全站每页都有；13 个管理类工具看本浏览器记住了谁的密钥（`useWebMcpKey().state.role`），其中 2 个仅密钥创建者是超管才挂 |
+| `useWebMcpKey()` | `app.vue`（`load()`）、`KeyManager.vue`（`remember()` / `clear()`） | 本浏览器记住的 WebMCP 密钥（`localStorage` 的 `zhujian.webmcp.key`）：生成密钥后点「复制」即记下，不做验证；工具调用拿到未授权时自动忘掉 |
 
 **挂载 / 卸载的规则**（对应官方文档的建议：不要为「当前页面、当前身份下用户做不了的操作」注册工具）：
 
 - 根组件在单页应用里只创建一次，所以公开工具整站只注册一次；关掉页面文档销毁，工具随之消失。
-- 管理类工具只在后台页：退出登录（`me` 清空）→ `enabled` 变 false → 立即全部注销；离开后台（页面组件卸载）→ 作用域销毁 → 自动全部注销；切后台页签不会重复注册。
+- 管理类工具也全站都挂，凭本浏览器记住的 AI 密钥：清除密钥 → `enabled` 变 false → 立即全部注销；密钥被服务器拒绝（吊销、创建者停用）→ 工具调用返回 UNAUTHORIZED 的同时忘掉密钥 → 同样全部注销。请求只带 `Authorization: Bearer`，`credentials: omit` 不带 cookie。
 - 卸载不手写：每个工具各调一次 `useWebMCP`，它随所在组件的作用域销毁自动注销。
 
 **两个注意点**：

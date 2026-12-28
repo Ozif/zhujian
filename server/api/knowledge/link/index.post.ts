@@ -13,6 +13,6 @@ export default defineEventHandler(async (event) => {
   if (!getDb().prepare('SELECT 1 FROM subjects WHERE code = ?').get(subject)) throw createError({ statusCode: 422, statusMessage: '科目不存在' })
 
   const id = createKnowledge({ subject_code: subject, kind: 'link', title, url })
-  writeAudit(auth.id, 'add_link', title, getRequestIp(event))
+  writeAudit(auth.id, 'add_link', title, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true, id }
 })

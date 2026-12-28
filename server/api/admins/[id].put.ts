@@ -30,6 +30,6 @@ export default defineEventHandler(async (event) => {
     WHERE id = ?
   `).run(role, status, password !== null ? hashPassword(password) : null, id)
 
-  writeAudit(auth.id, 'edit_admin', target.name, getRequestIp(event))
+  writeAudit(auth.id, 'edit_admin', target.name, getRequestIp(event), auth.viaApiKey === true)
   return { ok: true }
 })
