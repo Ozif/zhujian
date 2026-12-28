@@ -15,6 +15,13 @@ interface Release {
   exe_file: string | null
   exe_sha256: string | null
   exe_size: number | null
+  /** APP 的整数版本号（manifest.json 的 versionCode）；只发网页版本或 Windows 版本时为 null */
+  app_version_code: number | null
+  /** APP 的热更新包（.wgt）文件名。热更新由 APP 自己下载安装，发布页不把它当手动下载项 */
+  ota_file: string | null
+  ota_sha256: string | null
+  ota_size: number | null
+  ota_min_apk_code: number | null
   /** 1 = 这条发布包含网页版本，0 = 只有客户端 */
   has_web: number
   published_at: number
@@ -140,6 +147,8 @@ usePageSeo({
                 <template v-if="r.apk_file && r.exe_file"> · </template>
                 <a v-if="r.exe_file" :href="`/api/releases/download/exe/${r.exe_file}`">Windows</a>
               </p>
+              <!-- 只带热更新包、没有安装包也没有网页版本的发布：没有给人手动下载的东西 -->
+              <p v-else-if="!r.has_web" class="pub-hist-dl c-muted">这条是热更新：已安装的 APP 启动时会自动更新。</p>
             </li>
           </ol>
         </div>

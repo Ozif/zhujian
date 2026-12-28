@@ -16,7 +16,8 @@ const rewardOpen = useState('reward-open', () => false)
 </script>
 
 <template>
-  <!-- PC：scroll-snap 两屏。第一屏全屏 hero（文案 + 题款 + 朱印），第二屏三大入口；页脚由 layout 在两屏之后给出 -->
+  <!-- PC：两屏满屏。第一屏全屏 hero（文案 + 题款 + 朱印），第二屏三大入口；页脚由 layout 在两屏之后给出。
+       类名 snap / snap-screen 来自设计稿，当时靠 scroll-snap 翻页；吸附已在 app.css 末尾统一关掉，现在就是普通连续滚动 -->
   <section id="page-home" class="home-pc" aria-label="首页">
     <div class="snap">
       <section class="snap-screen snap-hero gf-scene" aria-label="竹简学习台">

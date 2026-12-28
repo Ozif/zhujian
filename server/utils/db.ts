@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { SUBJECT_SEEDS } from './subjects'
 
 /**
- * @description 全部建表语句。知识点的 PDF 与链接归一进 knowledge_items 表；releases 在旧站字段基础上加了 Windows 包（exe_*）与「是否含网页版本」（has_web）
+ * @description 全部建表语句。知识点的 PDF 与链接归一进 knowledge_items 表；releases 在旧站字段基础上加了 Windows 包（exe_*）与「是否含网页版本」（has_web），
+ *              并保留旧站的 APP 版本号与热更新包（app_version_code / ota_*）：已发布的手机 APP 靠这两样检查更新
  */
 export const DDL = `
 CREATE TABLE IF NOT EXISTS subjects(
@@ -79,6 +80,11 @@ CREATE TABLE IF NOT EXISTS releases(
   exe_file TEXT,
   exe_sha256 TEXT,
   exe_size INTEGER,
+  app_version_code INTEGER,
+  ota_file TEXT,
+  ota_sha256 TEXT,
+  ota_size INTEGER,
+  ota_min_apk_code INTEGER,
   has_web INTEGER NOT NULL DEFAULT 0,
   requirements TEXT,
   published_by TEXT REFERENCES admins(id),
@@ -106,6 +112,16 @@ export function initSchema(db: Database.Database): void {
 const COLUMN_MIGRATIONS: Array<{ table: string; column: string; definition: string }> = [
   // 2026-12-28：这条发布是否包含网页版本（1 是 / 0 否）。发布不一定带安装包，网页版本只记版本号与更新日志
   { table: 'releases', column: 'has_web', definition: 'has_web INTEGER NOT NULL DEFAULT 0' },
+  // 2026-12-28：APP 的整数版本号（打包时 manifest.json 里的 versionCode）。手机 APP 拿它和自己比较，判断有没有新版本；
+  // 只发网页版本或 Windows 版本时为空
+  { table: 'releases', column: 'app_version_code', definition: 'app_version_code INTEGER' },
+  // 2026-12-28：APP 的热更新包（.wgt）。不改原生配置的小版本不用重装 apk，APP 启动时自己下载安装。
+  // 热更新包属于哪一版 = 上面的 app_version_code（与旧站一致，不单独存）
+  { table: 'releases', column: 'ota_file', definition: 'ota_file TEXT' },
+  { table: 'releases', column: 'ota_sha256', definition: 'ota_sha256 TEXT' },
+  { table: 'releases', column: 'ota_size', definition: 'ota_size INTEGER' },
+  // 2026-12-28：这个热更新包最低能装在哪个 APP 版本号上。不填 = 只给本版本的 apk 用；填小一点，老 apk 也能吃到这次热更新
+  { table: 'releases', column: 'ota_min_apk_code', definition: 'ota_min_apk_code INTEGER' },
 ]
 
 /**
@@ -168,6 +184,35 @@ export function listSubjectsWithCounts(): SubjectRow[] {
     }
     return { ...s, desc: SUBJECT_SEEDS.find(x => x.code === s.code)?.desc ?? '', counts }
   })
+}
+
+/** releases 表的一行（一条发布记录）。三个文件名各自存在 data/release/{apk|exe|ota}/ 下，下载统一走 /api/releases/download/ */
+export interface ReleaseRow {
+  id: string
+  /** 版本号，x.y.z */
+  version: string
+  version_name: string | null
+  notes_md: string | null
+  apk_file: string | null
+  apk_sha256: string | null
+  apk_size: number | null
+  exe_file: string | null
+  exe_sha256: string | null
+  exe_size: number | null
+  /** APP 的整数版本号（manifest.json 的 versionCode）；只发网页版本或 Windows 版本时为 null */
+  app_version_code: number | null
+  /** APP 的热更新包（.wgt）文件名，属于 app_version_code 那一版 */
+  ota_file: string | null
+  ota_sha256: string | null
+  ota_size: number | null
+  /** 热更新包的最低兼容 APP 版本号；为 null 表示只给 app_version_code 那一版的 apk 用 */
+  ota_min_apk_code: number | null
+  /** 1 = 这条发布包含网页版本 */
+  has_web: number
+  requirements: string | null
+  published_by: string | null
+  /** 发布时间，毫秒时间戳 */
+  published_at: number
 }
 
 /** banks 索引行（不含 file_* 内部字段） */

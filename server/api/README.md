@@ -14,7 +14,7 @@
 
 ---
 
-## 公开接口（12 个）
+## 公开接口（13 个）
 
 | 方法与网址 | 文件 | 做什么 |
 |---|---|---|
@@ -24,8 +24,9 @@
 | `GET /api/banks/{id}` | `banks/[id].get.ts` | 题库正文——**全站唯一一次读题库 JSON 的地方** |
 | `GET /api/knowledge?subject=` | `knowledge/index.get.ts` | 知识点列表（PDF 与链接混排，新→旧）；不传 subject 返回全部 |
 | `GET /api/knowledge/download/{id}` | `knowledge/download/[id].get.ts` | PDF 下载（流式，`attachment`）。没有在线预览接口 |
-| `GET /api/releases` | `releases.get.ts` | 版本列表，新→旧（发布页、后台发布页签）。每行带 `has_web`（1 = 含网页版本） |
-| `GET /api/releases/download/{apk\|exe}/{文件名}` | `releases/download/[...path].get.ts` | 安装包下载；只允许 `apk/` 或 `exe/` 两个子目录 |
+| `GET /api/releases` | `releases.get.ts` | 版本列表，新→旧（发布页、后台发布页签）。每行带 `has_web`（1 = 含网页版本）、`app_version_code`（APP 的整数版本号）与热更新包 `ota_*` |
+| `GET /api/releases/download/{apk\|exe\|ota}/{文件名}` | `releases/download/[...path].get.ts` | 安装包 / 热更新包下载；只允许 `apk/`、`exe/`、`ota/` 三个子目录，文件后缀必须与目录一致（`.apk` / `.exe` / `.wgt`）；文件名含中文时按 RFC 6266 给 `filename*` |
+| `GET /api/release/app/latest?code=` | `release/app/latest.get.ts` | **APP 检查更新**（已发布的手机 APP 硬编码了这个路径，单数 `release`，不能改名）。`code` = 本机 APK 的版本号；返回 `{ apk, ota }`：`apk` 取 APP 版本号最大的那条发布，`ota` 取「最低兼容版本号 ≤ 本机 < 热更新包所属版本号」的最新一条，没有就是 `null`。响应头 `Cache-Control: no-store` |
 | `GET /api/media/{题库id}/{图片路径}` | `media/[id]/[...path].get.ts` | 题目配图：映射到 `data/{mode}/img/…`；防路径穿越，MIME 白名单；**7 天缓存**（`Cache-Control: public, max-age=604800`，2026-12-28 用户要求图片全部 7 天缓存） |
 | `POST /api/local-bank/validate` | `local-bank/validate.post.ts` | 本地题库结构校验：只收文本、复用 `validate.ts`、不落盘 |
 | `POST /api/admin/login` | `admin/login.post.ts` | 登录：姓名 + 密码 → 签发 cookie `zj_admin`。账号不存在与密码错误返回同一句提示（防枚举）；账号停用返回 403；**已删除的账号等同不存在**（软删除，见下方「仅超管」） |
@@ -58,7 +59,7 @@
 | `POST /api/admins` | `admins/index.post.ts` | 添加管理员：姓名 + 密码 + 角色 | `add_admin` |
 | `PUT /api/admins/{id}` | `admins/[id].put.ts` | 编辑管理员：改名 / 角色 / 状态 / 重置密码（传什么改什么）；已删除的视同不存在（404） | `edit_admin` |
 | `DELETE /api/admins/{id}` | `admins/[id].delete.ts` | 删除管理员；不能删自己。**是软删除**：状态标记为 `deleted`，行本身保留，同时把该管理员名下的密钥全部吊销 | `delete_admin` |
-| `POST /api/releases` | `releases/index.post.ts` | 新建发布：版本号 / 名称 / 更新日志 / 系统要求 + `has_web`（是否含网页版本）+ apk、exe（multipart，客户端版本至少传一个；**纯网页版本可以不传安装包**）；算 sha256 | `create_release` |
+| `POST /api/releases` | `releases/index.post.ts` | 新建发布：版本号 / 名称 / 更新日志 / 系统要求 + `has_web`（是否含网页版本）+ apk、exe、**ota（热更新包 .wgt）**（multipart）+ **`app_version_code`（APP 版本号）**、`ota_min_apk_code`（热更新包的最低兼容版本号，可选）。客户端版本至少传一个安装包或热更新包；**纯网页版本可以不传安装包**。传了 apk / wgt 就必须填 APP 版本号。文本字段与文件后缀**全部校验通过后才落盘**（失败不留孤儿文件）；算 sha256 | `create_release` |
 
 **为什么删除管理员是软删除**：`audit_logs.admin_id`、`ai_keys.admin_id` 两个外键都引用 `admins(id)`，而 better-sqlite3 默认开启外键约束——硬删除一个登录过（有审计记录）的管理员会被数据库拒绝、接口报 500。审计记录又必须保留，所以只打标记：删除后的管理员不能登录（`getAdminByName()` 不认 `deleted`）、不出现在列表（`listAdmins()`）、旧会话立刻失效（`requireAuth()` 只认 `active`），名字也可以被新管理员复用；历史记录里的姓名照常显示。
 

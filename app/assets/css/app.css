@@ -267,17 +267,13 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 }
 
 /* ===================== 答题页：设计稿没有的补充 ===================== */
-/* PC 左侧栏（宽屏）：限高 + 内部滚动 + 收紧间距（2026-12-28 用户要求）。
+/* PC 左侧栏（宽屏）：收紧间距（2026-12-28 用户要求）。
    设计稿里侧栏是吸顶的（position:sticky; top:80px），高度由内容撑开、没有上限：
    窗口不够高时（笔记本，或浏览器窗口被压矮），底部的「确定」会被顶出屏幕——
    「逐题」模式页面短，侧栏跟着页面滚到底还能点到；「全局」模式页面很长，侧栏始终吸在顶部，底部就永远够不到。
-   所以限高 80dvh，超出部分在侧栏内部滚动 */
+   当时为此限高 80dvh、超出部分在侧栏内部滚动；后来用户要求去掉全部滚动吸附，
+   侧栏改成随页面一起滚（见文件末尾「滚动吸附全部去掉」），上面那个问题随之消失，限高与内部滚动一并撤掉 */
 @media (min-width: 769px) {
-  .qz-side {
-    max-height: 80dvh;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
   /* 以下只调答题页侧栏（.qz-side-quiz）：间距按用户要求收紧；背诵页侧栏内容很短，保持设计稿原样 */
   .qz-side-quiz {
     gap: 10px;
@@ -513,7 +509,7 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 }
 
 /* ===================== 首页双形态（与页头同一做法）===================== */
-/* 两稿首页结构差异很大：PC 是 scroll-snap 两屏全屏 hero，移动是圆角卡 hero + 纵向入口、普通滚动，
+/* 两稿首页结构差异很大：PC 是两屏满屏的 hero（设计稿带 scroll-snap 吸附，已在文件末尾关掉），移动是圆角卡 hero + 纵向入口、普通滚动，
    一份 DOM 适配不了，所以两套 DOM 都渲染、按 768px 二选一显示。两套的样式全部来自 design.css */
 .home-pc {
   display: block;
@@ -569,18 +565,6 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
     grid-column: 2;
   }
 }
-/* 滚动定位（锚点、首页两屏吸附）要避开 sticky 页头，页头多高就留多高。
-   设计稿通用层写死 96px（html:has(> body .c-nav)，特异性高于页面级的 64px），
-   而实际页头是 64px（移动端 topbar 52px）：照搬会让首页第二屏吸附后离页头多出 32px，露出一截上一屏的竹帘 */
-html:has(> body .c-nav) {
-  scroll-padding-top: 64px;
-}
-@media (max-width: 768px) {
-  html:has(> body .c-nav) {
-    scroll-padding-top: var(--topbar-h, 52px);
-  }
-}
-
 /* 页脚：PC 用 c-footer-grid 多列，窄屏单列堆叠 */
 @media (max-width: 768px) {
   .c-footer-grid {
@@ -689,8 +673,6 @@ html:has(> body .c-nav) {
     /* 上 2px / 下 8px 与设计稿页签条的内边距一致；左侧 16px 是起始留白，右侧不留——页签一直排到「退出」跟前，滚动时在那里被截断 */
     padding: 2px 0 8px 16px;
     overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-left: 16px;
     scrollbar-width: none;
   }
   .adm-tabs-scroll::-webkit-scrollbar {
@@ -731,3 +713,46 @@ html:has(> body .c-nav) {
 .pub-notes ul, .pub-notes ol { padding-left: 1.3em; margin: 0.3em 0; }
 .pub-notes p { margin: 0.3em 0; }
 .pub-notes a { color: var(--accent); }
+
+/* ===================== 滚动吸附全部去掉（2026-12-28 用户要求「PC端和移动端的所有滚动吸附全部去掉」） ===================== */
+/* 设计稿用了两类「吸附」：position:sticky（滚到某个位置后钉在屏幕边缘不再动）和 scroll-snap（滚动停下来时自动对齐到某个元素）。
+   这里统一关掉，所有页面都是普通的连续滚动。被覆盖的规则在生成物 design.css 和通用层 tokens.css 里（这两个文件不手改），
+   所以集中写在 app.css 的最后，靠「同特异性、后加载」盖回去。
+   底部 TabBar（.tabbar）和弹窗是 position:fixed，属于固定定位而不是吸附，不在此列 */
+
+/* PC 页头 .c-nav（tokens.css：position:sticky; top:0）。改成相对定位：不再吸顶，但保留 z-index 的层叠关系 */
+.c-nav {
+  position: relative;
+}
+/* 锚点落点不再给页头让位。tokens.css 写死 96px、design.css 写 64px，都是为吸顶页头留的；
+   页头不吸顶后还让位，点「跳到正文」这类锚点时目标上方只会多出一片空白 */
+html:has(> body .c-nav) {
+  scroll-padding-top: 0;
+}
+/* PC 首页两屏（design.css：html{scroll-snap-type:y proximity} + .snap-screen{scroll-snap-align:start;scroll-snap-stop:always}）。
+   两屏仍各自占满一屏，只是滚动时不再自动翻页 */
+html {
+  scroll-snap-type: none;
+}
+.snap-screen {
+  scroll-snap-align: none;
+  scroll-snap-stop: normal;
+}
+/* 答题 / 背诵 / 知识点页的左侧栏 .qz-side（design.css：position:sticky; top:80px）：随页面一起滚 */
+.qz-side {
+  position: static;
+}
+@media (max-width: 768px) {
+  /* 移动端页头 .topbar（design.css 移动块：position:sticky; top:0; z-index:40）。同 PC 页头，保留层叠关系 */
+  .topbar {
+    position: relative;
+  }
+  /* 后台页签栏（design.css 移动块：.adm-tabs{scroll-snap-type:x mandatory} + button{scroll-snap-align:center}）。
+     横向照常可以滑，只是松手后不再自动对齐到某个页签 */
+  .adm-tabs {
+    scroll-snap-type: none;
+  }
+  .adm-tabs button {
+    scroll-snap-align: none;
+  }
+}

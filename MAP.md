@@ -114,11 +114,11 @@
 | 入场动效不播，或内容一直透明 | `app/composables/useGuofeng.ts`（加载时机；接口数据回来才渲染的列表、切页签时重建的区块，靠它里面的「DOM 新增兜底」补观察）→ `public/guofeng.js`（入场观察的选择器列表；注意 `observe(root)` 只找后代、不含 root 自身）→ `<html>` 有没有 `js` 类（`nuxt.config.ts` 内联脚本） |
 | 印章不显示 / 字排错 | `useGuofeng.ts` 的 `buildSeals()`；元素要写成 `<span class="gf-seal-svg" data-seal="竹简">` |
 | 明暗切换失效、刷新后不保持 | 按钮：`app/components/global/SiteHeader.vue`（`data-c-mode-toggle`）；存偏好：`public/guofeng.js` 的 `site()`；刷新恢复：`nuxt.config.ts` 的首帧内联脚本；`data-mode` 不能写进 `htmlAttrs` |
-| 首页 PC 两屏吸附位置不对 | `app/pages/index.vue`（`.home-pc`）→ `design.css` 的 `.snap-*`（生成脚本的 DROP 名单里不能有它）→ `app.css` 的 `scroll-padding-top` |
+| 首页 PC 两屏滚动时被自动「翻」到某一屏 / 页头、侧栏、手机页头、后台页签栏想固定在屏幕边缘却跟着滚走了 | 全站的滚动吸附（`sticky` 与 `scroll-snap`）在 `app.css` 末尾「滚动吸附全部去掉」一节里统一关掉了（2026-12-28 用户要求）。要恢复某一处，删掉对应的覆盖即可；两屏本身的满屏高度仍来自 `design.css` 的 `.snap-*` |
 | 首页手机端背景 / 排版不对 | `app/pages/index.vue`（`.home-mobile`）→ `app.css`「首页双形态」一节 |
 | 页头在手机上显示错 | `SiteHeader.vue`（PC / 移动两套 DOM 同时渲染）→ `app.css`「页头双形态切换」 |
 | 章节标题在手机上挤成竖排 | `app.css` 窄屏下的 `.gf-chapter` |
-| PC 答题页左侧栏太长，底部的「确定」够不着 | `app.css`「答题页」一节开头的 `.qz-side`（限高 80dvh + 内部滚动，只在宽屏生效）→ `QuizSidebar.vue` 里不要写内联 `style`（内联样式没法从外部调，分组间距都挪到了 `app.css` 的 `.qz-side-quiz`） |
+| PC 答题页左侧栏的间距 / 高度不对 | 侧栏已不再吸顶，随页面一起滚、高度由内容撑开（原先为吸顶加的限高已撤）；间距在 `app.css`「答题页」一节的 `.qz-side-quiz` → `QuizSidebar.vue` 里不要写内联 `style`（内联样式没法从外部调，分组间距都挪到了 `app.css` 的 `.qz-side-quiz`） |
 | 手机后台左右滑的是整页，不是页签栏 | `app.css`「后台补充」的 768 媒体查询：`.adm-shell` 必须是 `align-items: stretch`（设计稿给的是 `flex-start`，手机上外壳变成纵向后子元素不再被拉伸到满宽，页签条有多宽占多宽）→ 页签要排在内层滚动区 `.adm-tabs-scroll` 里（`AdminShell.vue`） |
 | 手机后台找不到「退出」，或「退出」盖住了页签 | `AdminShell.vue` 移动分支末尾的 `.adm-tabs-logout`（必须在滚动区**外面**）→ `useAdmin().logout`；样式是 `.adm-tabs .adm-tabs-logout`（两级选择器，为了压过设计稿的 `.adm-tabs button`） |
 | **一端改了另一端没跟着改**（PC 有手机没有，或反过来） | 先找分支点：搜 `isMobile`、`site-nav-`、`home-`，共六处（`AdminShell.vue`、`UiModal.vue`、`SiteHeader.vue`、`pages/index.vue`、`pages/quiz/[subject].vue`、`pages/recite/[subject].vue`）。成对的组件：`QuizSidebar` ↔ `QuizSettings`、后台左侧导航 ↔ 手机页签栏 |
@@ -127,6 +127,8 @@
 | 手机后台「知识点」列表每行只剩图标和一个撑满整行的「删除」，标题被挤没 | `app/components/admin/BankManager.vue` 的知识点行：「删除」按钮必须**直接放在 `.kn-row` 下**，不能套 `.adm-row-actions`（那条手机端规则 `flex: 1 1 100%` 是给可换行的 `.quiz-card` 用的，`.kn-row` 不换行，套了就把 `.kn-row-main` 挤成 0 宽） |
 | 手机上某一页能左右拖，整页被撑宽 | 在控制台量哪一行 `scrollWidth` 超过屏宽。行内长文本没有可断行的空格（网址、哈希）→ 加 `overflow-wrap: anywhere`（知识点行的元信息 `.kn-row-meta` 在 `app.css`「知识点」一节，密钥明文 `.adm-hash` 用的是 `word-break: break-all`）；是页面级的页签栏 → 见上面「手机后台左右滑的是整页」 |
 | 发布页某条版本的平台标签不对 / 没有「打开网页版」 | `app/pages/release.vue` 的 `platformLabel()`（看 `has_web` 和有没有安装包）；后台表单的发布类型在 `app/components/admin/ReleaseManager.vue`；「当前网页版本」取最新一条 `has_web = 1` |
+| 手机 APP 检查更新失败、收不到热更新包，或提示的版本不对 | 接口 `server/api/release/app/latest.get.ts`（路径被已发布的 APP 硬编码，不能改名；`?code=` 是本机版本号，`apk` 取 APP 版本号最大的那条，`ota` 取「最低兼容版本号 ≤ 本机 < 包的版本号」的最新一条）→ 数据在 `releases` 表的 `app_version_code` / `ota_*` 列（后台发布表单填「APP 版本号」、传 .wgt；旧站记录靠 `npm run migrate` 从 `data/release/releases.json` 导入）→ 热更新包文件要在 `data/release/ota/` 下，下载走 `/api/releases/download/ota/…`（`releases/download/[...path].get.ts`，后缀必须与目录一致）。APP 端逻辑在旧仓库 `pages_APP/pages_APP/utils/otaUpdater.js` |
+| 发布页是空的，可 `data/release/` 里明明有文件 | 新版不读文件、读 `releases` 表。旧站的 `releases.json` 与 apk / wgt 拷进 `data/release/` 后还要跑一次 `npm run migrate`（只拷 JSON 没拷安装包的记录会被跳过并在输出里报告） |
 
 ### SEO（标题 / 描述 / 收录 / 分享卡片）
 
@@ -216,7 +218,7 @@
 ```bash
 npm install                                      # 安装依赖
 npm run dev                                      # 开发服务器（默认 http://localhost:3000）
-npm run migrate                                  # 建库：建表 + 种子科目 + 扫 data/ 灌索引
+npm run migrate                                  # 建库：建表 + 种子科目 + 扫 data/ 灌索引（+ data/release/releases.json 存在时导入旧站发布记录）
 npm run migrate -- --from <旧站data目录> --knowledge-subject falv   # 从旧站导入
 npm run build && node .output/server/index.mjs   # 生产构建并启动
 node scripts/gen-design-css.mjs                  # 设计稿改了之后重新生成 design.css 与图标组件

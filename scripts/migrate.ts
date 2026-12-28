@@ -3,6 +3,7 @@
 // 可选参数：--from <旧站data目录>  把旧站的题库 JSON / 知识点 PDF 导入到本项目 data/ 下再建索引
 //           --knowledge-subject <科目code>  知识点判断不出科目时的兜底归属（如 falv）
 //           --admin <姓名> --password <密码>  创建第一个超级管理员（仅在 admins 表为空时生效）
+// 不用参数也会做的一件事：data/release/releases.json（旧站的版本发布记录）存在时，把它导进 releases 表，见「第 5 步」
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
@@ -11,6 +12,29 @@ import { syncIndexFromDataDir } from '../server/utils/sync'
 import { hashPassword } from '../server/utils/password'
 import { matchSubjectByFileName } from '../server/utils/subjects'
 import { createKnowledge } from '../server/utils/knowledge'
+
+/** 旧站 releases.json 里挂在一条发布下的文件（安装包或热更新包） */
+interface OldReleaseFile {
+  file: string
+  size: number
+  sha256?: string
+}
+
+/** 旧站 releases.json 里的单条发布记录（只列导入要用的字段） */
+interface OldRelease {
+  id: string
+  version: string
+  /** web 仅网页 / app 仅 APP / web+app 两者都有 */
+  platform: string
+  /** 打包时 manifest.json 的 versionCode；网页版本的记录为 null */
+  appVersionCode: number | null
+  appVersionName: string | null
+  /** ISO 时间字符串 */
+  date: string
+  notes: string
+  apk?: OldReleaseFile
+  ota?: OldReleaseFile & { minApkCode: number }
+}
 
 // ---- 解析命令行参数 ----
 const args = process.argv.slice(2)
@@ -138,7 +162,62 @@ console.log(`[migrate] 索引：新增 ${report.added.length} · 更新 ${report
 for (const a of report.added) console.log(`  + ${a.title}`)
 for (const e of report.errors) console.log(`  ! ${e}`)
 
-// ---- 第 5 步：可选——创建第一个超管 ----
+// ---- 第 5 步：可选——把旧站的版本发布记录导进 releases 表 ----
+// 旧站的版本发布中心把记录存在 data/release/releases.json（安装包在 apks/、热更新包在 ota/），新版存在 releases 表里。
+// 迁移时把那份 JSON 连同文件拷进本项目的 data/release/（安装包放 apk/、热更新包放 ota/），这一步把记录导进表。
+// 幂等：同一条记录以 JSON 为准覆盖，可以反复运行。没有这个文件就什么都不做
+const releasesJson = join(dataDir, 'release', 'releases.json')
+if (existsSync(releasesJson)) {
+  const store = JSON.parse(readFileSync(releasesJson, 'utf-8')) as { releases: OldRelease[] }
+  const fileExists = (dir: 'apk' | 'ota', file: string) => existsSync(join(dataDir, 'release', dir, file))
+  const insertRelease = db.prepare(`
+    INSERT OR REPLACE INTO releases(id, version, version_name, notes_md, apk_file, apk_sha256, apk_size, exe_file, exe_sha256, exe_size,
+      app_version_code, ota_file, ota_sha256, ota_size, ota_min_apk_code, has_web, requirements, published_by, published_at)
+    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+  `)
+  let imported = 0
+  let skippedWeb = 0
+  for (const r of store.releases ?? []) {
+    // 纯网页版本的记录说的是旧站（「v0.1.1：竹简学习台首个版本」），而新版是重写的 2.0：
+    // 带进来会让发布页把旧站的版本号显示成「当前网页版本」，所以不导
+    if (r.platform === 'web') {
+      skippedWeb++
+      continue
+    }
+    // 安装包没拷过来：导进来也是一条下载不了的发布，整条跳过并报告
+    if (r.apk && !fileExists('apk', r.apk.file)) {
+      console.log(`  ! 发布 v${r.version}：安装包 ${r.apk.file} 不在 data/release/apk/ 下，整条跳过`)
+      continue
+    }
+    // 热更新包没拷过来：这条照常导，只是当作没有热更新包
+    let ota = r.ota
+    if (ota && !fileExists('ota', ota.file)) {
+      console.log(`  ! 发布 v${r.version}：热更新包 ${ota.file} 不在 data/release/ota/ 下，这条按「没有热更新包」导入`)
+      ota = undefined
+    }
+    // 旧站的 appVersionName 就是版本号字符串（"0.1.4"），新版的 version_name 是给人看的别名：
+    // 两者相同就不填，免得发布页显示成「v0.1.4 · 0.1.4」
+    const versionName = r.appVersionName && r.appVersionName !== r.version ? r.appVersionName : null
+    // 发布时间：旧站存 ISO 时间字符串，新版存毫秒时间戳；解析不出来就按现在算
+    const parsedAt = Date.parse(r.date)
+    const publishedAt = Number.isNaN(parsedAt) ? Date.now() : parsedAt
+    insertRelease.run(
+      r.id, r.version, versionName, r.notes || null,
+      r.apk?.file ?? null, r.apk?.sha256 ?? null, r.apk?.size ?? null,
+      null, null, null,
+      r.appVersionCode ?? null,
+      ota?.file ?? null, ota?.sha256 ?? null, ota?.size ?? null, ota ? (ota.minApkCode ?? r.appVersionCode ?? null) : null,
+      r.platform === 'app' ? 0 : 1, null, null, publishedAt,
+    )
+    imported++
+    const appCodeText = r.appVersionCode ? `（APP 版本号 ${r.appVersionCode}）` : ''
+    console.log(`  + 发布 v${r.version}${appCodeText}`)
+  }
+  const skippedText = skippedWeb ? `，跳过纯网页版本 ${skippedWeb} 条（旧站的网页版本与新版无关）` : ''
+  console.log(`[migrate] 发布记录：导入 ${imported} 条${skippedText}`)
+}
+
+// ---- 第 6 步：可选——创建第一个超管 ----
 if (adminName && adminPassword) {
   const count = (db.prepare('SELECT COUNT(*) AS n FROM admins').get() as { n: number }).n
   if (count > 0) {
