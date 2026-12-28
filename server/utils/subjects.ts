@@ -22,6 +22,10 @@ export const SUBJECT_SEEDS: SubjectSeed[] = [
   { code: 'xiandai', name: '线性代数', seal: '数', sort: 3, keywords: ['线性代数'], desc: '行列式、矩阵、向量组与特征值。' },
   // 只有知识点资料、暂无题库的科目：学习页的答题 / 背诵模式会因为没有题库自动把它隐藏
   { code: 'redian', name: '热电转换', seal: '热', sort: 4, keywords: ['热电'], desc: '热电转换资料与 AI 总结。' },
+  { code: 'sixiu', name: '思想道德与法治', seal: '思', sort: 5, keywords: ['思想道德与法治'], desc: '理想信念、道德修养与法治素养。' },
+  { code: 'wulianwang', name: '物联网', seal: '物', sort: 6, keywords: ['物联网'], desc: '物联网体系结构与行业知识点资料。' },
+  { code: 'shengwuzhi', name: '生物质', seal: '生', sort: 7, keywords: ['生物质'], desc: '生物质能知识点与简答背诵。' },
+  { code: 'dianlidianzi', name: '电力电子', seal: '力', sort: 8, keywords: ['电力电子'], desc: '电力电子器件与变换电路知识点。' },
 ]
 
 /**
