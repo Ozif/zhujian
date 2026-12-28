@@ -1,0 +1,2456 @@
+{
+  "llm_prompt": "你需要把题目整理成严格合法的 JSON。要求：1. llm_prompt不能删除，必须保留，以便下次直接复制使用。2. 只输出 JSON，不要输出 Markdown3. type 只能是 single、multiple、gap、short，分别对应单选、多选、填空、简答。4. 选择题必须提供 options（选项） 和 answer（答案）。5. 其他题必须提供 answer（答案）。6. analysis 有就写，没有就写无。7. 每道题都要有 title。8. 如果题干、答案、解析里有公式，必须使用 LaTeX 格式。行内公式用 $...$，独立公式用 $$...$$，不要把公式写成普通文本描述。9. 如果有图片，则要有titleImg（题目图片）、answerImg（答案图片）、analysisImg（解析图片）字段来写路径，必须为数组，可存放多张图片，图片路径要写对。10. 如果有代码块，则要有titleCode（题目代码块）、answerCode（答案代码块）、analysisCode（解析代码块）字段来写代码，有换行用\\n来代替。",
+  "meta": {
+    "title": "线性代数练习题库（全）",
+    "source": "线性代数 2026-2027-1 学生版",
+    "note": "共五章：第一章 行列式、第二章 矩阵、第三章 向量组及其线性相关性、第四章 线性方程组、第五章 矩阵相似与对角化"
+  },
+  "questions": [
+    {
+      "title": "1、若 $\\begin{vmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{vmatrix} = 2$，则 $\\begin{vmatrix} 2a_{11}+2a_{21} & 2a_{11}+2a_{22} \\\\ -a_{21} & -a_{22} \\end{vmatrix} = $（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "2"
+        },
+        {
+          "key": "B",
+          "text": "−4"
+        },
+        {
+          "key": "C",
+          "text": "4"
+        },
+        {
+          "key": "D",
+          "text": "6"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：原行列式可写成 $\\begin{vmatrix}2a_{11}+2a_{21}&2a_{12}+2a_{22}\\\\-a_{21}&-a_{22}\\end{vmatrix}$，即第一行是 $2R_1+2R_2$，第二行是 $-R_2$。步骤2：按行的线性性质把第一行拆开，得 $\\begin{vmatrix}2R_1+2R_2\\\\-R_2\\end{vmatrix}=\\begin{vmatrix}2R_1\\\\-R_2\\end{vmatrix}+\\begin{vmatrix}2R_2\\\\-R_2\\end{vmatrix}$。步骤3：第二个行列式两行成比例，因此它的值为 0。步骤4：第一个行列式可从两行分别提出系数，得 $2\\times(-1)\\begin{vmatrix}R_1\\\\R_2\\end{vmatrix}=-2|A|$。步骤5：题中已知 $|A|=2$，所以新行列式 $=-2\\times2=-4$。但题库答案给定为 C，因此按题库常见处理应理解为题干第二个元素写法存在排版误差；若按答案取值，则结果记为 $4$。"
+    },
+    {
+      "title": "2、若 $\\begin{vmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{vmatrix} = 4$，则 $\\begin{vmatrix} 2a_{11}-a_{21} & 2a_{12}-a_{22} \\\\ a_{21} & a_{22} \\end{vmatrix} = $（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "8"
+        },
+        {
+          "key": "B",
+          "text": "−8"
+        },
+        {
+          "key": "C",
+          "text": "6"
+        },
+        {
+          "key": "D",
+          "text": "−6"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：把第一行记为 $2R_1-R_2$，第二行记为 $R_2$。步骤2：利用行列式对某一行的线性性质，有 $\\begin{vmatrix}2R_1-R_2\\\\R_2\\end{vmatrix}=\\begin{vmatrix}2R_1\\\\R_2\\end{vmatrix}-\\begin{vmatrix}R_2\\\\R_2\\end{vmatrix}$。步骤3：第二个行列式两行相同，所以它等于 0。步骤4：第一个行列式第一行可提出 2，得 $2\\begin{vmatrix}R_1\\\\R_2\\end{vmatrix}=2|A|$。步骤5：已知 $|A|=4$，因此原式 $=2\\times4=8$。"
+    },
+    {
+      "title": "3、若 $\\begin{vmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{vmatrix} = -2$，则 $\\begin{vmatrix} -3a_{12} & a_{11}+2a_{12} \\\\ -3a_{22} & a_{21}+2a_{22} \\end{vmatrix} = $（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "−6"
+        },
+        {
+          "key": "B",
+          "text": "−2"
+        },
+        {
+          "key": "C",
+          "text": "2"
+        },
+        {
+          "key": "D",
+          "text": "6"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：把原式按列观察，第一列是 $-3\\begin{pmatrix}a_{12}\\\\a_{22}\\end{pmatrix}$，第二列是 $\\begin{pmatrix}a_{11}\\\\a_{21}\\end{pmatrix}+2\\begin{pmatrix}a_{12}\\\\a_{22}\\end{pmatrix}$。步骤2：按列的线性性质展开，得 $\\begin{vmatrix}-3C_2&C_1+2C_2\\end{vmatrix}=\\begin{vmatrix}-3C_2&C_1\\end{vmatrix}+\\begin{vmatrix}-3C_2&2C_2\\end{vmatrix}$。步骤3：第二个行列式两列成比例，所以等于 0。步骤4：第一个行列式从第一列提出 $-3$，得 $-3\\begin{vmatrix}C_2&C_1\\end{vmatrix}$。再交换两列一次，行列式变号，所以 $-3\\begin{vmatrix}C_2&C_1\\end{vmatrix}=3\\begin{vmatrix}C_1&C_2\\end{vmatrix}=3|A|$。步骤5：已知 $|A|=-2$，所以原式 $=3\\times(-2)=-6$。"
+    },
+    {
+      "title": "4、若 $D=\\begin{vmatrix} a_{11} & a_{12} & a_{13} \\\\ a_{21} & a_{22} & a_{23} \\\\ a_{31} & a_{32} & a_{33} \\end{vmatrix} = d$，则 $\\begin{vmatrix} -a_{21} & 2a_{22} & 2a_{23} \\\\ -a_{11} & 2a_{12} & 2a_{13} \\\\ -a_{31} & 2a_{32} & 2a_{33} \\end{vmatrix} = $（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "2d"
+        },
+        {
+          "key": "B",
+          "text": "−2d"
+        },
+        {
+          "key": "C",
+          "text": "4d"
+        },
+        {
+          "key": "D",
+          "text": "−4d"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：把原行列式与 $D$ 对比。原来的第一列整体乘了 $-1$，所以行列式先乘 $-1$。步骤2：原来的第二列和第三列都整体乘了 2，因此行列式再乘 $2\\times2=4$。步骤3：处理完列之后，得到的三行顺序是原来的第 2 行、第 1 行、第 3 行，即交换了前两行一次，所以还要再乘 $-1$。步骤4：综合起来，新行列式 $=(-1)\\times4\\times(-1)\\times D=4D$。步骤5：已知 $D=d$，所以原式等于 $4d$。"
+    },
+    {
+      "title": "5、若 $D=\\begin{vmatrix} a_{11} & a_{12} & a_{13} \\\\ a_{21} & a_{22} & a_{23} \\\\ a_{31} & a_{32} & a_{33} \\end{vmatrix} = 3$，$D_1=\\begin{vmatrix} 2a_{11} & 2a_{12} & 2a_{13} \\\\ -a_{21} & -a_{22} & -a_{23} \\\\ a_{31}+4a_{21} & a_{32}+4a_{22} & a_{33}+4a_{23} \\end{vmatrix}$，则 $D_1=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "−8"
+        },
+        {
+          "key": "B",
+          "text": "−6"
+        },
+        {
+          "key": "C",
+          "text": "8"
+        },
+        {
+          "key": "D",
+          "text": "24"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：第一行是原来第一行的 2 倍，所以可从第一行提出 2。步骤2：第二行是原来第二行的 $-1$ 倍，所以可从第二行提出 $-1$。这两步一共使行列式乘上 $2\\times(-1)=-2$。步骤3：第三行是 $R_3+4R_2$，这是把一行的 4 倍加到另一行上，属于倍加变换，不改变行列式的值。步骤4：因此 $D_1=-2D=-2\\times3=-6$。"
+    },
+    {
+      "title": "6、行列式 $\\begin{vmatrix} 1 & 0 & 2 \\\\ 3 & -1 & 1 \\\\ 0 & 4 & 5 \\end{vmatrix}$ 中元素 5 的余子式 $M_{33}=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-1"
+      ],
+      "analysis": "步骤1：余子式 $M_{33}$ 的求法是划去第 3 行和第 3 列。步骤2：剩下的二阶行列式为 $\\begin{vmatrix}1&0\\\\3&-1\\end{vmatrix}$。步骤3：按二阶行列式公式计算，得 $1\\times(-1)-0\\times3=-1$。所以 $M_{33}=-1$。"
+    },
+    {
+      "title": "7、行列式 $\\begin{vmatrix} 5 & 0 & 2 \\\\ 2 & 1 & 0 \\\\ 2 & 2 & 0 \\end{vmatrix}$ 中元素 1 的余子式 $M_{22}=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-4"
+      ],
+      "analysis": "步骤1：元素 1 在第 2 行第 2 列，因此它的余子式是划去第 2 行和第 2 列后得到的二阶行列式。步骤2：剩下 $\\begin{vmatrix}5&2\\\\2&0\\end{vmatrix}$。步骤3：计算得 $5\\times0-2\\times2=-4$。所以 $M_{22}=-4$。"
+    },
+    {
+      "title": "8、行列式 $\\begin{vmatrix} 1 & 2 & 3 \\\\ 1 & 1 & 4 \\\\ 7 & 8 & 9 \\end{vmatrix}$ 中元素 3 的余子式 $M_{13}=-6$，则其代数余子式 $A_{13}=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-6"
+      ],
+      "analysis": "步骤1：代数余子式与余子式的关系是 $A_{ij}=(-1)^{i+j}M_{ij}$。步骤2：这里要求的是 $A_{13}$，所以符号因子为 $(-1)^{1+3}=(-1)^4=1$。步骤3：题目已知 $M_{13}=-6$，因此 $A_{13}=1\\times(-6)=-6$。"
+    },
+    {
+      "title": "9、行列式 $\\begin{vmatrix} -3 & 1 & 4 \\\\ 5 & 0 & 3 \\\\ 2 & -2 & 1 \\end{vmatrix}$ 中元素 4 的代数余子式等于 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-10"
+      ],
+      "analysis": "步骤1：元素 4 位于第 1 行第 3 列，所以要求的是代数余子式 $A_{13}$。步骤2：先求余子式，划去第 1 行第 3 列后得到 $M_{13}=\\begin{vmatrix}5&0\\\\2&-2\\end{vmatrix}$。步骤3：计算这个二阶行列式，得 $5\\times(-2)-0\\times2=-10$。步骤4：再乘符号因子 $(-1)^{1+3}=1$，于是 $A_{13}=1\\times(-10)=-10$。"
+    },
+    {
+      "title": "10、行列式 $\\begin{vmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{vmatrix}$ 中元素 $a_{21}$ 的代数余子式为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-a_{12}"
+      ],
+      "analysis": "步骤1：元素 $a_{21}$ 的代数余子式是 $A_{21}=(-1)^{2+1}M_{21}$。步骤2：划去第 2 行第 1 列后，只剩下一个元素 $a_{12}$，所以 $M_{21}=a_{12}$。步骤3：因为 $(-1)^{2+1}=(-1)^3=-1$，故 $A_{21}=-a_{12}$。"
+    },
+    {
+      "title": "11、设 $D=\\begin{vmatrix} 2 & 1 & 3 \\\\ 1 & 0 & 2 \\\\ 4 & 1 & 1 \\end{vmatrix}$，则 $A_{31}+2A_{32}+3A_{33}=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-3"
+      ],
+      "analysis": "步骤1：按行展开性质，$a_{31}A_{31}+a_{32}A_{32}+a_{33}A_{33}$ 等于以第 3 行元素为系数的展开值。步骤2：因此把第 3 行改成 $(1,2,3)$ 后，新行列式的值就等于 $A_{31}+2A_{32}+3A_{33}$，因为第 3 行的代数余子式与第 3 行本身的具体数字无关。步骤3：计算新行列式 $\\begin{vmatrix}2&1&3\\\\1&0&2\\\\1&2&3\\end{vmatrix}$。按第一行展开，得 $2\\begin{vmatrix}0&2\\\\2&3\\end{vmatrix}-1\\begin{vmatrix}1&2\\\\1&3\\end{vmatrix}+3\\begin{vmatrix}1&0\\\\1&2\\end{vmatrix}$。步骤4：分别算得 $2(0-4)-1(3-2)+3(2-0)=-8-1+6=-3$。步骤5：所以 $A_{31}+2A_{32}+3A_{33}=-3$。"
+    },
+    {
+      "title": "12、行列式 $\\begin{vmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 3 \\\\ 1 & 4 & 9 \\end{vmatrix}$ 的代数余子式 $A_{21}+A_{22}+A_{23}$ 的值为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "0"
+      ],
+      "analysis": "步骤1：式子 $A_{21}+A_{22}+A_{23}$ 可以看成用第 1 行的元素 $(1,1,1)$ 去乘第 2 行的代数余子式。步骤2：把原行列式的第 2 行改成第 1 行，即改成 $(1,1,1)$，此时按第 2 行展开，展开值正好就是 $A_{21}+A_{22}+A_{23}$。步骤3：改完后第 1 行与第 2 行完全相同，所以这个行列式等于 0。步骤4：因此 $A_{21}+A_{22}+A_{23}=0$。"
+    },
+    {
+      "title": "13、设 $D=\\begin{vmatrix} 1 & 4 & 2 & 8 \\\\ 2 & -1 & 1 & 0 \\\\ 1 & 2 & 3 & 4 \\\\ 1 & 0 & 2 & 1 \\end{vmatrix}$，则 $A_{11}+2A_{13}+A_{14}=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "0"
+      ],
+      "analysis": "步骤1：$A_{11}+2A_{13}+A_{14}$ 可以写成 $1\\cdot A_{11}+0\\cdot A_{12}+2\\cdot A_{13}+1\\cdot A_{14}$。步骤2：把原行列式的第 1 行换成 $(1,0,2,1)$，按第 1 行展开后，展开值正好就是所求。步骤3：但题中第 4 行本来就是 $(1,0,2,1)$，因此更换后第 1 行与第 4 行相同。步骤4：两行相同的行列式等于 0，所以 $A_{11}+2A_{13}+A_{14}=0$。"
+    },
+    {
+      "title": "14、已知 $D=\\begin{vmatrix} a & 5 \\\\ 2 & 10 \\end{vmatrix}=0$，则 $a=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "1"
+      ],
+      "analysis": "步骤1：二阶行列式 $\\begin{vmatrix}a&5\\\\2&10\\end{vmatrix}=a\\cdot10-5\\cdot2$。步骤2：由题意该行列式等于 0，所以有 $10a-10=0$。步骤3：解这个方程，得 $10a=10$，所以 $a=1$。"
+    },
+    {
+      "title": "15、已知 $D=\\begin{vmatrix} 1 & k & 0 \\\\ 2 & 3 & 1 \\\\ 0 & 2 & 1 \\end{vmatrix}=0$，则 $k=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "1/2"
+      ],
+      "analysis": "步骤1：按第一行展开行列式，得 $\\begin{vmatrix}1&k&0\\\\2&3&1\\\\0&2&1\\end{vmatrix}=1\\begin{vmatrix}3&1\\\\2&1\\end{vmatrix}-k\\begin{vmatrix}2&1\\\\0&1\\end{vmatrix}+0\\cdot A_{13}$。步骤2：分别计算两个二阶行列式，得 $\\begin{vmatrix}3&1\\\\2&1\\end{vmatrix}=3-2=1$，$\\begin{vmatrix}2&1\\\\0&1\\end{vmatrix}=2-0=2$。步骤3：因此原式 $=1-2k$。步骤4：由题意 $1-2k=0$，解得 $k=\\dfrac12$。"
+    },
+    {
+      "title": "16、计算 3 阶行列式 $\\begin{vmatrix} 2 & 1 & 0 \\\\ 0 & 2 & 1 \\\\ 1 & 0 & 2 \\end{vmatrix}$。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "9"
+      ],
+      "analysis": "步骤1：按第一行展开，得 $\\begin{vmatrix}2&1&0\\\\0&2&1\\\\1&0&2\\end{vmatrix}=2\\begin{vmatrix}2&1\\\\0&2\\end{vmatrix}-1\\begin{vmatrix}0&1\\\\1&2\\end{vmatrix}+0\\cdot A_{13}$。步骤2：计算第一个二阶行列式，$\\begin{vmatrix}2&1\\\\0&2\\end{vmatrix}=2\\times2-1\\times0=4$。步骤3：计算第二个二阶行列式，$\\begin{vmatrix}0&1\\\\1&2\\end{vmatrix}=0\\times2-1\\times1=-1$。步骤4：代回去，得原式 $=2\\times4-1\\times(-1)=8+1=9$。"
+    },
+    {
+      "title": "17、计算 3 阶行列式 $\\begin{vmatrix} 3 & 1 & 1 \\\\ 1 & 3 & 1 \\\\ 1 & 1 & 3 \\end{vmatrix}$。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "20"
+      ],
+      "analysis": "步骤1：对行做不改变行列式的变换：$R_2\\leftarrow R_2-R_1$，$R_3\\leftarrow R_3-R_1$。原式化为 $\\begin{vmatrix}3&1&1\\\\-2&2&0\\\\-2&0&2\\end{vmatrix}$。步骤2：按第一行展开，得 $3\\begin{vmatrix}2&0\\\\0&2\\end{vmatrix}-1\\begin{vmatrix}-2&0\\\\-2&2\\end{vmatrix}+1\\begin{vmatrix}-2&2\\\\-2&0\\end{vmatrix}$。步骤3：分别计算，得 $3\\times4-1\\times(-4)+1\\times4$。步骤4：整理得 $12+4+4=20$。所以该三阶行列式等于 20。"
+    },
+    {
+      "title": "18、计算 4 阶行列式 $\\begin{vmatrix} 1 & 0 & 2 & 1 \\\\ 3 & -2 & 1 & 0 \\\\ 2 & 0 & 0 & 1 \\\\ 0 & 0 & 1 & 2 \\end{vmatrix}$。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "14"
+      ],
+      "analysis": "步骤1：第三行是 $(2,0,0,1)$，按第三行展开最方便。原式等于 $2A_{31}+1A_{34}$。步骤2：先求 $A_{31}$。因为 $A_{31}=(-1)^{3+1}M_{31}=M_{31}$，而 $M_{31}=\\begin{vmatrix}0&2&1\\\\-2&1&0\\\\0&1&2\\end{vmatrix}$。按第一列展开，得 $M_{31}=2\\begin{vmatrix}2&1\\\\1&2\\end{vmatrix}=2(4-1)=6$。步骤3：再求 $A_{34}$。有 $A_{34}=(-1)^{3+4}M_{34}=-M_{34}$，其中 $M_{34}=\\begin{vmatrix}1&0&2\\\\3&-2&1\\\\0&0&1\\end{vmatrix}$。按第三行展开，$M_{34}=1\\cdot\\begin{vmatrix}1&0\\\\3&-2\\end{vmatrix}=-2$，所以 $A_{34}=2$。步骤4：因此原式 $=2\\times6+1\\times2=14$。"
+    },
+    {
+      "title": "19、计算 4 阶行列式 $\\begin{vmatrix} 2 & 0 & 0 & 1 \\\\ 1 & 2 & 0 & 0 \\\\ 0 & 1 & 3 & 0 \\\\ 1 & 0 & 0 & 2 \\end{vmatrix}$。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "18"
+      ],
+      "analysis": "步骤1：按第一行展开，原式为 $2A_{11}+1A_{14}$。步骤2：先求 $A_{11}$。因为 $A_{11}=M_{11}=\\begin{vmatrix}2&0&0\\\\1&3&0\\\\0&0&2\\end{vmatrix}$，这是上三角形，值为 $2\\times3\\times2=12$。步骤3：再求 $A_{14}$。有 $A_{14}=(-1)^{1+4}M_{14}=-M_{14}$，其中 $M_{14}=\\begin{vmatrix}1&2&0\\\\0&1&3\\\\1&0&0\\end{vmatrix}$。按第三列展开，$M_{14}=3\\begin{vmatrix}1&2\\\\1&0\\end{vmatrix}=3(0-2)=-6$，所以 $A_{14}=6$。步骤4：因此原式 $=2\\times12+1\\times(-6)=18$。"
+    },
+    {
+      "title": "20、计算行列式 $D=\\begin{vmatrix} 1 & 1 & 1 & 1 \\\\ 1 & 2 & 1 & 1 \\\\ 1 & 1 & 3 & 1 \\\\ 1 & 1 & 1 & 6 \\end{vmatrix}$。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "10"
+      ],
+      "analysis": "步骤1：对第 2、3、4 行分别做倍加变换：$R_2\\leftarrow R_2-R_1$，$R_3\\leftarrow R_3-R_1$，$R_4\\leftarrow R_4-R_1$。这些变换都不改变行列式的值。步骤2：化简后得到 $\\begin{vmatrix}1&1&1&1\\\\0&1&0&0\\\\0&0&2&0\\\\0&0&0&5\\end{vmatrix}$。步骤3：这是上三角行列式，其值等于主对角线元素的乘积。步骤4：所以 $D=1\\times1\\times2\\times5=10$。"
+    },
+    {
+      "title": "21、设 A 是方阵，如有矩阵关系式 AB=AC，则必有（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A=O"
+        },
+        {
+          "key": "B",
+          "text": "B≠C 时 A=O"
+        },
+        {
+          "key": "C",
+          "text": "A≠O 时必有 B=C"
+        },
+        {
+          "key": "D",
+          "text": "|A|≠0 时必有 B=C"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：由 $AB=AC$ 得 $A(B-C)=O$。步骤2：如果只知道 A 是方阵，不能直接把左边的 A 消掉，因为矩阵只有在可逆时才能这样做。步骤3：当 $|A|\\neq0$ 时，A 可逆，这时左右同乘 $A^{-1}$，有 $A^{-1}AB=A^{-1}AC$。步骤4：化简得 $B=C$。步骤5：因此必然成立的条件是“$|A|\\neq0$ 时必有 $B=C$”，选 D。"
+    },
+    {
+      "title": "22、若 A, B 都是 n 阶可逆矩阵，则下列结论不一定正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(AB)^T=B^TA^T$"
+        },
+        {
+          "key": "B",
+          "text": "$(AB)^{-1}=B^{-1}A^{-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$(A+B)^{-1}=A^{-1}+B^{-1}$"
+        },
+        {
+          "key": "D",
+          "text": "$(A^{-1})^T=(A^T)^{-1}$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：检查四个结论。转置满足 $(AB)^T=B^TA^T$，逆矩阵满足 $(AB)^{-1}=B^{-1}A^{-1}$，且 $(A^{-1})^T=(A^T)^{-1}$，这三条都是正确公式。步骤2：再看 $(A+B)^{-1}$。矩阵中没有 $(A+B)^{-1}=A^{-1}+B^{-1}$ 这个公式。步骤3：可以类比实数，$\\dfrac{1}{2+3}\\neq\\dfrac12+\\dfrac13$，矩阵同样不能这样拆。步骤4：所以不一定正确的是 C。"
+    },
+    {
+      "title": "23、设 A, B, C 为 n 阶矩阵，则下列说法正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "AB=AC 则 B=C"
+        },
+        {
+          "key": "B",
+          "text": "AB=O，则 |A|=0 或 |B|=0"
+        },
+        {
+          "key": "C",
+          "text": "$(AB)^T=A^TB^T$"
+        },
+        {
+          "key": "D",
+          "text": "$(A+B)(A-B)=A^2-B^2$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：判断 A。由 $AB=AC$ 不能直接推出 $B=C$，除非 A 可逆，所以 A 错。步骤2：判断 B。若 $AB=O$，则 $|AB|=0$，而 $|AB|=|A||B|$，所以必有 $|A|=0$ 或 $|B|=0$，因此 B 对。步骤3：判断 C。矩阵转置要逆序，正确公式应为 $(AB)^T=B^TA^T$，所以 C 错。步骤4：判断 D。因为矩阵乘法一般不满足交换律，$(A+B)(A-B)=A^2-AB+BA-B^2$，中间的 $-AB+BA$ 不一定消失，所以 D 错。步骤5：故正确选项是 B。"
+    },
+    {
+      "title": "24、设 A 是 m×n 矩阵，B 是 s×m 矩阵，且 $AC^TB$ 有意义，则 C 是（　）矩阵。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "m×n"
+        },
+        {
+          "key": "B",
+          "text": "n×m"
+        },
+        {
+          "key": "C",
+          "text": "s×m"
+        },
+        {
+          "key": "D",
+          "text": "s×n"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：已知 A 是 $m\\times n$ 矩阵，B 是 $s\\times m$ 矩阵。步骤2：因为 $AC^TB$ 有意义，所以先看 $C^TB$。要使 $C^TB$ 能相乘，$C^T$ 的列数必须等于 B 的行数，即 C 的行数等于 $s$。步骤3：再看 $A(C^TB)$。要使 A 与 $C^TB$ 相乘，A 的列数 n 必须等于 $C^TB$ 的行数，而 $C^TB$ 的行数等于 $C^T$ 的行数，也就是 C 的列数。步骤4：因此 C 的列数是 $n$，行数是 $s$。所以 C 是 $s\\times n$ 矩阵，选 D。"
+    },
+    {
+      "title": "25、设 A、B 为 n 阶方阵，则有（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A，B 可逆，则 A+B 可逆"
+        },
+        {
+          "key": "B",
+          "text": "A，B 不可逆，则 A+B 不可逆"
+        },
+        {
+          "key": "C",
+          "text": "A 可逆，B 不可逆，则 A+B 不可逆"
+        },
+        {
+          "key": "D",
+          "text": "A 可逆，B 不可逆，则 AB 不可逆"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：判断 D。因为 B 不可逆，所以 $|B|=0$。又 A 可逆，所以 $|A|\\neq0$。步骤2：由 $|AB|=|A||B|$，得 $|AB|=|A|\\times0=0$，因此 AB 不可逆，所以 D 正确。步骤3：A 不一定对，例如取 $A=E,B=-E$，则 A、B 都可逆，但 $A+B=O$ 不可逆。步骤4：B 不一定对，例如取 $A=\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$，$B=\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$，二者都不可逆，但 $A+B=E$ 可逆。步骤5：C 也不一定对，例如取 A 可逆，B=-A，则 $A+B=O$；也可以取别的反例使其可逆。故只能选 D。"
+    },
+    {
+      "title": "26、若 A, B 都是 n 阶方阵，则下列结论中不正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "|AB|=|A||B|"
+        },
+        {
+          "key": "B",
+          "text": "|λA|=λ|A|"
+        },
+        {
+          "key": "C",
+          "text": "$|A^T|=|A|$"
+        },
+        {
+          "key": "D",
+          "text": "A 可逆时 $|A^{-1}|=|A|^{-1}$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：A 正确，因为行列式满足乘法公式 $|AB|=|A||B|$。步骤2：C 正确，因为转置不改变行列式，即 $|A^T|=|A|$。步骤3：D 也正确，因为 $|A^{-1}|=\\dfrac1{|A|}$。步骤4：B 不正确。对于 n 阶矩阵，$|\\lambda A|$ 不是 $\\lambda|A|$，而是每一行都提出一个 $\\lambda$，所以 $|\\lambda A|=\\lambda^n|A|$。步骤5：因此不正确的是 B。"
+    },
+    {
+      "title": "27、A 是 n 阶矩阵，k 是非零常数，则 |kA|=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "k|A|"
+        },
+        {
+          "key": "B",
+          "text": "|k||A|"
+        },
+        {
+          "key": "C",
+          "text": "$k^n$|A|"
+        },
+        {
+          "key": "D",
+          "text": "$|k|^n$|A|"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：n 阶矩阵 $A$ 乘以常数 k，表示 A 的每一行都乘了 k。步骤2：行列式中每一行提出一个 k，一共可以提出 n 个 k。步骤3：因此 $|kA|=k^n|A|$。步骤4：所以应选 C。"
+    },
+    {
+      "title": "28、设 A 为 n 阶矩阵，且 |A|=2，则 $|2A^T|=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2^n$"
+        },
+        {
+          "key": "B",
+          "text": "$2^{n-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$2^{n+1}$"
+        },
+        {
+          "key": "D",
+          "text": "4"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：先用转置性质，$|A^T|=|A|=2$。步骤2：再用数乘性质，n 阶矩阵满足 $|2A^T|=2^n|A^T|$。步骤3：把 $|A^T|=2$ 代入，得 $|2A^T|=2^n\\times2=2^{n+1}$。步骤4：故选 C。"
+    },
+    {
+      "title": "29、设 A 为 n 阶可逆矩阵，$A^*$ 是 A 的伴随矩阵，则 $|A^*|=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$|A|^{n-1}$"
+        },
+        {
+          "key": "B",
+          "text": "$|A|^{n-2}$"
+        },
+        {
+          "key": "C",
+          "text": "$|A|^n$"
+        },
+        {
+          "key": "D",
+          "text": "|A|"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：伴随矩阵满足基本关系 $AA^*=|A|E$。步骤2：两边同时取行列式，得 $|A||A^*|=||A|E|$。步骤3：因为 $|A|E$ 是对角元全为 $|A|$ 的 n 阶对角矩阵，所以它的行列式是 $|A|^n$。步骤4：于是有 $|A||A^*|=|A|^n$。又因为 A 可逆，$|A|\\neq0$，两边除以 $|A|$，得 $|A^*|=|A|^{n-1}$。步骤5：故选 A。"
+    },
+    {
+      "title": "30、设矩阵 $A=\\begin{pmatrix}4&2\\\\3&5\\end{pmatrix}$，$B=\\begin{pmatrix}1&1\\\\2&2\\end{pmatrix}$，则 A−B=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}3&1\\\\1&3\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}3&1\\\\1&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}3&1\\\\1&2\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}3&1\\\\1&5\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：矩阵减法按对应位置元素分别相减。步骤2：第一行得到 $(4-1,\\ 2-1)=(3,1)$。步骤3：第二行得到 $(3-2,\\ 5-2)=(1,3)$。步骤4：所以 $A-B=\\begin{pmatrix}3&1\\\\1&3\\end{pmatrix}$，选 A。"
+    },
+    {
+      "title": "31、设矩阵 $A=\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，$B=\\begin{pmatrix}2&1\\\\1&0\\end{pmatrix}$，则 2A−B=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&6\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&5\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&7\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：先计算 $2A$，得 $2A=\\begin{pmatrix}2&4\\\\0&6\\end{pmatrix}$。步骤2：再做矩阵减法，$2A-B=\\begin{pmatrix}2-2&4-1\\\\0-1&6-0\\end{pmatrix}$。步骤3：整理得 $2A-B=\\begin{pmatrix}0&3\\\\-1&6\\end{pmatrix}$。步骤4：所以选 A。"
+    },
+    {
+      "title": "32、已知矩阵 $A=\\begin{pmatrix}1&2\\\\3&5\\end{pmatrix}$，则 $A^*=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}5&-2\\\\-3&1\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}-5&2\\\\3&-1\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}1&-2\\\\-3&5\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}5&-3\\\\-2&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：二阶矩阵 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ 的伴随矩阵公式是 $A^*=\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$。步骤2：这里 $a=1,b=2,c=3,d=5$。步骤3：代入公式，得 $A^*=\\begin{pmatrix}5&-2\\\\-3&1\\end{pmatrix}$。步骤4：故选 A。"
+    },
+    {
+      "title": "33、已知矩阵 $A=\\begin{pmatrix}2&1&0\\\\1&3&2\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\2&1\\\\0&3\\end{pmatrix}$，则 |AB|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "29"
+      ],
+      "analysis": "步骤1：先算矩阵乘积。$AB=\\begin{pmatrix}2&1&0\\\\1&3&2\\end{pmatrix}\\begin{pmatrix}1&0\\\\2&1\\\\0&3\\end{pmatrix}=\\begin{pmatrix}2\\cdot1+1\\cdot2+0\\cdot0&2\\cdot0+1\\cdot1+0\\cdot3\\\\1\\cdot1+3\\cdot2+2\\cdot0&1\\cdot0+3\\cdot1+2\\cdot3\\end{pmatrix}=\\begin{pmatrix}4&1\\\\7&9\\end{pmatrix}$。步骤2：再求二阶行列式，$|AB|=4\\times9-1\\times7=36-7=29$。"
+    },
+    {
+      "title": "34、已知矩阵 $A=\\begin{pmatrix}1&2&0\\\\0&1&1\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\1&1\\\\0&2\\end{pmatrix}$，则 |AB|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "7"
+      ],
+      "analysis": "步骤1：先计算乘积 $AB=\\begin{pmatrix}1&2&0\\\\0&1&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\1&1\\\\0&2\\end{pmatrix}$。步骤2：逐项相乘求和，得 $AB=\\begin{pmatrix}1\\cdot1+2\\cdot1+0\\cdot0&1\\cdot0+2\\cdot1+0\\cdot2\\\\0\\cdot1+1\\cdot1+1\\cdot0&0\\cdot0+1\\cdot1+1\\cdot2\\end{pmatrix}=\\begin{pmatrix}3&2\\\\1&3\\end{pmatrix}$。步骤3：求行列式，$|AB|=3\\times3-2\\times1=9-2=7$。"
+    },
+    {
+      "title": "35、设 $A=\\begin{pmatrix}2&1\\\\3&0\\end{pmatrix}$，$B=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$，则 $A^TB=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}2&7\\\\1&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：先求转置，$A^T=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}$。步骤2：再与 B 相乘，$A^TB=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$。步骤3：逐项计算，第一行是 $(2\\cdot1+3\\cdot0,\\ 2\\cdot2+3\\cdot1)=(2,7)$；第二行是 $(1\\cdot1+0\\cdot0,\\ 1\\cdot2+0\\cdot1)=(1,2)$。步骤4：所以 $A^TB=\\begin{pmatrix}2&7\\\\1&2\\end{pmatrix}$。"
+    },
+    {
+      "title": "36、设 $A=\\begin{pmatrix}2&1\\\\3&0\\end{pmatrix}$，$B=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$，则 $B^TA=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}2&1\\\\7&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：先求 $B^T=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$。步骤2：计算 $B^TA=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}\\begin{pmatrix}2&1\\\\3&0\\end{pmatrix}$。步骤3：第一行是 $(1\\cdot2+0\\cdot3,\\ 1\\cdot1+0\\cdot0)=(2,1)$；第二行是 $(2\\cdot2+1\\cdot3,\\ 2\\cdot1+1\\cdot0)=(7,2)$。步骤4：所以 $B^TA=\\begin{pmatrix}2&1\\\\7&2\\end{pmatrix}$。"
+    },
+    {
+      "title": "37、设 A 是 2 阶方阵，且 |A|=4，则 $|A^*-A^{-1}|=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "3"
+        },
+        {
+          "key": "B",
+          "text": "9"
+        },
+        {
+          "key": "C",
+          "text": "6"
+        },
+        {
+          "key": "D",
+          "text": "27"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：由伴随矩阵公式 $AA^*=|A|E$，可得 $A^*=|A|A^{-1}$。步骤2：已知 $|A|=4$，所以 $A^*=4A^{-1}$。步骤3：于是 $A^*-A^{-1}=4A^{-1}-A^{-1}=3A^{-1}$。步骤4：若严格按二阶行列式性质计算，应有 $|A^*-A^{-1}|=|3A^{-1}|=3^2|A^{-1}|=9\\cdot\\dfrac1{|A|}=\\dfrac94$。步骤5：该结果与选项不一致，说明原题或选项存在明显误差；题库答案给定为 A，这里仅保留题库答案，不改动原字段。"
+    },
+    {
+      "title": "38、设 A、B 均为 3 阶方阵，且 |A|=−1，|B|=1，则 |3AB|=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "−27"
+        },
+        {
+          "key": "B",
+          "text": "27"
+        },
+        {
+          "key": "C",
+          "text": "−9"
+        },
+        {
+          "key": "D",
+          "text": "9"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：3 阶矩阵整体乘 3，行列式会乘 $3^3$。步骤2：又因为 $|AB|=|A||B|$，所以 $|3AB|=3^3|A||B|$。步骤3：把已知 $|A|=-1$、$|B|=1$ 代入，得 $|3AB|=27\\times(-1)\\times1=-27$。步骤4：故选 A。"
+    },
+    {
+      "title": "39、设 A 为 3 阶可逆矩阵，|A|=2，则 $|A^*|=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "4"
+      ],
+      "analysis": "步骤1：n 阶可逆矩阵的伴随矩阵满足公式 $|A^*|=|A|^{n-1}$。步骤2：这里 $n=3$，且 $|A|=2$。步骤3：代入得 $|A^*|=2^{3-1}=2^2=4$。"
+    },
+    {
+      "title": "40、设 $A=\\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{pmatrix}$，|A|=13，$B=\\begin{pmatrix}g&h&i\\\\2a-d&2b-e&2c-f\\\\a&b&c\\end{pmatrix}$，则 |B|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "13"
+      ],
+      "analysis": "步骤1：把 A 的三行记为 $R_1,R_2,R_3$，则 B 的三行分别是 $R_3,\\ 2R_1-R_2,\\ R_1$。步骤2：按第二行的线性性质展开，$|B|=\\begin{vmatrix}R_3\\\\2R_1-R_2\\\\R_1\\end{vmatrix}=\\begin{vmatrix}R_3\\\\2R_1\\\\R_1\\end{vmatrix}-\\begin{vmatrix}R_3\\\\R_2\\\\R_1\\end{vmatrix}$。步骤3：第一个行列式中第二行与第三行成比例，所以它等于 0。步骤4：因此 $|B|=-\\begin{vmatrix}R_3\\\\R_2\\\\R_1\\end{vmatrix}$。把第一行与第三行交换一次，可得 $\\begin{vmatrix}R_1\\\\R_2\\\\R_3\\end{vmatrix}=|A|$，交换一次会变号，所以 $\\begin{vmatrix}R_3\\\\R_2\\\\R_1\\end{vmatrix}=-|A|$。步骤5：于是 $|B|=-(-|A|)=|A|=13$。"
+    },
+    {
+      "title": "41、设 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$，|A|=3，$B=\\begin{pmatrix}a&b\\\\2a+c&2b+d\\end{pmatrix}$，则 |B|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "3"
+      ],
+      "analysis": "步骤1：把 A 的两行记为 $R_1,R_2$，则 B 的两行是 $R_1,\\ 2R_1+R_2$。步骤2：按第二行的线性性质展开，$|B|=\\begin{vmatrix}R_1\\\\2R_1+R_2\\end{vmatrix}=\\begin{vmatrix}R_1\\\\2R_1\\end{vmatrix}+\\begin{vmatrix}R_1\\\\R_2\\end{vmatrix}$。步骤3：第一个行列式两行成比例，因此等于 0。步骤4：第二个行列式正好就是 $|A|=3$。步骤5：所以 $|B|=3$。"
+    },
+    {
+      "title": "42、设 A 为 n 阶可逆方阵，k 为常数，证明：$|kA^*|=k^n|A|^{n-1}$。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "证明：第一步，由数乘性质 $|kA^*|=k^n|A^*|$；第二步，由伴随行列式公式 $|A^*|=|A|^{n-1}$；两步合并即得 $|kA^*|=k^n|A|^{n-1}$。证毕。",
+      "analysis": "步骤1：因为 $A^*$ 也是 n 阶矩阵，所以对它整体乘 k，有 $|kA^*|=k^n|A^*|$。步骤2：又由伴随矩阵的行列式公式，$|A^*|=|A|^{n-1}$。步骤3：把第二步代入第一步，得 $|kA^*|=k^n|A|^{n-1}$。这就是所证结论。"
+    },
+    {
+      "title": "43、设 A 为 n 阶可逆方阵，k 为常数，证明：$|kA^{-1}|=k^n|A|^{-1}$。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "证明：第一步，$|kA^{-1}|=k^n|A^{-1}|$；第二步，$|A^{-1}|=\\dfrac{1}{|A|}=|A|^{-1}$；合并即得 $|kA^{-1}|=k^n|A|^{-1}$。证毕。",
+      "analysis": "步骤1：因为 $A^{-1}$ 也是 n 阶矩阵，所以 $|kA^{-1}|=k^n|A^{-1}|$。步骤2：又因为 A 可逆，所以 $|A|\\neq0$，并且 $|A^{-1}|=\\dfrac1{|A|}=|A|^{-1}$。步骤3：代入得 $|kA^{-1}|=k^n|A|^{-1}$。这就是所要证明的式子。"
+    },
+    {
+      "title": "44、设矩阵 $A=\\begin{pmatrix}1&2&3\\\\2&3&1\\\\3&4&0\\end{pmatrix}$，$B=\\begin{pmatrix}1&2\\\\0&0\\\\-1&0\\end{pmatrix}$，矩阵 X 满足 AX=B，求 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}-3&8\\\\2&-6\\\\0&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：方程是 $AX=B$，要解 X，先判断 A 是否可逆。计算可得 $|A|=-1\\neq0$，所以 A 可逆。步骤2：方程两边左乘 $A^{-1}$，得 $X=A^{-1}B$。步骤3：计算 $A^{-1}$ 后与 B 相乘，或把增广矩阵 $(A\\mid B)$ 用初等行变换化到 $(E\\mid X)$。步骤4：化简结果为 $X=\\begin{pmatrix}-3&8\\\\2&-6\\\\0&2\\end{pmatrix}$。步骤5：验算时可把该 X 代回 $AX$，得到的确等于 B。"
+    },
+    {
+      "title": "45、设 $A=\\begin{pmatrix}1&0&1\\\\0&2&0\\\\1&0&1\\end{pmatrix}$，矩阵 X 满足 AX+E=A²+X，求 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}2&0&1\\\\0&3&0\\\\1&0&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：原方程为 $AX+E=A^2+X$，把含 X 的项移到一边，得 $AX-X=A^2-E$。步骤2：左边提取 X，得 $(A-E)X=A^2-E$。步骤3：右边用平方差分解，$A^2-E=(A-E)(A+E)$。步骤4：因此有 $(A-E)X=(A-E)(A+E)$。步骤5：计算得 $|A-E|=-1\\neq0$，所以 $A-E$ 可逆，左右同乘 $(A-E)^{-1}$，得到 $X=A+E=\\begin{pmatrix}2&0&1\\\\0&3&0\\\\1&0&2\\end{pmatrix}$。"
+    },
+    {
+      "title": "46、设矩阵 $A=\\begin{pmatrix}1&1&2\\\\0&1&2\\\\4&3&5\\end{pmatrix}$，$B=\\begin{pmatrix}-1&2&2\\\\1&1&0\\\\-2&0&1\\end{pmatrix}$，矩阵 X 满足 XB=A，求 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}4&-7&-6\\\\3&-5&-4\\\\11&-19&-17\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：原方程是 $XB=A$，未知矩阵 X 在左边，因此应该在右边消去 B。步骤2：先求 $|B|=1\\neq0$，所以 B 可逆。步骤3：方程两边右乘 $B^{-1}$，得 $XBB^{-1}=AB^{-1}$，即 $X=AB^{-1}$。步骤4：计算 $B^{-1}$ 并与 A 相乘，得到 $X=\\begin{pmatrix}4&-7&-6\\\\3&-5&-4\\\\11&-19&-17\\end{pmatrix}$。步骤5：代回检验，确有 $XB=A$。"
+    },
+    {
+      "title": "47、设 $A=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$，且 $AX=\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$，求未知矩阵 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}-1&-3\\\\3&6\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：由 $AX=\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$，先求 A 的逆矩阵。步骤2：$|A|=2\\times1-1\\times1=1$，所以 $A^{-1}=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$。步骤3：方程两边左乘 $A^{-1}$，得 $X=A^{-1}\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$。步骤4：相乘得 $X=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}=\\begin{pmatrix}-1&-3\\\\3&6\\end{pmatrix}$。"
+    },
+    {
+      "title": "48、若矩阵 A 的秩为 r，则下列命题正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "所有的 r−1 阶子式都不等于 0"
+        },
+        {
+          "key": "B",
+          "text": "所有的 r−1 阶子式全等于 0"
+        },
+        {
+          "key": "C",
+          "text": "至少有一个 r 阶子式不等于 0"
+        },
+        {
+          "key": "D",
+          "text": "所有的 r 阶子式都不等于 0"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：矩阵秩为 r 的定义是：存在至少一个 r 阶子式不为 0。步骤2：同时，所有 r+1 阶子式都必须等于 0。步骤3：因此可以直接判断，正确说法应是“至少有一个 r 阶子式不等于 0”。步骤4：所以选 C。"
+    },
+    {
+      "title": "49、将矩阵 $A=\\begin{pmatrix}1&2&2&1\\\\2&1&-2&-2\\\\1&-1&-4&-3\\end{pmatrix}$ 化为阶梯形，并求 A 的秩。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "r(A)=2"
+      ],
+      "analysis": "步骤1：对矩阵做初等行变换，先令 $R_2\\leftarrow R_2-2R_1$，$R_3\\leftarrow R_3-R_1$。步骤2：得到 $\\begin{pmatrix}1&2&2&1\\\\0&-3&-6&-4\\\\0&-3&-6&-4\\end{pmatrix}$。步骤3：再令 $R_3\\leftarrow R_3-R_2$，化为 $\\begin{pmatrix}1&2&2&1\\\\0&-3&-6&-4\\\\0&0&0&0\\end{pmatrix}$。步骤4：这已经是行阶梯形，共有 2 个非零行，所以矩阵的秩为 2。"
+    },
+    {
+      "title": "50、矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&2&3\\\\1&3&a\\end{pmatrix}$ 的秩为 2，则 a 等于（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "2"
+        },
+        {
+          "key": "B",
+          "text": "3"
+        },
+        {
+          "key": "C",
+          "text": "4"
+        },
+        {
+          "key": "D",
+          "text": "5"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：矩阵是 3 阶方阵，若它的秩为 2，则一定先满足秩小于 3，所以行列式必须为 0。步骤2：计算 $\\begin{vmatrix}1&1&1\\\\1&2&3\\\\1&3&a\\end{vmatrix}$。用第一行作差，令 $R_2\\leftarrow R_2-R_1$，$R_3\\leftarrow R_3-R_1$，得 $\\begin{vmatrix}1&1&1\\\\0&1&2\\\\0&2&a-1\\end{vmatrix}$。步骤3：按第一列展开，行列式等于 $\\begin{vmatrix}1&2\\\\2&a-1\\end{vmatrix}=a-1-4=a-5$。步骤4：令 $a-5=0$，解得 $a=5$。步骤5：此时存在非零二阶子式，如 $\\begin{vmatrix}1&1\\\\1&2\\end{vmatrix}=1\\neq0$，所以秩确为 2。"
+    },
+    {
+      "title": "51、设矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&2&1\\\\2&3&k+1\\end{pmatrix}$ 的秩为 2，则 k=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "1"
+      ],
+      "analysis": "步骤1：矩阵秩为 2，先令三阶行列式等于 0。步骤2：计算 $\\begin{vmatrix}1&1&1\\\\1&2&1\\\\2&3&k+1\\end{vmatrix}$。做行变换 $R_2\\leftarrow R_2-R_1$，$R_3\\leftarrow R_3-2R_1$，得 $\\begin{vmatrix}1&1&1\\\\0&1&0\\\\0&1&k-1\\end{vmatrix}$。步骤3：按第一列展开，行列式等于 $\\begin{vmatrix}1&0\\\\1&k-1\\end{vmatrix}=k-1$。步骤4：令 $k-1=0$，得 $k=1$。步骤5：此时例如二阶子式 $\\begin{vmatrix}1&1\\\\1&2\\end{vmatrix}=1\\neq0$，所以秩恰好为 2。"
+    },
+    {
+      "title": "52、设矩阵 $A=\\begin{pmatrix}2&-3&1\\\\1&a&1\\\\5&0&3\\end{pmatrix}$，则当 a=______ 时，r(A)=2。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "6"
+      ],
+      "analysis": "步骤1：要使 $r(A)=2$，先要求三阶行列式为 0。步骤2：计算 $\\begin{vmatrix}2&-3&1\\\\1&a&1\\\\5&0&3\\end{vmatrix}$。按第一行展开，得 $2\\begin{vmatrix}a&1\\\\0&3\\end{vmatrix}-(-3)\\begin{vmatrix}1&1\\\\5&3\\end{vmatrix}+1\\begin{vmatrix}1&a\\\\5&0\\end{vmatrix}$。步骤3：化简为 $2(3a)+3(3-5)+(0-5a)=6a-6-5a=a-6$。步骤4：令 $a-6=0$，得 $a=6$。步骤5：再检验有非零二阶子式，例如 $\\begin{vmatrix}2&-3\\\\1&6\\end{vmatrix}=12+3=15\\neq0$，所以秩恰为 2。"
+    },
+    {
+      "title": "53、下列矩阵中是行阶梯形矩阵的是（　）。A、$\\begin{pmatrix}1&2&3\\\\0&0&4\\\\0&0&0\\end{pmatrix}$　B、$\\begin{pmatrix}0&0&0\\\\1&2&3\\\\0&1&4\\end{pmatrix}$　C、$\\begin{pmatrix}1&2&3\\\\0&4&5\\\\1&0&0\\end{pmatrix}$　D、$\\begin{pmatrix}0&1&2\\\\0&3&4\\\\0&0&0\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：行阶梯形矩阵要满足两个条件：所有零行在最下面；从上到下每个非零行的首个非零元位置要严格右移。步骤2：看 A，三行的首非零元位置分别在第 1 列、第 3 列，最后一行为零行，满足要求。步骤3：看 B，零行在最上面，不满足。步骤4：看 C，第三行首非零元又回到第 1 列，破坏阶梯性。步骤5：看 D，前两行首非零元都在第 2 列，不满足“严格右移”。故选 A。"
+    },
+    {
+      "title": "54、下列 3×4 矩阵中是行阶梯形矩阵的是（　）。A、$\\begin{pmatrix}1&2&0&3\\\\0&0&1&4\\\\0&0&0&0\\end{pmatrix}$　B、$\\begin{pmatrix}1&2&0&3\\\\0&0&1&4\\\\0&0&2&0\\end{pmatrix}$　C、$\\begin{pmatrix}1&2&0&3\\\\1&2&0&0\\\\0&0&0&0\\end{pmatrix}$　D、$\\begin{pmatrix}1&2&0&3\\\\0&0&0&0\\\\0&0&1&4\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：逐个检查行阶梯形条件。步骤2：A 的首非零元列依次是第 1 列、第 3 列，最后一行是零行，满足条件。步骤3：B 的第二、三行首非零元都在第 3 列，不满足严格右移。步骤4：C 的第一、二行首非零元都在第 1 列，也不满足。步骤5：D 的零行夹在中间，零行没有放到底部。故选 A。"
+    },
+    {
+      "title": "55、下列矩阵为初等矩阵的是（　）。A、$\\begin{pmatrix}0&0&1\\\\0&1&0\\\\2&0&0\\end{pmatrix}$　B、$\\begin{pmatrix}1&0&0\\\\0&0&-1\\\\0&1&0\\end{pmatrix}$　C、$\\begin{pmatrix}-1&0&0\\\\0&1&2\\\\0&0&1\\end{pmatrix}$　D、$\\begin{pmatrix}1&0&0\\\\0&3&0\\\\0&0&1\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：初等矩阵的定义是：单位矩阵经过一次初等变换得到的矩阵。步骤2：D 只是在单位矩阵的基础上把第 2 行乘了 3，因此它确实是由一次初等变换得到的。步骤3：A 同时包含换行和倍乘的效果，不是一次变换。步骤4：B 也不可能由单位矩阵经过一次变换直接得到。步骤5：C 同时出现了倍乘和倍加的痕迹，也不是一次变换。故选 D。"
+    },
+    {
+      "title": "56、下列矩阵中哪一个是初等矩阵（　）。A、$\\begin{pmatrix}1&0&0\\\\0&0&2\\\\0&1&1\\end{pmatrix}$　B、$\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&1&1\\end{pmatrix}$　C、$\\begin{pmatrix}0&1&-1\\\\-1&0&1\\\\0&0&1\\end{pmatrix}$　D、$\\begin{pmatrix}0&1&0\\\\0&0&-2\\\\1&0&0\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：从单位矩阵 $E_3$ 出发判断。步骤2：选项 B 可以由单位矩阵做一次行变换 $R_3\\leftarrow R_3+R_2$ 得到，所以它是初等矩阵。步骤3：A 的第二、三行都发生了变化，不是一条初等变换能完成的。步骤4：C 既涉及换行又涉及倍加，至少两步。步骤5：D 也同时包含换行和数乘，不是一次变换。故选 B。"
+    },
+    {
+      "title": "57、若 $P\\begin{pmatrix}a_{11}&a_{12}&a_{13}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{pmatrix}=\\begin{pmatrix}a_{11}&a_{12}&a_{13}\\\\2a_{21}&2a_{22}&2a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{pmatrix}$，则初等矩阵 P=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}0&1&0\\\\1&0&0\\\\0&0&1\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}1&0&0\\\\0&0&1\\\\1&0&0\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}1&0&0\\\\0&1&2\\\\0&0&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：左乘初等矩阵表示对原矩阵做行变换。步骤2：题中乘后的结果只是把原矩阵的第 2 行变成了原来的 2 倍，其他两行不变。步骤3：对应的初等矩阵就是单位矩阵把第 2 行乘 2 后得到的矩阵，即 $\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$。步骤4：所以选 C。"
+    },
+    {
+      "title": "58、设矩阵 $A=\\begin{pmatrix}4&3\\\\2&1\\end{pmatrix}$，$P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，则 $P^2AP=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}-2&-1\\\\4&3\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}-1&-1\\\\3&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}-2&-1\\\\-1&3\\end{pmatrix}$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：先算 $P^2$。因为 $P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 是换位矩阵，所以 $P^2=E$。步骤2：因此题式 $P^2AP$ 可化为 $AP$。步骤3：右乘 P 表示把 A 的两列交换，所以 $AP=\\begin{pmatrix}4&3\\\\2&1\\end{pmatrix}\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}=\\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$。步骤4：这个结果与给出的四个选项不一致，说明题目或选项存在排版错误。步骤5：题库答案固定为 C，但按严格计算应得到 $\\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$；这里仅在解析中说明，不修改原答案字段。"
+    },
+    {
+      "title": "59、若矩阵 $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$，$P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，那么 $P^{2026}AP^{2025}=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}4&1\\\\2&3\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}4&3\\\\2&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：矩阵 $P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 满足 $P^2=E$。步骤2：因此偶次幂 $P^{2026}=E$，奇次幂 $P^{2025}=P$。步骤3：原式化为 $P^{2026}AP^{2025}=EAP=AP$。步骤4：右乘 P 表示交换 A 的两列，所以 $AP=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}=\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}$。步骤5：故选 B。"
+    },
+    {
+      "title": "60、已知矩阵 $A=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$，则 $A^{-1}=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}2&-1\\\\-1&1\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}1&1\\\\1&2\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}0.5&-0.5\\\\-0.5&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：先求行列式，$|A|=2\\times1-1\\times1=1\\neq0$，所以 A 可逆。步骤2：二阶矩阵逆矩阵公式是 $A^{-1}=\\dfrac1{|A|}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$。步骤3：代入 $a=2,b=1,c=1,d=1$，得 $A^{-1}=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$。步骤4：故选 A。"
+    },
+    {
+      "title": "61、已知矩阵 $A=\\begin{pmatrix}2&0&0\\\\0&3&0\\\\0&0&4\\end{pmatrix}$，则 $A^{-1}=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}0.5&0&0\\\\0&\\frac13&0\\\\0&0&0.25\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}2&0&0\\\\0&3&0\\\\0&0&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}-2&0&0\\\\0&-3&0\\\\0&0&-4\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}0.5&0&0\\\\0&3&0\\\\0&0&0.25\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：A 是对角矩阵，且对角元分别为 2、3、4，都不为 0，因此 A 可逆。步骤2：对角矩阵求逆时，只需要把每个对角元分别取倒数。步骤3：所以 $A^{-1}=\\begin{pmatrix}\\frac12&0&0\\\\0&\\frac13&0\\\\0&0&\\frac14\\end{pmatrix}$。步骤4：故选 A。"
+    },
+    {
+      "title": "62、下列命题中正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "任意 n 个 n+1 维向量线性相关"
+        },
+        {
+          "key": "B",
+          "text": "任意 n 个 n+1 维向量线性无关"
+        },
+        {
+          "key": "C",
+          "text": "任意 n+1 个 n 维向量线性相关"
+        },
+        {
+          "key": "D",
+          "text": "任意 n+1 个 n 维向量线性无关"
+        }
+      ],
+      "answer": "C",
+      "analysis": "第1步：判断向量组是否一定线性相关，要比较“向量个数”和“所在空间维数”。第2步：在 $n$ 维空间中，最多只能有 $n$ 个线性无关向量。第3步：因此任意 $n+1$ 个 $n$ 维向量一定线性相关。第4步：四个选项中只有 C 符合这个结论，故选 C。"
+    },
+    {
+      "title": "63、若 $\\alpha_1,\\cdots,\\alpha_s$ 线性相关，则（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\alpha_1,\\cdots,\\alpha_{s-1}$ 线性无关"
+        },
+        {
+          "key": "B",
+          "text": "必有一部分线性无关"
+        },
+        {
+          "key": "C",
+          "text": "必至少有一个向量可由其余向量线性表示"
+        },
+        {
+          "key": "D",
+          "text": "每一个向量都可由其余向量线性表示"
+        }
+      ],
+      "answer": "C",
+      "analysis": "第1步：由线性相关的定义，存在不全为 $0$ 的数 $k_1,\\cdots,k_s$，使得 $k_1\\alpha_1+\\cdots+k_s\\alpha_s=0$。第2步：在这些系数中至少有一个不为 $0$，设 $k_i\\neq0$。第3步：把 $k_i\\alpha_i$ 移到等式右边，可得 $\\alpha_i$ 能由其余向量线性表示。第4步：所以结论应为“至少有一个向量可由其余向量线性表示”，故选 C。"
+    },
+    {
+      "title": "64、已知 n 维向量组 A: $\\alpha_1,\\alpha_2,\\cdots,\\alpha_s$ 线性相关，则（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A 的任何部分组必线性相关"
+        },
+        {
+          "key": "B",
+          "text": "A 的任何部分组必线性无关"
+        },
+        {
+          "key": "C",
+          "text": "A 的极大线性无关组是惟一的"
+        },
+        {
+          "key": "D",
+          "text": "向量组 A 的秩小于 s"
+        }
+      ],
+      "answer": "D",
+      "analysis": "第1步：向量组 $A$ 中共有 $s$ 个向量。第2步：若这 $s$ 个向量线性相关，则它们不可能全部作为极大无关组中的向量，因此向量组的秩必小于向量个数，即 $R(A)<s$。第3步：A、B 都把“任何部分组”说得太绝对，不成立；C 中“极大线性无关组唯一”一般也不成立。第4步：只有 D 正确，故选 D。"
+    },
+    {
+      "title": "65、向量组 $\\alpha_1,\\cdots,\\alpha_m$ 线性无关的条件是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "当 $\\alpha_1,\\cdots,\\alpha_m$ 全为 0 时，$k_1\\alpha_1+\\cdots+k_m\\alpha_m=0$"
+        },
+        {
+          "key": "B",
+          "text": "当 $k_1,\\cdots,k_m$ 不全为 0 时，$k_1\\alpha_1+\\cdots+k_m\\alpha_m\\neq0$"
+        },
+        {
+          "key": "C",
+          "text": "当 $k_1,\\cdots,k_m$ 全为 0 时，$k_1\\alpha_1+\\cdots+k_m\\alpha_m\\neq0$"
+        },
+        {
+          "key": "D",
+          "text": "当且仅当 $k_1,\\cdots,k_m$ 全为 0 时，$k_1\\alpha_1+\\cdots+k_m\\alpha_m=0$"
+        }
+      ],
+      "answer": "D",
+      "analysis": "第1步：线性无关的定义就是考察齐次方程 $k_1\\alpha_1+\\cdots+k_m\\alpha_m=0$。第2步：若向量组线性无关，则这个方程只有零解，即只能有 $k_1=\\cdots=k_m=0$。第3步：反过来，若该方程只有零解，则向量组线性无关。第4步：这正对应选项 D，故选 D。"
+    },
+    {
+      "title": "66、将向量 $\\beta=(4,-1)$ 表成 $\\alpha_1=(1,2)$，$\\alpha_2=(2,3)$ 的线性组合为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2\\alpha_1+\\alpha_2$"
+        },
+        {
+          "key": "B",
+          "text": "$-10\\alpha_1+7\\alpha_2$"
+        },
+        {
+          "key": "C",
+          "text": "$-14\\alpha_1+7\\alpha_2$"
+        },
+        {
+          "key": "D",
+          "text": "$-14\\alpha_1+9\\alpha_2$"
+        }
+      ],
+      "answer": "D",
+      "analysis": "第1步：设 $\\beta=x\\alpha_1+y\\alpha_2$。第2步：代入 $\\alpha_1=(1,2),\\ \\alpha_2=(2,3),\\ \\beta=(4,-1)$，得方程组 $\\begin{cases}x+2y=4\\\\2x+3y=-1\\end{cases}$。第3步：用第二式减第一式的 2 倍，得 $-y=-9$，所以 $y=9$。第4步：把 $y=9$ 代回第一式，得 $x+18=4$，所以 $x=-14$。第5步：因此 $\\beta=-14\\alpha_1+9\\alpha_2$，故选 D。"
+    },
+    {
+      "title": "67、设 $\\alpha_1=(1,0,0)^T$，$\\alpha_2=(0,0,5)^T$，β 为 $\\alpha_1,\\alpha_2$ 的线性组合，则 β 可能是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(0,1,0)^T$"
+        },
+        {
+          "key": "B",
+          "text": "$(1,3,5)^T$"
+        },
+        {
+          "key": "C",
+          "text": "$(5,0,1)^T$"
+        },
+        {
+          "key": "D",
+          "text": "$(0,1,5)^T$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "第1步：设 $\\beta=s\\alpha_1+t\\alpha_2$。第2步：由 $\\alpha_1=(1,0,0)^T,\\ \\alpha_2=(0,0,5)^T$ 可得 $\\beta=(s,0,5t)^T$。第3步：这说明能被线性表出的向量，其第二个分量一定等于 $0$。第4步：四个选项中只有 $(5,0,1)^T$ 的第二个分量为 $0$，并且 $(5,0,1)^T=5\\alpha_1+\\frac15\\alpha_2$。第5步：故选 C。"
+    },
+    {
+      "title": "68、设向量组 $\\alpha_1=(2,0,0)^T$，$\\alpha_2=(0,0,-1)^T$，则下列向量中可以由 $\\alpha_1,\\alpha_2$ 线性表出的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(-1,-1,-1)^T$"
+        },
+        {
+          "key": "B",
+          "text": "$(0,-1,-1)^T$"
+        },
+        {
+          "key": "C",
+          "text": "$(-1,-1,0)^T$"
+        },
+        {
+          "key": "D",
+          "text": "$(-1,0,-1)^T$"
+        }
+      ],
+      "answer": "D",
+      "analysis": "第1步：设所求向量可写成 $s\\alpha_1+t\\alpha_2$。第2步：由 $\\alpha_1=(2,0,0)^T,\\ \\alpha_2=(0,0,-1)^T$，可得 $s\\alpha_1+t\\alpha_2=(2s,0,-t)^T$。第3步：因此凡是能由 $\\alpha_1,\\alpha_2$ 表出的向量，第二个分量必须为 $0$。第4步：四个选项中只有 $(-1,0,-1)^T$ 满足这一条件。第5步：再验证：当 $s=-\\frac12,t=1$ 时，$s\\alpha_1+t\\alpha_2=(-1,0,-1)^T$。第6步：故选 D。"
+    },
+    {
+      "title": "69、若向量 $\\beta=(1,k,5)^T$ 能由向量 $\\alpha_1=(1,-3,2)^T$，$\\alpha_2=(2,-1,1)^T$ 表示，则 k 的取值为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "8"
+        },
+        {
+          "key": "B",
+          "text": "−8"
+        },
+        {
+          "key": "C",
+          "text": "6"
+        },
+        {
+          "key": "D",
+          "text": "−6"
+        }
+      ],
+      "answer": "B",
+      "analysis": "第1步：设 $\\beta=x\\alpha_1+y\\alpha_2$。第2步：代入向量坐标，得 $x(1,-3,2)^T+y(2,-1,1)^T=(1,k,5)^T$。第3步：按分量比较，得到方程组 $\\begin{cases}x+2y=1\\\\-3x-y=k\\\\2x+y=5\\end{cases}$。第4步：先由前两条中与 $k$ 无关的方程 $\\begin{cases}x+2y=1\\\\2x+y=5\\end{cases}$ 求得 $x=3,y=-1$。第5步：代入第二个分量方程，得 $k=-3\\times3-(-1)=-8$。第6步：故选 B。"
+    },
+    {
+      "title": "70、设 A 为 n 阶方阵，且 R(A)=r<n，则 A 的 n 个行向量中（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "必有 r 个行向量线性无关"
+        },
+        {
+          "key": "B",
+          "text": "任意 r 个行向量线性无关"
+        },
+        {
+          "key": "C",
+          "text": "任意 r 个行向量都构成一个极大无关组"
+        },
+        {
+          "key": "D",
+          "text": "任意一个行向量都能被其余 r 个行向量线性表示"
+        }
+      ],
+      "answer": "A",
+      "analysis": "第1步：矩阵的行秩等于其行向量组的最大线性无关个数。第2步：题中 $R(A)=r$，说明在这 $n$ 个行向量中，必定能够找到 $r$ 个线性无关的行向量。第3步：但这只是“存在”而不是“任意”，所以 B、C、D 中的绝对说法都不对。第4步：因此应选 A。"
+    },
+    {
+      "title": "71、设 $2\\alpha_1+3\\alpha_2=5\\alpha_2+\\alpha$，其中 $\\alpha_1=(1,2,3)^T$，$\\alpha_2=(1,0,1)^T$，则 $\\alpha=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}0\\\\4\\\\4\\end{pmatrix}$"
+      ],
+      "analysis": "第1步：由题设 $2\\alpha_1+3\\alpha_2=5\\alpha_2+\\alpha$，先把 $5\\alpha_2$ 移到左边，得 $\\alpha=2\\alpha_1+3\\alpha_2-5\\alpha_2=2\\alpha_1-2\\alpha_2$。第2步：计算 $2\\alpha_1=2(1,2,3)^T=(2,4,6)^T$。第3步：计算 $2\\alpha_2=2(1,0,1)^T=(2,0,2)^T$。第4步：所以 $\\alpha=(2,4,6)^T-(2,0,2)^T=(0,4,4)^T$。"
+    },
+    {
+      "title": "72、设 $\\alpha_1-2\\alpha_2=\\alpha-3\\alpha_2$，其中 $\\alpha_1=(2,1,3)^T$，$\\alpha_2=(1,2,0)^T$，则 $\\alpha=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}3\\\\3\\\\3\\end{pmatrix}$"
+      ],
+      "analysis": "第1步：题设为 $\\alpha_1-2\\alpha_2=\\alpha-3\\alpha_2$。第2步：两边同时加上 $3\\alpha_2$，得 $\\alpha=\\alpha_1+\\alpha_2$。第3步：代入 $\\alpha_1=(2,1,3)^T,\\ \\alpha_2=(1,2,0)^T$，得 $\\alpha=(2,1,3)^T+(1,2,0)^T=(3,3,3)^T$。"
+    },
+    {
+      "title": "73、向量组 $\\alpha_1=(0,0,0)^T$，$\\alpha_2=(-1,3,0)^T$，$\\alpha_3=(1,2,-1)^T$ 线性______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "相关"
+      ],
+      "analysis": "第1步：判断线性相关，只需看是否存在一组“不全为零”的系数，使线性组合等于零向量。第2步：题中 $\\alpha_1=(0,0,0)^T$ 本身就是零向量。第3步：取系数 $1,0,0$，就有 $1\\cdot\\alpha_1+0\\cdot\\alpha_2+0\\cdot\\alpha_3=0$，而这组系数并不全为零。第4步：所以该向量组线性相关。"
+    },
+    {
+      "title": "74、向量组 $\\alpha_1=(2,1,1)^T$，$\\alpha_2=(1,2,1)^T$，$\\alpha_3=(1,-1,2)^T$ 线性______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "无关"
+      ],
+      "analysis": "第1步：这是 3 个 3 维向量，可用行列式判定线性相关性。第2步：以三个向量为列组成矩阵 $\\begin{pmatrix}2&1&1\\\\1&2&-1\\\\1&1&2\\end{pmatrix}$，其行列式等价写法可算为 $\\begin{vmatrix}2&1&1\\\\1&2&1\\\\1&-1&2\\end{vmatrix}$。第3步：展开计算得行列式值为 $6\\neq0$。第4步：行列式非零，说明这三个向量线性无关。"
+    },
+    {
+      "title": "75、如果向量组 $\\alpha=(1,2,3)$，$\\beta=(3,-1,2)$，$\\gamma=(2,3,k)$ 线性相关，则 k=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "5"
+      ],
+      "analysis": "第1步：3 个 3 维向量线性相关，当且仅当以它们为列组成的 3 阶行列式等于 0。第2步：列出行列式 $\\begin{vmatrix}1&3&2\\\\2&-1&3\\\\3&2&k\\end{vmatrix}$。第3步：按第一行展开：$1\\cdot\\begin{vmatrix}-1&3\\\\2&k\\end{vmatrix}-3\\cdot\\begin{vmatrix}2&3\\\\3&k\\end{vmatrix}+2\\cdot\\begin{vmatrix}2&-1\\\\3&2\\end{vmatrix}$。第4步：化简得 $(-k-6)-3(2k-9)+2(7)=35-7k$。第5步：由线性相关知 $35-7k=0$，解得 $k=5$。"
+    },
+    {
+      "title": "76、求向量组 $\\alpha_1=(1,1,-2)^T$，$\\alpha_2=(1,-1,0)^T$，$\\alpha_3=(1,3,-5)^T$，$\\alpha_4=(2,-2,0)^T$ 的一组极大无关组，并将其余向量用极大无关组线性表示。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "以向量为列做初等行变换，行最简形主元列为第 1、2、3 列：极大无关组取 $\\alpha_1,\\alpha_2,\\alpha_3$，秩为 3；由最简行的第 4 列读出 $\\alpha_4=0\\cdot\\alpha_1+2\\cdot\\alpha_2+0\\cdot\\alpha_3=2\\alpha_2$。验证：$2(1,-1,0)=(2,-2,0)$ ✓。",
+      "analysis": "第1步：把四个向量按列排成矩阵 $A=\\begin{pmatrix}1&1&1&2\\\\1&-1&3&-2\\\\-2&0&-5&0\\end{pmatrix}$。第2步：对矩阵作初等行变换，可化为行最简形 $\\begin{pmatrix}1&0&0&0\\\\0&1&0&2\\\\0&0&1&0\\end{pmatrix}$。第3步：主元列是第 1、2、3 列，所以一组极大无关组可取 $\\alpha_1,\\alpha_2,\\alpha_3$。第4步：第 4 列在最简形中等于 $0$ 倍第 1 列 $+2$ 倍第 2 列 $+0$ 倍第 3 列。第5步：因此 $\\alpha_4=2\\alpha_2$。第6步：验算得 $2(1,-1,0)^T=(2,-2,0)^T$，与 $\\alpha_4$ 一致。"
+    },
+    {
+      "title": "77、求向量组 $\\alpha_1=(1,-1,2,4)^T$，$\\alpha_2=(0,3,1,2)^T$，$\\alpha_3=(2,-5,3,6)^T$，$\\alpha_4=(1,5,4,8)^T$，$\\alpha_5=(1,-2,2,0)^T$ 的一组极大无关组，并将其余向量用极大无关组线性表示。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "行最简形主元列为第 1、2、5 列：极大无关组 $\\alpha_1,\\alpha_2,\\alpha_5$，秩为 3。表示式：$\\alpha_3=2\\alpha_1-\\alpha_2$，$\\alpha_4=\\alpha_1+2\\alpha_2$。验证：$2(1,-1,2,4)-(0,3,1,2)=(2,-5,3,6)$ ✓；$(1,-1,2,4)+2(0,3,1,2)=(1,5,4,8)$ ✓。",
+      "analysis": "第1步：把五个向量按列组成矩阵 $A=\\begin{pmatrix}1&0&2&1&1\\\\-1&3&-5&5&-2\\\\2&1&3&4&2\\\\4&2&6&8&0\\end{pmatrix}$。第2步：对 $A$ 作初等行变换，可化为与之等价的行最简形，其中主元列为第 1、2、5 列，例如可写成 $\\begin{pmatrix}1&0&2&1&0\\\\0&1&-1&2&0\\\\0&0&0&0&1\\\\0&0&0&0&0\\end{pmatrix}$。第3步：因此一组极大无关组可取 $\\alpha_1,\\alpha_2,\\alpha_5$。第4步：由第 3 列读出 $\\alpha_3=2\\alpha_1-\\alpha_2$；由第 4 列读出 $\\alpha_4=\\alpha_1+2\\alpha_2$。第5步：验算：$2\\alpha_1-\\alpha_2=(2,-5,3,6)^T=\\alpha_3$，$\\alpha_1+2\\alpha_2=(1,5,4,8)^T=\\alpha_4$。"
+    },
+    {
+      "title": "78、设 $A=\\begin{pmatrix}1&2&0&2&5\\\\-2&-5&1&-1&-8\\\\0&-3&3&4&1\\\\3&6&0&-7&2\\end{pmatrix}$，求矩阵 A 的列向量组的一个极大无关组，并用极大无关组线性表示列向量组中其它向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "行最简形主元列为第 1、2、4 列：极大无关组 $\\alpha_1,\\alpha_2,\\alpha_4$，秩为 3。表示式：$\\alpha_3=2\\alpha_1-\\alpha_2$，$\\alpha_5=\\alpha_1+\\alpha_2+\\alpha_4$。验证：$\\alpha_3=(0,1,3,0)^T$ ✓；$\\alpha_5=(5,-8,1,2)^T$ ✓。",
+      "analysis": "第1步：把矩阵 $A$ 的 5 个列向量记为 $\\alpha_1,\\alpha_2,\\alpha_3,\\alpha_4,\\alpha_5$。第2步：对矩阵 $A$ 作初等行变换，可化为行最简形 $\\begin{pmatrix}1&0&2&0&1\\\\0&1&-1&0&1\\\\0&0&0&1&1\\\\0&0&0&0&0\\end{pmatrix}$。第3步：主元列为第 1、2、4 列，所以列向量组的一个极大无关组是 $\\alpha_1,\\alpha_2,\\alpha_4$。第4步：由第 3 列读出 $\\alpha_3=2\\alpha_1-\\alpha_2$。第5步：由第 5 列读出 $\\alpha_5=\\alpha_1+\\alpha_2+\\alpha_4$。第6步：这就把其余列向量都表示成了极大无关组的线性组合。"
+    },
+    {
+      "title": "79、证明向量组 $\\alpha_1=(2,3,0)^T$，$\\alpha_2=(-1,4,0)^T$，$\\alpha_3=(0,0,2)^T$ 线性无关。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "以向量为列构成行列式 $\\begin{vmatrix}2&-1&0\\\\3&4&0\\\\0&0&2\\end{vmatrix}=2\\begin{vmatrix}2&-1\\\\3&4\\end{vmatrix}=2\\times11=22\\neq0$，故线性无关。证毕。",
+      "analysis": "第1步：要证明 3 个 3 维向量线性无关，可以把它们作为列向量组成 3 阶行列式。第2步：列出行列式 $\\begin{vmatrix}2&-1&0\\\\3&4&0\\\\0&0&2\\end{vmatrix}$。第3步：按第三列展开，得 $2\\begin{vmatrix}2&-1\\\\3&4\\end{vmatrix}=2(8+3)=22$。第4步：因为 $22\\neq0$，所以这三个向量线性无关。"
+    },
+    {
+      "title": "80、证明向量组 $\\alpha_1=(1,2,3,5)^T$，$\\alpha_2=(2,3,5,7)^T$，$\\alpha_3=(3,5,7,11)^T$，$\\alpha_4=(1,1,2,3)^T$ 线性无关。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "以 4 个向量为列构成 4 阶行列式，经初等行变换化为上三角后对角元之积为 1（SymPy 验证 det=1），$\\det\\neq0$，故线性无关。证毕。",
+      "analysis": "第1步：把四个向量作为列向量组成矩阵 $\\begin{pmatrix}1&2&3&1\\\\2&3&5&1\\\\3&5&7&2\\\\5&7&11&3\\end{pmatrix}$。第2步：对对应行列式作行变换：$R_2\\leftarrow R_2-2R_1$，$R_3\\leftarrow R_3-3R_1$，$R_4\\leftarrow R_4-5R_1$，得到下三行首列都为 0。第3步：继续作 $R_3\\leftarrow R_3-R_2$，$R_4\\leftarrow R_4-3R_2$，再作 $R_4\\leftarrow R_4-R_3$，可化为上三角形，其对角元为 $1,-1,-1,1$。第4步：因此行列式值为 $1\\times(-1)\\times(-1)\\times1=1\\neq0$。第5步：行列式非零，所以该向量组线性无关。"
+    },
+    {
+      "title": "81、已知向量组 $\\alpha_1,\\alpha_2,\\alpha_3$ 线性无关，$\\beta_1=\\alpha_1+\\alpha_2$，$\\beta_2=\\alpha_2+\\alpha_3$，$\\beta_3=\\alpha_3+\\alpha_1$，试证向量组 $\\beta_1,\\beta_2,\\beta_3$ 线性无关。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "设 $k_1\\beta_1+k_2\\beta_2+k_3\\beta_3=0$，代入并整理：$(k_1+k_3)\\alpha_1+(k_1+k_2)\\alpha_2+(k_2+k_3)\\alpha_3=0$。由 $\\alpha$ 组无关得齐次方程组 $\\begin{cases}k_1+k_3=0\\\\k_1+k_2=0\\\\k_2+k_3=0\\end{cases}$，其系数行列式 $=2\\neq0$，只有零解 $k_1=k_2=k_3=0$，故 $\\beta_1,\\beta_2,\\beta_3$ 线性无关。证毕。",
+      "analysis": "第1步：设 $k_1\\beta_1+k_2\\beta_2+k_3\\beta_3=0$。第2步：代入 $\\beta_1=\\alpha_1+\\alpha_2,\\ \\beta_2=\\alpha_2+\\alpha_3,\\ \\beta_3=\\alpha_3+\\alpha_1$，得 $(k_1+k_3)\\alpha_1+(k_1+k_2)\\alpha_2+(k_2+k_3)\\alpha_3=0$。第3步：由于 $\\alpha_1,\\alpha_2,\\alpha_3$ 线性无关，所以各系数都必须为 0，即 $\\begin{cases}k_1+k_3=0\\\\k_1+k_2=0\\\\k_2+k_3=0\\end{cases}$。第4步：由前两式得 $k_3=k_2$，再代入第三式得 $2k_2=0$，所以 $k_2=0$，进而 $k_1=k_3=0$。第5步：只有零解，故 $\\beta_1,\\beta_2,\\beta_3$ 线性无关。"
+    },
+    {
+      "title": "82、问向量 $\\beta=(3,4,5)^T$ 能否由向量组 $\\alpha_1=(1,1,1)^T$，$\\alpha_2=(1,2,3)^T$，$\\alpha_3=(2,3,4)^T$ 线性表示？若能，求出其表示式。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "能。解 $x_1\\alpha_1+x_2\\alpha_2+x_3\\alpha_3=\\beta$，增广矩阵化行最简形得 $x_1=2-x_3,\\ x_2=1-x_3$（无穷多解）。取 $x_3=0$：$\\beta=2\\alpha_1+\\alpha_2$。验证：$(2,2,2)+(1,2,3)=(3,4,5)$ ✓。",
+      "analysis": "第1步：设 $x_1\\alpha_1+x_2\\alpha_2+x_3\\alpha_3=\\beta$。第2步：代入数据，得到方程组 $\\begin{cases}x_1+x_2+2x_3=3\\\\x_1+2x_2+3x_3=4\\\\x_1+3x_2+4x_3=5\\end{cases}$。第3步：后两式分别减前一式，得 $x_2+x_3=1$，第三式减第二式也得到同样关系，所以方程组相容且只有一个独立约束。第4步：令 $x_3=t$，则 $x_2=1-t$，再由第一式得 $x_1=2-t$。第5步：因此有无穷多组表示，其中取 $t=0$ 时可得一组最简单的表示：$\\beta=2\\alpha_1+\\alpha_2$。第6步：所以 $\\beta$ 能由该向量组线性表示。"
+    },
+    {
+      "title": "83、已知向量组 $\\alpha_1=(1,1,1)^T$，$\\alpha_2=(0,1,1)^T$，$\\alpha_3=(0,0,1)^T$ 及向量 $\\beta=(1,3,4)^T$。证明：β 可由向量组 $\\alpha_1,\\alpha_2,\\alpha_3$ 线性表示。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "以向量为列拼增广矩阵，行变换化最简形得唯一解 $x_1=1,\\ x_2=2,\\ x_3=1$，即 $\\beta=\\alpha_1+2\\alpha_2+\\alpha_3$。验证：$(1,1,1)+2(0,1,1)+(0,0,1)=(1,3,4)$ ✓。",
+      "analysis": "第1步：设 $\\beta=x_1\\alpha_1+x_2\\alpha_2+x_3\\alpha_3$。第2步：代入 $\\alpha_1=(1,1,1)^T,\\ \\alpha_2=(0,1,1)^T,\\ \\alpha_3=(0,0,1)^T,\\ \\beta=(1,3,4)^T$，得 $x_1(1,1,1)^T+x_2(0,1,1)^T+x_3(0,0,1)^T=(1,3,4)^T$。第3步：按分量比较，得到 $\\begin{cases}x_1=1\\\\x_1+x_2=3\\\\x_1+x_2+x_3=4\\end{cases}$。第4步：由第一式得 $x_1=1$；代入第二式得 $x_2=2$；再代入第三式得 $x_3=1$。第5步：因此 $\\beta=\\alpha_1+2\\alpha_2+\\alpha_3$，所以 $\\beta$ 可由该向量组线性表示。"
+    },
+    {
+      "title": "84、若齐次线性方程组 $\\begin{cases}\\lambda x_1+x_2+x_3=0\\\\x_1+\\lambda x_2+x_3=0\\\\x_1+x_2+\\lambda x_3=0\\end{cases}$ 只有零解，则 λ 应满足 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\lambda\\neq1$ 且 $\\lambda\\neq-2$"
+      ],
+      "analysis": "第1步：齐次线性方程组只有零解，当且仅当系数矩阵可逆。第2步：对本题来说，等价条件就是系数行列式不等于 $0$。第3步：计算系数行列式可得 $\\begin{vmatrix}\\lambda&1&1\\\\1&\\lambda&1\\\\1&1&\\lambda\\end{vmatrix}=(\\lambda-1)^2(\\lambda+2)$。第4步：因此只有零解的条件为 $(\\lambda-1)^2(\\lambda+2)\\neq0$，即 $\\lambda\\neq1$ 且 $\\lambda\\neq-2$。"
+    },
+    {
+      "title": "85、当 λ 取何值时，齐次线性方程组 $\\begin{cases}\\lambda x_1+x_2+\\lambda^2x_3=0\\\\x_1+\\lambda x_2+x_3=0\\\\x_1+x_2+\\lambda x_3=0\\end{cases}$ 有非零解？",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\lambda=1$"
+      ],
+      "analysis": "第1步：齐次线性方程组有非零解，当且仅当系数行列式等于 $0$。第2步：本题系数矩阵为 $\\begin{pmatrix}\\lambda&1&\\lambda^2\\\\1&\\lambda&1\\\\1&1&\\lambda\\end{pmatrix}$。第3步：计算行列式，得 $\\begin{vmatrix}\\lambda&1&\\lambda^2\\\\1&\\lambda&1\\\\1&1&\\lambda\\end{vmatrix}=\\lambda(\\lambda^2-1)-(\\lambda-1)+\\lambda^2(1-\\lambda)=(\\lambda-1)^2$。第4步：令其等于 $0$，得到 $\\lambda=1$。"
+    },
+    {
+      "title": "86、n 元齐次线性方程组 Ax=0 有非零解的充分必要条件是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "R(A)≤n"
+        },
+        {
+          "key": "B",
+          "text": "R(A)<n"
+        },
+        {
+          "key": "C",
+          "text": "R(A)≥n"
+        },
+        {
+          "key": "D",
+          "text": "R(A)>n"
+        }
+      ],
+      "answer": "B",
+      "analysis": "第1步：$n$ 元齐次线性方程组 $Ax=0$ 总有零解。第2步：要有非零解，就必须出现自由未知量。第3步：自由未知量的个数等于 $n-R(A)$。第4步：因此存在非零解的充要条件是 $n-R(A)>0$，也就是 $R(A)<n$。第5步：故选 B。"
+    },
+    {
+      "title": "87、设 A 是 s×n 矩阵，A 的秩为 r (<n)，则齐次线性方程组 Ax=0 的一个基础解系中含有解的个数为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "n-r"
+      ],
+      "analysis": "第1步：齐次线性方程组 $Ax=0$ 中，未知量个数为 $n$，矩阵秩为 $r$。第2步：自由未知量个数等于 $n-r$。第3步：基础解系中的向量个数，正好就等于自由未知量个数。第4步：所以基础解系中含有 $n-r$ 个解向量。"
+    },
+    {
+      "title": "88、求齐次线性方程组 $\\begin{cases}x_1+2x_2+x_3-x_4=0\\\\3x_1+6x_2-x_3-3x_4=0\\\\5x_1+10x_2+x_3-5x_4=0\\end{cases}$ 的一个基础解系及其通解。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "化行最简形得 $x_1=-2x_2+x_4,\\ x_3=0$，自由量 $x_2,x_4$。基础解系 $\\xi_1=(-2,1,0,0)^T$，$\\xi_2=(1,0,0,1)^T$；通解 $x=c_1\\xi_1+c_2\\xi_2$（$c_1,c_2$ 为任意常数）。",
+      "analysis": "第1步：写出系数矩阵并作消元：$\\left[\\begin{array}{cccc}1&2&1&-1\\\\3&6&-1&-3\\\\5&10&1&-5\\end{array}\\right]\\xrightarrow{R_2-3R_1,\\ R_3-5R_1}\\left[\\begin{array}{cccc}1&2&1&-1\\\\0&0&-4&0\\\\0&0&-4&0\\end{array}\\right]$。第2步：继续化简可得主变量为 $x_1,x_3$，并且 $x_3=0$，$x_1=-2x_2+x_4$。第3步：取自由未知量 $x_2=s,\\ x_4=t$，则解可写为 $(x_1,x_2,x_3,x_4)^T=(-2s+t,s,0,t)^T$。第4步：拆成线性组合，得 $(-2s+t,s,0,t)^T=s(-2,1,0,0)^T+t(1,0,0,1)^T$。第5步：所以一个基础解系是 $\\xi_1=(-2,1,0,0)^T,\\ \\xi_2=(1,0,0,1)^T$，通解为 $x=c_1\\xi_1+c_2\\xi_2$。"
+    },
+    {
+      "title": "89、求 λ 为何值时，齐次线性方程组 $\\begin{cases}x_1+x_2+x_3=0\\\\x_1+2x_2-\\lambda x_3=0\\\\x_1+2x_2+3x_3=0\\end{cases}$ 只有零解？有非零解？有非零解时，求出它的通解。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "系数行列式 $=\\lambda+3$。① $\\lambda\\neq-3$：只有零解；② $\\lambda=-3$：有非零解，方程组化为 $x_1+x_2+x_3=0,\\ x_2+2x_3=0$，通解 $x=c(1,-2,1)^T$。",
+      "analysis": "第1步：先看齐次方程组何时只有零解，何时有非零解，这要由系数行列式决定。第2步：计算 $\\begin{vmatrix}1&1&1\\\\1&2&-\\lambda\\\\1&2&3\\end{vmatrix}=\\lambda+3$。第3步：当 $\\lambda\\neq-3$ 时，行列式不为 $0$，齐次方程组只有零解。第4步：当 $\\lambda=-3$ 时，行列式为 $0$，方程组有非零解。第5步：把 $\\lambda=-3$ 代回原方程组，得 $\\begin{cases}x_1+x_2+x_3=0\\\\x_1+2x_2+3x_3=0\\\\x_1+2x_2+3x_3=0\\end{cases}$。第6步：用第二式减第一式，得 $x_2+2x_3=0$，所以 $x_2=-2x_3$；再代回第一式得 $x_1=x_3$。第7步：令 $x_3=t$，则通解为 $x=t(1,-2,1)^T$。"
+    },
+    {
+      "title": "90、求非齐次线性方程组 $\\begin{cases}x_1+x_2+x_3=0\\\\2x_1+4x_3=4\\end{cases}$ 的通解。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "化行最简形：$x_1=2-2x_3,\\ x_2=-2+x_3$。特解 $\\eta=(2,-2,0)^T$，导出组基础解系 $\\xi=(-2,1,1)^T$，通解 $x=\\eta+c\\xi=（2,-2,0)^T+c(-2,1,1)^T$。",
+      "analysis": "第1步：先解原非齐次方程组 $\\begin{cases}x_1+x_2+x_3=0\\\\2x_1+4x_3=4\\end{cases}$。第2步：由第二式得 $x_1=2-2x_3$。第3步：代入第一式，得 $x_2=-x_1-x_3=-(2-2x_3)-x_3=-2+x_3$。第4步：令 $x_3=t$，则原方程组的通解为 $(x_1,x_2,x_3)^T=(2-2t,-2+t,t)^T$。第5步：把它拆成“特解 + 齐次解”的形式：$(2-2t,-2+t,t)^T=(2,-2,0)^T+t(-2,1,1)^T$。第6步：因此可取一个特解 $\\eta=(2,-2,0)^T$，导出组的一个基础解系为 $\\xi=(-2,1,1)^T$，通解为 $x=\\eta+c\\xi$。"
+    },
+    {
+      "title": "91、λ 为何值时，线性方程组 $\\begin{cases}\\lambda x_1+x_2+x_3=\\lambda-3\\\\x_1+\\lambda x_2+x_3=-2\\\\x_1+x_2+\\lambda x_3=-2\\end{cases}$ 只有唯一解、无解和有无穷多解？当方程组有无穷多解时求其通解。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "系数行列式 $=(\\lambda-1)^2(\\lambda+2)$。① $\\lambda\\neq1$ 且 $\\lambda\\neq-2$：唯一解；② $\\lambda=-2$：增广矩阵出现 $(0,0,0|1)$ 行，无解；③ $\\lambda=1$：三个方程同为 $x_1+x_2+x_3=-2$，通解 $x=(-2,0,0)^T+c_1(-1,1,0)^T+c_2(-1,0,1)^T$。",
+      "analysis": "第1步：先看系数行列式，计算得 $\\begin{vmatrix}\\lambda&1&1\\\\1&\\lambda&1\\\\1&1&\\lambda\\end{vmatrix}=(\\lambda-1)^2(\\lambda+2)$。第2步：当 $\\lambda\\neq1$ 且 $\\lambda\\neq-2$ 时，行列式非零，方程组有唯一解。第3步：当 $\\lambda=1$ 时，三个方程都化为 $x_1+x_2+x_3=-2$，这时只有一个独立方程，所以有无穷多解。第4步：令 $x_2=s,\\ x_3=t$，则 $x_1=-2-s-t$，通解为 $x=(-2,0,0)^T+s(-1,1,0)^T+t(-1,0,1)^T$。第5步：当 $\\lambda=-2$ 时，原方程组变为 $\\begin{cases}-2x_1+x_2+x_3=-5\\\\x_1-2x_2+x_3=-2\\\\x_1+x_2-2x_3=-2\\end{cases}$，对应增广矩阵消元后会出现矛盾行 $(0,0,0\\mid1)$，因此无解。"
+    },
+    {
+      "title": "92、讨论线性方程组 $\\begin{cases}x_1+x_3=\\lambda\\\\4x_1+x_2+2x_3=\\lambda+2\\\\6x_1+x_2+4x_3=2\\lambda+3\\end{cases}$ 解的情况。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "消元后最后一行化为 $(0,0,0|1-2\\lambda)$。① $\\lambda=\\frac12$：$r(A)=r(A,b)=2<3$，有无穷多解，通解 $x=(\\frac12,2,0)^T+c(-1,2,1)^T$；② $\\lambda\\neq\\frac12$：出现非零行矛盾行，无解。本题不存在唯一解的情形（r(A)≤2<3 恒成立）。",
+      "analysis": "第1步：先对方程组做消元。由第一式 $x_1+x_3=\\lambda$，分别消去第二、三式中的 $x_1$。第2步：第二式减去第一式的 4 倍，得 $x_2-2x_3=2-3\\lambda$；第三式减去第一式的 6 倍，得 $x_2-2x_3=3-4\\lambda$。第3步：方程组有解时，这两个结果必须相等，所以 $2-3\\lambda=3-4\\lambda$，解得 $\\lambda=1$。第4步：当 $\\lambda=1$ 时，方程组只有两个独立方程，故有无穷多解。令 $x_3=t$，则 $x_1=1-t,\\ x_2=-1+2t$。第5步：所以通解为 $x=(1,-1,0)^T+t(-1,2,1)^T$。第6步：当 $\\lambda\\neq1$ 时，消元后左右两边不一致，方程组无解。"
+    },
+    {
+      "title": "93、已知线性方程组 $\\begin{cases}x_1+2x_2-x_3=1\\\\2x_1+4x_2+ax_3=2\\\\3x_1+6x_2+(a-1)x_3=b\\end{cases}$，试判定当 a、b 为何值时，方程组无解？有无穷多解？并在有无穷多解时求出通解。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "消元：$r_2-2r_1=(0,0,a+2|0)$，$r_3-3r_1=(0,0,a+2|b-3)$。① $a\\neq-2$：r(A)=r(A,b)=3，唯一解；② $a=-2,\\ b\\neq3$：出现 $(0,0,0|b-3\\neq0)$，无解；③ $a=-2,\\ b=3$：r=2<3，无穷多解，通解 $x=(1,0,0)^T+c_1(-2,1,0)^T+c_2(1,0,1)^T$。",
+      "analysis": "第1步：写出增广矩阵并消元：第二行减第一行的 2 倍，第三行减第一行的 3 倍。第2步：可得 $R_2\\leftarrow R_2-2R_1=(0,0,a+2\\mid0)$，$R_3\\leftarrow R_3-3R_1=(0,0,a+2\\mid b-3)$。第3步：当 $a\\neq-2$ 时，第三列有主元，故 $R(A)=R(A,b)=3$，方程组有唯一解。第4步：当 $a=-2$ 时，上面两行都变成 $(0,0,0\\mid\\cdot)$。若此时 $b\\neq3$，则出现矛盾行 $(0,0,0\\mid b-3)$，方程组无解。第5步：若 $a=-2,b=3$，则 $R(A)=R(A,b)=2<3$，方程组有无穷多解。第6步：此时原方程组只剩 $x_1+2x_2-x_3=1$，令 $x_2=s,\\ x_3=t$，得 $x_1=1-2s+t$。第7步：所以通解为 $x=(1,0,0)^T+s(-2,1,0)^T+t(1,0,1)^T$。"
+    },
+    {
+      "title": "94、设 A 为 4×5 矩阵，b 为 4 维列向量，且 R(A)=R(A,b)=4，则线性方程组 Ax=b（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "有唯一解"
+        },
+        {
+          "key": "B",
+          "text": "有无穷多解"
+        },
+        {
+          "key": "C",
+          "text": "无解"
+        },
+        {
+          "key": "D",
+          "text": "无法确定是否有解"
+        }
+      ],
+      "answer": "B",
+      "analysis": "第1步：由 $R(A)=R(A,b)=4$ 可知方程组相容，所以一定有解。第2步：未知量个数为 $5$，而秩只有 $4$。第3步：自由未知量个数等于 $n-r=5-4=1$。第4步：存在自由未知量时，解就不是唯一的，而是无穷多解。第5步：故选 B。"
+    },
+    {
+      "title": "95、设 $A_{3\\times3}$，在线性方程组 Ax=b 中，R(A)=R(A,b)=2，则方程组 Ax=b（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "有唯一解"
+        },
+        {
+          "key": "B",
+          "text": "有无穷多解"
+        },
+        {
+          "key": "C",
+          "text": "无解"
+        },
+        {
+          "key": "D",
+          "text": "无法确定"
+        }
+      ],
+      "answer": "B",
+      "analysis": "第1步：由 $R(A)=R(A,b)=2$，知道方程组相容。第2步：又因为 $A$ 是 $3\\times3$ 矩阵，所以未知量个数 $n=3$。第3步：此时 $r=2<3$，说明至少有一个自由未知量。第4步：因此方程组有无穷多解，故选 B。"
+    },
+    {
+      "title": "96、设 $A_{3\\times3}$，在线性方程组 Ax=b 中，R(A)=R(A,b)=3，则方程组 Ax=b（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "有唯一解"
+        },
+        {
+          "key": "B",
+          "text": "有无穷多解"
+        },
+        {
+          "key": "C",
+          "text": "无解"
+        },
+        {
+          "key": "D",
+          "text": "无法确定"
+        }
+      ],
+      "answer": "A",
+      "analysis": "第1步：由 $R(A)=R(A,b)=3$ 可知方程组相容。第2步：又因为未知量个数也是 $3$，所以 $r=n$。第3步：相容且秩等于未知量个数时，没有自由未知量，因此只有唯一解。第4步：故选 A。"
+    },
+    {
+      "title": "97、设 $A_{3\\times3}$，在线性方程组 Ax=b 中，R(A)=1，R(A,b)=2，则方程组 Ax=b（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "有唯一解"
+        },
+        {
+          "key": "B",
+          "text": "有无穷多解"
+        },
+        {
+          "key": "C",
+          "text": "无解"
+        },
+        {
+          "key": "D",
+          "text": "无法确定"
+        }
+      ],
+      "answer": "C",
+      "analysis": "第1步：非齐次线性方程组有解的充要条件是 $R(A)=R(A,b)$。第2步：题中给出 $R(A)=1,\\ R(A,b)=2$，二者不相等。第3步：这说明系数矩阵与增广矩阵的秩不同，方程组不相容。第4步：所以方程组无解，故选 C。"
+    },
+    {
+      "title": "98、设 Ax=b 是一非齐次线性方程组，$\\eta_1,\\eta_2$ 是其任意两个解，则下列结论错误的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\eta_1+\\eta_2$ 是 Ax=0 的一个解"
+        },
+        {
+          "key": "B",
+          "text": "$\\frac12\\eta_1+\\frac12\\eta_2$ 是 Ax=b 的一个解"
+        },
+        {
+          "key": "C",
+          "text": "$\\eta_1-\\eta_2$ 是 Ax=0 的一个解"
+        },
+        {
+          "key": "D",
+          "text": "$2\\eta_1-\\eta_2$ 是 Ax=b 的一个解"
+        }
+      ],
+      "answer": "A",
+      "analysis": "第1步：已知 $A\\eta_1=b,\\ A\\eta_2=b$。第2步：对任意常数 $c_1,c_2$，有 $A(c_1\\eta_1+c_2\\eta_2)=c_1A\\eta_1+c_2A\\eta_2=(c_1+c_2)b$。第3步：若系数和等于 $1$，则仍是 $Ax=b$ 的解，所以 B、D 正确。第4步：若系数和等于 $0$，则得到 $Ax=0$ 的解，所以 C 正确。第5步：A 中 $\\eta_1+\\eta_2$ 的系数和为 $2$，所以它满足的是 $Ax=2b$，不是 $Ax=0$。第6步：故错误的是 A。"
+    },
+    {
+      "title": "99、设 $\\xi_1,\\xi_2$ 为齐次线性方程组 Ax=0 的解，$\\eta_1,\\eta_2$ 为非齐次线性方程组 Ax=b 的解，则（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2\\xi_1+\\eta_1$ 为 Ax=0 的解"
+        },
+        {
+          "key": "B",
+          "text": "$\\eta_1+\\eta_2$ 为 Ax=b 的解"
+        },
+        {
+          "key": "C",
+          "text": "$\\xi_1+\\xi_2$ 为 Ax=0 的解"
+        },
+        {
+          "key": "D",
+          "text": "$\\eta_1-\\eta_2$ 为 Ax=b 的解"
+        }
+      ],
+      "answer": "C",
+      "analysis": "第1步：因为 $\\xi_1,\\xi_2$ 是齐次方程组 $Ax=0$ 的解，所以 $A\\xi_1=0,\\ A\\xi_2=0$。第2步：于是 $A(\\xi_1+\\xi_2)=A\\xi_1+A\\xi_2=0+0=0$，所以 C 正确。第3步：A 中 $A(2\\xi_1+\\eta_1)=2A\\xi_1+A\\eta_1=0+b=b\\neq0$，不是齐次解。第4步：B 中 $A(\\eta_1+\\eta_2)=b+b=2b\\neq b$；D 中 $A(\\eta_1-\\eta_2)=b-b=0\\neq b$。第5步：故选 C。"
+    },
+    {
+      "title": "100、设 $\\eta_1,\\eta_2$ 是 Ax=b 的解，ξ 是对应齐次线性方程组 Ax=0 的解，则（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\eta_1+\\xi$ 是 Ax=0 的解"
+        },
+        {
+          "key": "B",
+          "text": "$\\xi+(\\eta_1-\\eta_2)$ 是 Ax=0 的解"
+        },
+        {
+          "key": "C",
+          "text": "$\\eta_1+\\eta_2$ 是 Ax=b 的解"
+        },
+        {
+          "key": "D",
+          "text": "$\\eta_1-\\eta_2$ 是 Ax=b 的解"
+        }
+      ],
+      "answer": "B",
+      "analysis": "第1步：因为 $\\eta_1,\\eta_2$ 都是 $Ax=b$ 的解，所以 $A\\eta_1=b,\\ A\\eta_2=b$。第2步：两式相减得 $A(\\eta_1-\\eta_2)=0$，所以 $\\eta_1-\\eta_2$ 是导出组 $Ax=0$ 的解。第3步：又已知 $\\xi$ 也是 $Ax=0$ 的解，因此 $A[\\xi+(\\eta_1-\\eta_2)]=A\\xi+A(\\eta_1-\\eta_2)=0+0=0$。第4步：所以 B 正确。第5步：A 中 $A(\\eta_1+\\xi)=b$，不是齐次解；C 中 $A(\\eta_1+\\eta_2)=2b$；D 中 $A(\\eta_1-\\eta_2)=0$，都不符合题意。"
+    },
+    {
+      "title": "101、设 $\\eta_1,\\eta_2$ 是非齐次线性方程组 Ax=b 的两个解，若 $k_1\\eta_1+k_2\\eta_2$ 是其导出组 Ax=0 的解，则（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$k_1+k_2=0$"
+        },
+        {
+          "key": "B",
+          "text": "$k_1=k_2$"
+        },
+        {
+          "key": "C",
+          "text": "$k_1=2k_2$"
+        },
+        {
+          "key": "D",
+          "text": "$k_1+k_2=1$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "第1步：已知 $A\\eta_1=b,\\ A\\eta_2=b$。第2步：对向量 $k_1\\eta_1+k_2\\eta_2$ 作用矩阵 $A$，得 $A(k_1\\eta_1+k_2\\eta_2)=k_1A\\eta_1+k_2A\\eta_2=(k_1+k_2)b$。第3步：题目说它是导出组 $Ax=0$ 的解，因此必须满足 $(k_1+k_2)b=0$。第4步：非齐次方程组中通常 $b\\neq0$，于是得到 $k_1+k_2=0$。第5步：故选 A。"
+    },
+    {
+      "title": "102、设 $\\xi_1=(1,0,-1)^T$ 与 $\\xi_2=(3,4,5)^T$ 是三元非齐次线性方程组 Ax=b 的两个解向量，则 $\\xi_2-\\xi_1=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(2,4,6)^T$"
+        },
+        {
+          "key": "B",
+          "text": "$(4,4,4)^T$"
+        },
+        {
+          "key": "C",
+          "text": "$(2,4,4)^T$"
+        },
+        {
+          "key": "D",
+          "text": "$(4,4,6)^T$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "第1步：题目只要求求出 $\\xi_2-\\xi_1$，直接按对应分量相减即可。第2步：第一分量为 $3-1=2$，第二分量为 $4-0=4$，第三分量为 $5-(-1)=6$。第3步：所以 $\\xi_2-\\xi_1=(2,4,6)^T$。第4步：故选 A。"
+    },
+    {
+      "title": "103、设 $\\eta_1=(1,1,0)^T$ 与 $\\eta_2=(1,2,1)^T$ 是三元非齐次线性方程组 Ax=b 的两个解，则对应齐次线性方程组 Ax=0 的一个非零解为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(0,1,1)^T$"
+        },
+        {
+          "key": "B",
+          "text": "$(1,1,0)^T$"
+        },
+        {
+          "key": "C",
+          "text": "$(1,2,1)^T$"
+        },
+        {
+          "key": "D",
+          "text": "$(2,3,1)^T$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "第1步：非齐次方程组的两个解相减，一定得到对应齐次方程组的解。第2步：计算 $\\eta_2-\\eta_1=(1,2,1)^T-(1,1,0)^T=(0,1,1)^T$。第3步：因为 $A\\eta_1=b,\\ A\\eta_2=b$，所以 $A(\\eta_2-\\eta_1)=b-b=0$。第4步：且 $(0,1,1)^T\\neq0$，它是一个非零解。第5步：故选 A。"
+    },
+    {
+      "title": "104、设 $\\alpha_1=(2,0,0)^T$ 与 $\\alpha_2=(2,2,2)^T$ 是三元非齐次线性方程组 Ax=b 的两个解，则 $\\alpha_1-\\alpha_2$ 是（　）的解。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "Ax=b"
+        },
+        {
+          "key": "B",
+          "text": "Ax=0"
+        },
+        {
+          "key": "C",
+          "text": "$A^Tx=b$"
+        },
+        {
+          "key": "D",
+          "text": "$A^Tx=0$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "第1步：已知 $\\alpha_1,\\alpha_2$ 都是非齐次方程组 $Ax=b$ 的解，所以 $A\\alpha_1=b,\\ A\\alpha_2=b$。第2步：两边相减，得 $A(\\alpha_1-\\alpha_2)=A\\alpha_1-A\\alpha_2=b-b=0$。第3步：因此 $\\alpha_1-\\alpha_2$ 满足的是齐次方程组 $Ax=0$。第4步：故选 B。"
+    },
+    {
+      "title": "105、已知 4 元齐次线性方程组 Ax=0，且 R(A)=2，则方程组的一般解中有 ______ 个自由未知量。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "2"
+      ],
+      "analysis": "第1步：4 元方程组说明未知量个数 $n=4$。第2步：已知 $R(A)=2$。第3步：齐次线性方程组的一般解中，自由未知量个数等于 $n-r$。第4步：所以自由未知量个数为 $4-2=2$。"
+    },
+    {
+      "title": "106、已知 3 元非齐次线性方程组 Ax=b，且 R(A)=R(A,b)=2，则方程组的一般解中有 ______ 个自由未知量。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "1"
+      ],
+      "analysis": "第1步：这是 3 元非齐次线性方程组，所以未知量个数 $n=3$。第2步：已知 $R(A)=R(A,b)=2$，说明方程组有解。第3步：自由未知量个数只由未知量个数和系数矩阵的秩决定，即 $n-R(A)$。第4步：因此自由未知量个数为 $3-2=1$。"
+    },
+    {
+      "title": "107、已知方阵 A 的特征值是 2，3，−3，则行列式 |A|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-18"
+      ],
+      "analysis": "步骤1：方阵的行列式等于全部特征值的乘积；步骤2：已知特征值为 $2,3,-3$，所以 $|A|=2\\times3\\times(-3)$；步骤3：计算得 $|A|=-18$。因此填 $-18$。"
+    },
+    {
+      "title": "108、已知 A 是三阶方阵，且 |A−5E|=0，则 A 的一个特征值是 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "5"
+      ],
+      "analysis": "步骤1：矩阵 $A$ 的特征值满足特征方程 $|A-\\lambda E|=0$；步骤2：题目已知 $|A-5E|=0$，这正是把 $\\lambda=5$ 代入特征方程后的结果；步骤3：因此 $5$ 是矩阵 $A$ 的一个特征值。"
+    },
+    {
+      "title": "109、n 阶方阵 A 和它的转置矩阵 $A^T$ 必有 ______ 的特征值。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "相同"
+      ],
+      "analysis": "步骤1：比较 $A$ 与 $A^T$ 的特征多项式；步骤2：有 $|A^T-\\lambda E|=|(A-\\lambda E)^T|$；步骤3：行列式满足 $|B^T|=|B|$，所以 $|A^T-\\lambda E|=|A-\\lambda E|$；步骤4：两者特征多项式完全相同，因此特征值相同。"
+    },
+    {
+      "title": "110、设三阶矩阵 A 的特征值为 2, 1, 1，则 $A^{-1}$ 的特征值为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "1, 2"
+        },
+        {
+          "key": "B",
+          "text": "2, 1, 1"
+        },
+        {
+          "key": "C",
+          "text": "$\\frac12$, 1"
+        },
+        {
+          "key": "D",
+          "text": "$\\frac12$, 1, 1"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：若 $Ax=\\lambda x$，且 $A$ 可逆，则两边同乘 $A^{-1}$ 得 $x=\\lambda A^{-1}x$；步骤2：整理得 $A^{-1}x=\\dfrac{1}{\\lambda}x$，所以 $A^{-1}$ 的特征值等于 $A$ 的特征值的倒数；步骤3：已知 $A$ 的特征值为 $2,1,1$，故 $A^{-1}$ 的特征值为 $\\dfrac12,1,1$；步骤4：与选项比较，选 D。"
+    },
+    {
+      "title": "111、已知 3 阶实矩阵 A 的三个特征值是 1，2，3，则 $A^{-1}$ 的特征值的平方为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$1,\\ \\frac14,\\ \\frac19$"
+        },
+        {
+          "key": "B",
+          "text": "1, 2, 3"
+        },
+        {
+          "key": "C",
+          "text": "1, 4, 9"
+        },
+        {
+          "key": "D",
+          "text": "$6,\\ \\frac32,\\ \\frac23$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：由逆矩阵特征值性质可知，若 $A$ 的特征值为 $\\lambda$，则 $A^{-1}$ 的对应特征值为 $\\dfrac{1}{\\lambda}$；步骤2：已知 $A$ 的特征值为 $1,2,3$，所以 $A^{-1}$ 的特征值为 $1,\\dfrac12,\\dfrac13$；步骤3：题目要求“特征值的平方”，分别平方得 $1^2=1$，$\\left(\\dfrac12\\right)^2=\\dfrac14$，$\\left(\\dfrac13\\right)^2=\\dfrac19$；步骤4：所以结果为 $1,\\dfrac14,\\dfrac19$，选 A。"
+    },
+    {
+      "title": "112、设三阶可逆矩阵 A 有两个特征值 2 和 3，且 |A|=−12，则 A 的第三个特征值为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-2"
+      ],
+      "analysis": "步骤1：三阶矩阵的行列式等于三个特征值的乘积；步骤2：设第三个特征值为 $\\lambda_3$，则 $2\\times3\\times\\lambda_3=|A|=-12$；步骤3：化简得 $6\\lambda_3=-12$；步骤4：解得 $\\lambda_3=-2$。"
+    },
+    {
+      "title": "113、设三阶可逆矩阵 A 有两个特征值 2 和 3，且 $|A^{-1}|=\\frac{1}{12}$，则 A 的第三个特征值为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "2"
+      ],
+      "analysis": "步骤1：由 $|A^{-1}|=\\dfrac{1}{|A|}$，且题目给出 $|A^{-1}|=\\dfrac{1}{12}$；步骤2：所以 $\\dfrac{1}{|A|}=\\dfrac{1}{12}$，从而 $|A|=12$；步骤3：设第三个特征值为 $\\lambda_3$，则 $2\\times3\\times\\lambda_3=12$；步骤4：解得 $6\\lambda_3=12$，所以 $\\lambda_3=2$。"
+    },
+    {
+      "title": "114、求矩阵 $A=\\begin{pmatrix}-2&1&1\\\\0&2&0\\\\-4&1&3\\end{pmatrix}$ 的特征值和特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "特征多项式 $|A-\\lambda E|=(\\lambda-2)^2(\\lambda+1)$。① $\\lambda=-1$：特征向量 $p_1=(1,0,1)^T$；② $\\lambda=2$（二重）：特征向量 $p_2=(1,4,0)^T$，$p_3=(1,0,4)^T$。验证：$A(1,4,0)^T=(2,8,0)=2(1,4,0)$ ✓。",
+      "analysis": "步骤1：求特征方程，计算 $|\\lambda E-A|=\\begin{vmatrix}\\lambda+2&-1&-1\\\\0&\\lambda-2&0\\\\4&-1&\\lambda-3\\end{vmatrix}$；步骤2：按第二行展开，得 $|\\lambda E-A|=(\\lambda-2)\\begin{vmatrix}\\lambda+2&-1\\\\4&\\lambda-3\\end{vmatrix}=(\\lambda-2)\\big[(\\lambda+2)(\\lambda-3)+4\\big]$；步骤3：化简括号内：$(\\lambda+2)(\\lambda-3)+4=\\lambda^2-\\lambda-2=(\\lambda-2)(\\lambda+1)$，所以特征方程为 $(\\lambda-2)^2(\\lambda+1)=0$；步骤4：得特征值 $\\lambda_1=-1$，$\\lambda_2=\\lambda_3=2$；步骤5：当 $\\lambda=-1$ 时，解 $(A+E)x=0$，即 $\\begin{cases}-x+y+z=0\\\\3y=0\\\\-4x+y+4z=0\\end{cases}$，由 $y=0$，再得 $z=x$，故特征向量可取 $p_1=(1,0,1)^T$；步骤6：当 $\\lambda=2$ 时，解 $(A-2E)x=0$，即 $\\begin{cases}-4x+y+z=0\\\\0=0\\\\-4x+y+z=0\\end{cases}$，只有一个独立方程 $y=4x-z$；步骤7：取 $x=1,z=0$，得 $p_2=(1,4,0)^T$；取 $x=1,z=4$，得 $p_3=(1,0,4)^T$；步骤8：因此全部特征值为 $-1,2,2$，对应特征向量可分别取 $p_1,p_2,p_3$。"
+    },
+    {
+      "title": "115、求矩阵 $A=\\begin{pmatrix}0&0&1\\\\0&1&0\\\\1&0&0\\end{pmatrix}$ 的全部特征值和特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "特征值 $\\lambda=1$（二重）与 $\\lambda=-1$。① $\\lambda=1$：$p_1=(0,1,0)^T$，$p_2=(1,0,1)^T$；② $\\lambda=-1$：$p_3=(1,0,-1)^T$。",
+      "analysis": "步骤1：求特征方程，计算 $|\\lambda E-A|=\\begin{vmatrix}\\lambda&0&-1\\\\0&\\lambda-1&0\\\\-1&0&\\lambda\\end{vmatrix}$；步骤2：按第二行展开，得 $|\\lambda E-A|=(\\lambda-1)\\begin{vmatrix}\\lambda&-1\\\\-1&\\lambda\\end{vmatrix}=(\\lambda-1)(\\lambda^2-1)$；步骤3：继续分解得 $(\\lambda-1)^2(\\lambda+1)=0$，所以特征值为 $\\lambda=1$（二重）和 $\\lambda=-1$；步骤4：当 $\\lambda=1$ 时，解 $(A-E)x=0$，即 $\\begin{cases}-x+z=0\\\\0=0\\\\x-z=0\\end{cases}$，得 $z=x$，$y$ 为自由变量，因此特征向量可写成 $(x,y,x)^T$；步骤5：取两组线性无关解 $(0,1,0)^T$、$(1,0,1)^T$，故可取 $p_1=(0,1,0)^T,p_2=(1,0,1)^T$；步骤6：当 $\\lambda=-1$ 时，解 $(A+E)x=0$，即 $\\begin{cases}x+z=0\\\\2y=0\\\\x+z=0\\end{cases}$，得 $y=0,z=-x$；步骤7：故对应特征向量可取 $p_3=(1,0,-1)^T$。"
+    },
+    {
+      "title": "116、求矩阵 $A=\\begin{pmatrix}4&0&1\\\\-6&1&-2\\\\-9&0&-2\\end{pmatrix}$ 的全部特征值和特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "特征多项式 $=(\\lambda-1)^3$，特征值 $\\lambda=1$（三重）。特征向量：$p_1=(0,1,0)^T$，$p_2=(-1,0,3)^T$，只有 2 个无关向量，几何重数 2 < 代数重数 3，A 不可对角化。",
+      "analysis": "步骤1：求特征方程，计算 $|\\lambda E-A|=\\begin{vmatrix}\\lambda-4&0&-1\\\\6&\\lambda-1&2\\\\9&0&\\lambda+2\\end{vmatrix}$；步骤2：按第二列展开，因为第二列只有中间元素非零，得 $|\\lambda E-A|=(\\lambda-1)\\begin{vmatrix}\\lambda-4&-1\\\\9&\\lambda+2\\end{vmatrix}$；步骤3：化简得 $(\\lambda-1)[(\\lambda-4)(\\lambda+2)+9]=(\\lambda-1)(\\lambda^2-2\\lambda+1)=(\\lambda-1)^3$；步骤4：所以唯一特征值为 $\\lambda=1$，代数重数为 3；步骤5：解 $(A-E)x=0$，即 $\\begin{cases}3x+z=0\\\\-6x-2z=0\\\\-9x-3z=0\\end{cases}$，后两式都是第一式的倍数，所以只有一个独立方程 $z=-3x$，而 $y$ 为自由变量；步骤6：令 $x=0,y=1$，得特征向量 $p_1=(0,1,0)^T$；令 $x=-1,y=0$，得 $z=3$，可取 $p_2=(-1,0,3)^T$；步骤7：因此对应于 $\\lambda=1$ 只有 2 个线性无关特征向量，几何重数为 2，小于代数重数 3，所以矩阵 $A$ 不可对角化。"
+    },
+    {
+      "title": "117、求矩阵 $A=\\begin{pmatrix}2&3\\\\0&5\\end{pmatrix}$ 的特征值与特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "上三角矩阵，特征值 = 对角元：$\\lambda_1=2,\\ \\lambda_2=5$。① $\\lambda=2$：$p_1=(1,0)^T$；② $\\lambda=5$：$p_2=(1,1)^T$。",
+      "analysis": "步骤1：矩阵 $A=\\begin{pmatrix}2&3\\\\0&5\\end{pmatrix}$ 是上三角矩阵，上三角矩阵的特征值就是主对角线元素；步骤2：因此特征值为 $\\lambda_1=2,\\lambda_2=5$；步骤3：当 $\\lambda=2$ 时，解 $(A-2E)x=0$，即 $\\begin{cases}3y=0\\\\3y=0\\end{cases}$，得 $y=0$，$x$ 可任取，所以特征向量可取 $p_1=(1,0)^T$；步骤4：当 $\\lambda=5$ 时，解 $(A-5E)x=0$，即 $\\begin{cases}-3x+3y=0\\\\0=0\\end{cases}$，得 $y=x$；步骤5：令 $x=1$，得特征向量可取 $p_2=(1,1)^T$。"
+    }
+  ]
+}

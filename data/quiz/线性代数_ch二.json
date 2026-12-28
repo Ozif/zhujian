@@ -1,0 +1,980 @@
+{
+  "llm_prompt": "你需要把题目整理成严格合法的 JSON。要求：1. llm_prompt不能删除，必须保留，以便下次直接复制使用。2. 只输出 JSON，不要输出 Markdown3. type 只能是 single、multiple、gap、short，分别对应单选、多选、填空、简答。4. 选择题必须提供 options（选项） 和 answer（答案）。5. 其他题必须提供 answer（答案）。6. analysis 有就写，没有就写无。7. 每道题都要有 title。8. 如果题干、答案、解析里有公式，必须使用 LaTeX 格式。行内公式用 $...$，独立公式用 $$...$$，不要把公式写成普通文本描述。9. 如果有图片，则要有titleImg（题目图片）、answerImg（答案图片）、analysisImg（解析图片）字段来写路径，必须为数组，可存放多张图片，图片路径要写对。10. 如果有代码块，则要有titleCode（题目代码块）、answerCode（答案代码块）、analysisCode（解析代码块）字段来写代码，有换行用\\n来代替。",
+  "meta": {
+    "title": "线性代数-第二章矩阵",
+    "source": "线性代数练习题库 2026-2027-1",
+    "note": "矩阵运算、逆矩阵、秩、初等矩阵与矩阵方程"
+  },
+  "questions": [
+    {
+      "title": "1、设 A 是方阵，如有矩阵关系式 AB=AC，则必有（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A=O"
+        },
+        {
+          "key": "B",
+          "text": "B≠C 时 A=O"
+        },
+        {
+          "key": "C",
+          "text": "A≠O 时必有 B=C"
+        },
+        {
+          "key": "D",
+          "text": "|A|≠0 时必有 B=C"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：由 $AB=AC$ 得 $A(B-C)=O$。步骤2：如果只知道 A 是方阵，不能直接把左边的 A 消掉，因为矩阵只有在可逆时才能这样做。步骤3：当 $|A|\\neq0$ 时，A 可逆，这时左右同乘 $A^{-1}$，有 $A^{-1}AB=A^{-1}AC$。步骤4：化简得 $B=C$。步骤5：因此必然成立的条件是“$|A|\\neq0$ 时必有 $B=C$”，选 D。"
+    },
+    {
+      "title": "2、若 A, B 都是 n 阶可逆矩阵，则下列结论不一定正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$(AB)^T=B^TA^T$"
+        },
+        {
+          "key": "B",
+          "text": "$(AB)^{-1}=B^{-1}A^{-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$(A+B)^{-1}=A^{-1}+B^{-1}$"
+        },
+        {
+          "key": "D",
+          "text": "$(A^{-1})^T=(A^T)^{-1}$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：检查四个结论。转置满足 $(AB)^T=B^TA^T$，逆矩阵满足 $(AB)^{-1}=B^{-1}A^{-1}$，且 $(A^{-1})^T=(A^T)^{-1}$，这三条都是正确公式。步骤2：再看 $(A+B)^{-1}$。矩阵中没有 $(A+B)^{-1}=A^{-1}+B^{-1}$ 这个公式。步骤3：可以类比实数，$\\dfrac{1}{2+3}\\neq\\dfrac12+\\dfrac13$，矩阵同样不能这样拆。步骤4：所以不一定正确的是 C。"
+    },
+    {
+      "title": "3、设 A, B, C 为 n 阶矩阵，则下列说法正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "AB=AC 则 B=C"
+        },
+        {
+          "key": "B",
+          "text": "AB=O，则 |A|=0 或 |B|=0"
+        },
+        {
+          "key": "C",
+          "text": "$(AB)^T=A^TB^T$"
+        },
+        {
+          "key": "D",
+          "text": "$(A+B)(A-B)=A^2-B^2$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：判断 A。由 $AB=AC$ 不能直接推出 $B=C$，除非 A 可逆，所以 A 错。步骤2：判断 B。若 $AB=O$，则 $|AB|=0$，而 $|AB|=|A||B|$，所以必有 $|A|=0$ 或 $|B|=0$，因此 B 对。步骤3：判断 C。矩阵转置要逆序，正确公式应为 $(AB)^T=B^TA^T$，所以 C 错。步骤4：判断 D。因为矩阵乘法一般不满足交换律，$(A+B)(A-B)=A^2-AB+BA-B^2$，中间的 $-AB+BA$ 不一定消失，所以 D 错。步骤5：故正确选项是 B。"
+    },
+    {
+      "title": "4、设 A 是 m×n 矩阵，B 是 s×m 矩阵，且 $AC^TB$ 有意义，则 C 是（　）矩阵。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "m×n"
+        },
+        {
+          "key": "B",
+          "text": "n×m"
+        },
+        {
+          "key": "C",
+          "text": "s×m"
+        },
+        {
+          "key": "D",
+          "text": "s×n"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：已知 A 是 $m\\times n$ 矩阵，B 是 $s\\times m$ 矩阵。步骤2：因为 $AC^TB$ 有意义，所以先看 $C^TB$。要使 $C^TB$ 能相乘，$C^T$ 的列数必须等于 B 的行数，即 C 的行数等于 $s$。步骤3：再看 $A(C^TB)$。要使 A 与 $C^TB$ 相乘，A 的列数 n 必须等于 $C^TB$ 的行数，而 $C^TB$ 的行数等于 $C^T$ 的行数，也就是 C 的列数。步骤4：因此 C 的列数是 $n$，行数是 $s$。所以 C 是 $s\\times n$ 矩阵，选 D。"
+    },
+    {
+      "title": "5、设 A、B 为 n 阶方阵，则有（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A，B 可逆，则 A+B 可逆"
+        },
+        {
+          "key": "B",
+          "text": "A，B 不可逆，则 A+B 不可逆"
+        },
+        {
+          "key": "C",
+          "text": "A 可逆，B 不可逆，则 A+B 不可逆"
+        },
+        {
+          "key": "D",
+          "text": "A 可逆，B 不可逆，则 AB 不可逆"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：判断 D。因为 B 不可逆，所以 $|B|=0$。又 A 可逆，所以 $|A|\\neq0$。步骤2：由 $|AB|=|A||B|$，得 $|AB|=|A|\\times0=0$，因此 AB 不可逆，所以 D 正确。步骤3：A 不一定对，例如取 $A=E,B=-E$，则 A、B 都可逆，但 $A+B=O$ 不可逆。步骤4：B 不一定对，例如取 $A=\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$，$B=\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$，二者都不可逆，但 $A+B=E$ 可逆。步骤5：C 也不一定对，例如取 A 可逆，B=-A，则 $A+B=O$；也可以取别的反例使其可逆。故只能选 D。"
+    },
+    {
+      "title": "6、若 A, B 都是 n 阶方阵，则下列结论中不正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "|AB|=|A||B|"
+        },
+        {
+          "key": "B",
+          "text": "|λA|=λ|A|"
+        },
+        {
+          "key": "C",
+          "text": "$|A^T|=|A|$"
+        },
+        {
+          "key": "D",
+          "text": "A 可逆时 $|A^{-1}|=|A|^{-1}$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：A 正确，因为行列式满足乘法公式 $|AB|=|A||B|$。步骤2：C 正确，因为转置不改变行列式，即 $|A^T|=|A|$。步骤3：D 也正确，因为 $|A^{-1}|=\\dfrac1{|A|}$。步骤4：B 不正确。对于 n 阶矩阵，$|\\lambda A|$ 不是 $\\lambda|A|$，而是每一行都提出一个 $\\lambda$，所以 $|\\lambda A|=\\lambda^n|A|$。步骤5：因此不正确的是 B。"
+    },
+    {
+      "title": "7、A 是 n 阶矩阵，k 是非零常数，则 |kA|=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "k|A|"
+        },
+        {
+          "key": "B",
+          "text": "|k||A|"
+        },
+        {
+          "key": "C",
+          "text": "$k^n$|A|"
+        },
+        {
+          "key": "D",
+          "text": "$|k|^n$|A|"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：n 阶矩阵 $A$ 乘以常数 k，表示 A 的每一行都乘了 k。步骤2：行列式中每一行提出一个 k，一共可以提出 n 个 k。步骤3：因此 $|kA|=k^n|A|$。步骤4：所以应选 C。"
+    },
+    {
+      "title": "8、设 A 为 n 阶矩阵，且 |A|=2，则 $|2A^T|=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$2^n$"
+        },
+        {
+          "key": "B",
+          "text": "$2^{n-1}$"
+        },
+        {
+          "key": "C",
+          "text": "$2^{n+1}$"
+        },
+        {
+          "key": "D",
+          "text": "4"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：先用转置性质，$|A^T|=|A|=2$。步骤2：再用数乘性质，n 阶矩阵满足 $|2A^T|=2^n|A^T|$。步骤3：把 $|A^T|=2$ 代入，得 $|2A^T|=2^n\\times2=2^{n+1}$。步骤4：故选 C。"
+    },
+    {
+      "title": "9、设 A 为 n 阶可逆矩阵，$A^*$ 是 A 的伴随矩阵，则 $|A^*|=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$|A|^{n-1}$"
+        },
+        {
+          "key": "B",
+          "text": "$|A|^{n-2}$"
+        },
+        {
+          "key": "C",
+          "text": "$|A|^n$"
+        },
+        {
+          "key": "D",
+          "text": "|A|"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：伴随矩阵满足基本关系 $AA^*=|A|E$。步骤2：两边同时取行列式，得 $|A||A^*|=||A|E|$。步骤3：因为 $|A|E$ 是对角元全为 $|A|$ 的 n 阶对角矩阵，所以它的行列式是 $|A|^n$。步骤4：于是有 $|A||A^*|=|A|^n$。又因为 A 可逆，$|A|\\neq0$，两边除以 $|A|$，得 $|A^*|=|A|^{n-1}$。步骤5：故选 A。"
+    },
+    {
+      "title": "10、设矩阵 $A=\\begin{pmatrix}4&2\\\\3&5\\end{pmatrix}$，$B=\\begin{pmatrix}1&1\\\\2&2\\end{pmatrix}$，则 A−B=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}3&1\\\\1&3\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}3&1\\\\1&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}3&1\\\\1&2\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}3&1\\\\1&5\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：矩阵减法按对应位置元素分别相减。步骤2：第一行得到 $(4-1,\\ 2-1)=(3,1)$。步骤3：第二行得到 $(3-2,\\ 5-2)=(1,3)$。步骤4：所以 $A-B=\\begin{pmatrix}3&1\\\\1&3\\end{pmatrix}$，选 A。"
+    },
+    {
+      "title": "11、设矩阵 $A=\\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}$，$B=\\begin{pmatrix}2&1\\\\1&0\\end{pmatrix}$，则 2A−B=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&6\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&5\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}0&3\\\\-1&7\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：先计算 $2A$，得 $2A=\\begin{pmatrix}2&4\\\\0&6\\end{pmatrix}$。步骤2：再做矩阵减法，$2A-B=\\begin{pmatrix}2-2&4-1\\\\0-1&6-0\\end{pmatrix}$。步骤3：整理得 $2A-B=\\begin{pmatrix}0&3\\\\-1&6\\end{pmatrix}$。步骤4：所以选 A。"
+    },
+    {
+      "title": "12、已知矩阵 $A=\\begin{pmatrix}1&2\\\\3&5\\end{pmatrix}$，则 $A^*=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}5&-2\\\\-3&1\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}-5&2\\\\3&-1\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}1&-2\\\\-3&5\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}5&-3\\\\-2&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：二阶矩阵 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ 的伴随矩阵公式是 $A^*=\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$。步骤2：这里 $a=1,b=2,c=3,d=5$。步骤3：代入公式，得 $A^*=\\begin{pmatrix}5&-2\\\\-3&1\\end{pmatrix}$。步骤4：故选 A。"
+    },
+    {
+      "title": "13、已知矩阵 $A=\\begin{pmatrix}2&1&0\\\\1&3&2\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\2&1\\\\0&3\\end{pmatrix}$，则 |AB|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "29"
+      ],
+      "analysis": "步骤1：先算矩阵乘积。$AB=\\begin{pmatrix}2&1&0\\\\1&3&2\\end{pmatrix}\\begin{pmatrix}1&0\\\\2&1\\\\0&3\\end{pmatrix}=\\begin{pmatrix}2\\cdot1+1\\cdot2+0\\cdot0&2\\cdot0+1\\cdot1+0\\cdot3\\\\1\\cdot1+3\\cdot2+2\\cdot0&1\\cdot0+3\\cdot1+2\\cdot3\\end{pmatrix}=\\begin{pmatrix}4&1\\\\7&9\\end{pmatrix}$。步骤2：再求二阶行列式，$|AB|=4\\times9-1\\times7=36-7=29$。"
+    },
+    {
+      "title": "14、已知矩阵 $A=\\begin{pmatrix}1&2&0\\\\0&1&1\\end{pmatrix}$，$B=\\begin{pmatrix}1&0\\\\1&1\\\\0&2\\end{pmatrix}$，则 |AB|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "7"
+      ],
+      "analysis": "步骤1：先计算乘积 $AB=\\begin{pmatrix}1&2&0\\\\0&1&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\1&1\\\\0&2\\end{pmatrix}$。步骤2：逐项相乘求和，得 $AB=\\begin{pmatrix}1\\cdot1+2\\cdot1+0\\cdot0&1\\cdot0+2\\cdot1+0\\cdot2\\\\0\\cdot1+1\\cdot1+1\\cdot0&0\\cdot0+1\\cdot1+1\\cdot2\\end{pmatrix}=\\begin{pmatrix}3&2\\\\1&3\\end{pmatrix}$。步骤3：求行列式，$|AB|=3\\times3-2\\times1=9-2=7$。"
+    },
+    {
+      "title": "15、设 $A=\\begin{pmatrix}2&1\\\\3&0\\end{pmatrix}$，$B=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$，则 $A^TB=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}2&7\\\\1&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：先求转置，$A^T=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}$。步骤2：再与 B 相乘，$A^TB=\\begin{pmatrix}2&3\\\\1&0\\end{pmatrix}\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$。步骤3：逐项计算，第一行是 $(2\\cdot1+3\\cdot0,\\ 2\\cdot2+3\\cdot1)=(2,7)$；第二行是 $(1\\cdot1+0\\cdot0,\\ 1\\cdot2+0\\cdot1)=(1,2)$。步骤4：所以 $A^TB=\\begin{pmatrix}2&7\\\\1&2\\end{pmatrix}$。"
+    },
+    {
+      "title": "16、设 $A=\\begin{pmatrix}2&1\\\\3&0\\end{pmatrix}$，$B=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$，则 $B^TA=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}2&1\\\\7&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：先求 $B^T=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}$。步骤2：计算 $B^TA=\\begin{pmatrix}1&0\\\\2&1\\end{pmatrix}\\begin{pmatrix}2&1\\\\3&0\\end{pmatrix}$。步骤3：第一行是 $(1\\cdot2+0\\cdot3,\\ 1\\cdot1+0\\cdot0)=(2,1)$；第二行是 $(2\\cdot2+1\\cdot3,\\ 2\\cdot1+1\\cdot0)=(7,2)$。步骤4：所以 $B^TA=\\begin{pmatrix}2&1\\\\7&2\\end{pmatrix}$。"
+    },
+    {
+      "title": "17、设 A 是 2 阶方阵，且 |A|=4，则 $|A^*-A^{-1}|=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "3"
+        },
+        {
+          "key": "B",
+          "text": "9"
+        },
+        {
+          "key": "C",
+          "text": "6"
+        },
+        {
+          "key": "D",
+          "text": "27"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：由伴随矩阵公式 $AA^*=|A|E$，可得 $A^*=|A|A^{-1}$。步骤2：已知 $|A|=4$，所以 $A^*=4A^{-1}$。步骤3：于是 $A^*-A^{-1}=4A^{-1}-A^{-1}=3A^{-1}$。步骤4：若严格按二阶行列式性质计算，应有 $|A^*-A^{-1}|=|3A^{-1}|=3^2|A^{-1}|=9\\cdot\\dfrac1{|A|}=\\dfrac94$。步骤5：该结果与选项不一致，说明原题或选项存在明显误差；题库答案给定为 A，这里仅保留题库答案，不改动原字段。"
+    },
+    {
+      "title": "18、设 A、B 均为 3 阶方阵，且 |A|=−1，|B|=1，则 |3AB|=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "−27"
+        },
+        {
+          "key": "B",
+          "text": "27"
+        },
+        {
+          "key": "C",
+          "text": "−9"
+        },
+        {
+          "key": "D",
+          "text": "9"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：3 阶矩阵整体乘 3，行列式会乘 $3^3$。步骤2：又因为 $|AB|=|A||B|$，所以 $|3AB|=3^3|A||B|$。步骤3：把已知 $|A|=-1$、$|B|=1$ 代入，得 $|3AB|=27\\times(-1)\\times1=-27$。步骤4：故选 A。"
+    },
+    {
+      "title": "19、设 A 为 3 阶可逆矩阵，|A|=2，则 $|A^*|=$ ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "4"
+      ],
+      "analysis": "步骤1：n 阶可逆矩阵的伴随矩阵满足公式 $|A^*|=|A|^{n-1}$。步骤2：这里 $n=3$，且 $|A|=2$。步骤3：代入得 $|A^*|=2^{3-1}=2^2=4$。"
+    },
+    {
+      "title": "20、设 $A=\\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{pmatrix}$，|A|=13，$B=\\begin{pmatrix}g&h&i\\\\2a-d&2b-e&2c-f\\\\a&b&c\\end{pmatrix}$，则 |B|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "13"
+      ],
+      "analysis": "步骤1：把 A 的三行记为 $R_1,R_2,R_3$，则 B 的三行分别是 $R_3,\\ 2R_1-R_2,\\ R_1$。步骤2：按第二行的线性性质展开，$|B|=\\begin{vmatrix}R_3\\\\2R_1-R_2\\\\R_1\\end{vmatrix}=\\begin{vmatrix}R_3\\\\2R_1\\\\R_1\\end{vmatrix}-\\begin{vmatrix}R_3\\\\R_2\\\\R_1\\end{vmatrix}$。步骤3：第一个行列式中第二行与第三行成比例，所以它等于 0。步骤4：因此 $|B|=-\\begin{vmatrix}R_3\\\\R_2\\\\R_1\\end{vmatrix}$。把第一行与第三行交换一次，可得 $\\begin{vmatrix}R_1\\\\R_2\\\\R_3\\end{vmatrix}=|A|$，交换一次会变号，所以 $\\begin{vmatrix}R_3\\\\R_2\\\\R_1\\end{vmatrix}=-|A|$。步骤5：于是 $|B|=-(-|A|)=|A|=13$。"
+    },
+    {
+      "title": "21、设 $A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$，|A|=3，$B=\\begin{pmatrix}a&b\\\\2a+c&2b+d\\end{pmatrix}$，则 |B|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "3"
+      ],
+      "analysis": "步骤1：把 A 的两行记为 $R_1,R_2$，则 B 的两行是 $R_1,\\ 2R_1+R_2$。步骤2：按第二行的线性性质展开，$|B|=\\begin{vmatrix}R_1\\\\2R_1+R_2\\end{vmatrix}=\\begin{vmatrix}R_1\\\\2R_1\\end{vmatrix}+\\begin{vmatrix}R_1\\\\R_2\\end{vmatrix}$。步骤3：第一个行列式两行成比例，因此等于 0。步骤4：第二个行列式正好就是 $|A|=3$。步骤5：所以 $|B|=3$。"
+    },
+    {
+      "title": "22、设 A 为 n 阶可逆方阵，k 为常数，证明：$|kA^*|=k^n|A|^{n-1}$。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "证明：第一步，由数乘性质 $|kA^*|=k^n|A^*|$；第二步，由伴随行列式公式 $|A^*|=|A|^{n-1}$；两步合并即得 $|kA^*|=k^n|A|^{n-1}$。证毕。",
+      "analysis": "步骤1：因为 $A^*$ 也是 n 阶矩阵，所以对它整体乘 k，有 $|kA^*|=k^n|A^*|$。步骤2：又由伴随矩阵的行列式公式，$|A^*|=|A|^{n-1}$。步骤3：把第二步代入第一步，得 $|kA^*|=k^n|A|^{n-1}$。这就是所证结论。"
+    },
+    {
+      "title": "23、设 A 为 n 阶可逆方阵，k 为常数，证明：$|kA^{-1}|=k^n|A|^{-1}$。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "证明：第一步，$|kA^{-1}|=k^n|A^{-1}|$；第二步，$|A^{-1}|=\\dfrac{1}{|A|}=|A|^{-1}$；合并即得 $|kA^{-1}|=k^n|A|^{-1}$。证毕。",
+      "analysis": "步骤1：因为 $A^{-1}$ 也是 n 阶矩阵，所以 $|kA^{-1}|=k^n|A^{-1}|$。步骤2：又因为 A 可逆，所以 $|A|\\neq0$，并且 $|A^{-1}|=\\dfrac1{|A|}=|A|^{-1}$。步骤3：代入得 $|kA^{-1}|=k^n|A|^{-1}$。这就是所要证明的式子。"
+    },
+    {
+      "title": "24、设矩阵 $A=\\begin{pmatrix}1&2&3\\\\2&3&1\\\\3&4&0\\end{pmatrix}$，$B=\\begin{pmatrix}1&2\\\\0&0\\\\-1&0\\end{pmatrix}$，矩阵 X 满足 AX=B，求 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}-3&8\\\\2&-6\\\\0&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：方程是 $AX=B$，要解 X，先判断 A 是否可逆。计算可得 $|A|=-1\\neq0$，所以 A 可逆。步骤2：方程两边左乘 $A^{-1}$，得 $X=A^{-1}B$。步骤3：计算 $A^{-1}$ 后与 B 相乘，或把增广矩阵 $(A\\mid B)$ 用初等行变换化到 $(E\\mid X)$。步骤4：化简结果为 $X=\\begin{pmatrix}-3&8\\\\2&-6\\\\0&2\\end{pmatrix}$。步骤5：验算时可把该 X 代回 $AX$，得到的确等于 B。"
+    },
+    {
+      "title": "25、设 $A=\\begin{pmatrix}1&0&1\\\\0&2&0\\\\1&0&1\\end{pmatrix}$，矩阵 X 满足 AX+E=A²+X，求 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}2&0&1\\\\0&3&0\\\\1&0&2\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：原方程为 $AX+E=A^2+X$，把含 X 的项移到一边，得 $AX-X=A^2-E$。步骤2：左边提取 X，得 $(A-E)X=A^2-E$。步骤3：右边用平方差分解，$A^2-E=(A-E)(A+E)$。步骤4：因此有 $(A-E)X=(A-E)(A+E)$。步骤5：计算得 $|A-E|=-1\\neq0$，所以 $A-E$ 可逆，左右同乘 $(A-E)^{-1}$，得到 $X=A+E=\\begin{pmatrix}2&0&1\\\\0&3&0\\\\1&0&2\\end{pmatrix}$。"
+    },
+    {
+      "title": "26、设矩阵 $A=\\begin{pmatrix}1&1&2\\\\0&1&2\\\\4&3&5\\end{pmatrix}$，$B=\\begin{pmatrix}-1&2&2\\\\1&1&0\\\\-2&0&1\\end{pmatrix}$，矩阵 X 满足 XB=A，求 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}4&-7&-6\\\\3&-5&-4\\\\11&-19&-17\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：原方程是 $XB=A$，未知矩阵 X 在左边，因此应该在右边消去 B。步骤2：先求 $|B|=1\\neq0$，所以 B 可逆。步骤3：方程两边右乘 $B^{-1}$，得 $XBB^{-1}=AB^{-1}$，即 $X=AB^{-1}$。步骤4：计算 $B^{-1}$ 并与 A 相乘，得到 $X=\\begin{pmatrix}4&-7&-6\\\\3&-5&-4\\\\11&-19&-17\\end{pmatrix}$。步骤5：代回检验，确有 $XB=A$。"
+    },
+    {
+      "title": "27、设 $A=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$，且 $AX=\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$，求未知矩阵 X。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "$\\begin{pmatrix}-1&-3\\\\3&6\\end{pmatrix}$"
+      ],
+      "analysis": "步骤1：由 $AX=\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$，先求 A 的逆矩阵。步骤2：$|A|=2\\times1-1\\times1=1$，所以 $A^{-1}=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$。步骤3：方程两边左乘 $A^{-1}$，得 $X=A^{-1}\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}$。步骤4：相乘得 $X=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}\\begin{pmatrix}1&0\\\\2&3\\end{pmatrix}=\\begin{pmatrix}-1&-3\\\\3&6\\end{pmatrix}$。"
+    },
+    {
+      "title": "28、若矩阵 A 的秩为 r，则下列命题正确的是（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "所有的 r−1 阶子式都不等于 0"
+        },
+        {
+          "key": "B",
+          "text": "所有的 r−1 阶子式全等于 0"
+        },
+        {
+          "key": "C",
+          "text": "至少有一个 r 阶子式不等于 0"
+        },
+        {
+          "key": "D",
+          "text": "所有的 r 阶子式都不等于 0"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：矩阵秩为 r 的定义是：存在至少一个 r 阶子式不为 0。步骤2：同时，所有 r+1 阶子式都必须等于 0。步骤3：因此可以直接判断，正确说法应是“至少有一个 r 阶子式不等于 0”。步骤4：所以选 C。"
+    },
+    {
+      "title": "29、将矩阵 $A=\\begin{pmatrix}1&2&2&1\\\\2&1&-2&-2\\\\1&-1&-4&-3\\end{pmatrix}$ 化为阶梯形，并求 A 的秩。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "r(A)=2"
+      ],
+      "analysis": "步骤1：对矩阵做初等行变换，先令 $R_2\\leftarrow R_2-2R_1$，$R_3\\leftarrow R_3-R_1$。步骤2：得到 $\\begin{pmatrix}1&2&2&1\\\\0&-3&-6&-4\\\\0&-3&-6&-4\\end{pmatrix}$。步骤3：再令 $R_3\\leftarrow R_3-R_2$，化为 $\\begin{pmatrix}1&2&2&1\\\\0&-3&-6&-4\\\\0&0&0&0\\end{pmatrix}$。步骤4：这已经是行阶梯形，共有 2 个非零行，所以矩阵的秩为 2。"
+    },
+    {
+      "title": "30、矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&2&3\\\\1&3&a\\end{pmatrix}$ 的秩为 2，则 a 等于（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "2"
+        },
+        {
+          "key": "B",
+          "text": "3"
+        },
+        {
+          "key": "C",
+          "text": "4"
+        },
+        {
+          "key": "D",
+          "text": "5"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：矩阵是 3 阶方阵，若它的秩为 2，则一定先满足秩小于 3，所以行列式必须为 0。步骤2：计算 $\\begin{vmatrix}1&1&1\\\\1&2&3\\\\1&3&a\\end{vmatrix}$。用第一行作差，令 $R_2\\leftarrow R_2-R_1$，$R_3\\leftarrow R_3-R_1$，得 $\\begin{vmatrix}1&1&1\\\\0&1&2\\\\0&2&a-1\\end{vmatrix}$。步骤3：按第一列展开，行列式等于 $\\begin{vmatrix}1&2\\\\2&a-1\\end{vmatrix}=a-1-4=a-5$。步骤4：令 $a-5=0$，解得 $a=5$。步骤5：此时存在非零二阶子式，如 $\\begin{vmatrix}1&1\\\\1&2\\end{vmatrix}=1\\neq0$，所以秩确为 2。"
+    },
+    {
+      "title": "31、设矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&2&1\\\\2&3&k+1\\end{pmatrix}$ 的秩为 2，则 k=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "1"
+      ],
+      "analysis": "步骤1：矩阵秩为 2，先令三阶行列式等于 0。步骤2：计算 $\\begin{vmatrix}1&1&1\\\\1&2&1\\\\2&3&k+1\\end{vmatrix}$。做行变换 $R_2\\leftarrow R_2-R_1$，$R_3\\leftarrow R_3-2R_1$，得 $\\begin{vmatrix}1&1&1\\\\0&1&0\\\\0&1&k-1\\end{vmatrix}$。步骤3：按第一列展开，行列式等于 $\\begin{vmatrix}1&0\\\\1&k-1\\end{vmatrix}=k-1$。步骤4：令 $k-1=0$，得 $k=1$。步骤5：此时例如二阶子式 $\\begin{vmatrix}1&1\\\\1&2\\end{vmatrix}=1\\neq0$，所以秩恰好为 2。"
+    },
+    {
+      "title": "32、设矩阵 $A=\\begin{pmatrix}2&-3&1\\\\1&a&1\\\\5&0&3\\end{pmatrix}$，则当 a=______ 时，r(A)=2。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "6"
+      ],
+      "analysis": "步骤1：要使 $r(A)=2$，先要求三阶行列式为 0。步骤2：计算 $\\begin{vmatrix}2&-3&1\\\\1&a&1\\\\5&0&3\\end{vmatrix}$。按第一行展开，得 $2\\begin{vmatrix}a&1\\\\0&3\\end{vmatrix}-(-3)\\begin{vmatrix}1&1\\\\5&3\\end{vmatrix}+1\\begin{vmatrix}1&a\\\\5&0\\end{vmatrix}$。步骤3：化简为 $2(3a)+3(3-5)+(0-5a)=6a-6-5a=a-6$。步骤4：令 $a-6=0$，得 $a=6$。步骤5：再检验有非零二阶子式，例如 $\\begin{vmatrix}2&-3\\\\1&6\\end{vmatrix}=12+3=15\\neq0$，所以秩恰为 2。"
+    },
+    {
+      "title": "33、下列矩阵中是行阶梯形矩阵的是（　）。A、$\\begin{pmatrix}1&2&3\\\\0&0&4\\\\0&0&0\\end{pmatrix}$　B、$\\begin{pmatrix}0&0&0\\\\1&2&3\\\\0&1&4\\end{pmatrix}$　C、$\\begin{pmatrix}1&2&3\\\\0&4&5\\\\1&0&0\\end{pmatrix}$　D、$\\begin{pmatrix}0&1&2\\\\0&3&4\\\\0&0&0\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：行阶梯形矩阵要满足两个条件：所有零行在最下面；从上到下每个非零行的首个非零元位置要严格右移。步骤2：看 A，三行的首非零元位置分别在第 1 列、第 3 列，最后一行为零行，满足要求。步骤3：看 B，零行在最上面，不满足。步骤4：看 C，第三行首非零元又回到第 1 列，破坏阶梯性。步骤5：看 D，前两行首非零元都在第 2 列，不满足“严格右移”。故选 A。"
+    },
+    {
+      "title": "34、下列 3×4 矩阵中是行阶梯形矩阵的是（　）。A、$\\begin{pmatrix}1&2&0&3\\\\0&0&1&4\\\\0&0&0&0\\end{pmatrix}$　B、$\\begin{pmatrix}1&2&0&3\\\\0&0&1&4\\\\0&0&2&0\\end{pmatrix}$　C、$\\begin{pmatrix}1&2&0&3\\\\1&2&0&0\\\\0&0&0&0\\end{pmatrix}$　D、$\\begin{pmatrix}1&2&0&3\\\\0&0&0&0\\\\0&0&1&4\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：逐个检查行阶梯形条件。步骤2：A 的首非零元列依次是第 1 列、第 3 列，最后一行是零行，满足条件。步骤3：B 的第二、三行首非零元都在第 3 列，不满足严格右移。步骤4：C 的第一、二行首非零元都在第 1 列，也不满足。步骤5：D 的零行夹在中间，零行没有放到底部。故选 A。"
+    },
+    {
+      "title": "35、下列矩阵为初等矩阵的是（　）。A、$\\begin{pmatrix}0&0&1\\\\0&1&0\\\\2&0&0\\end{pmatrix}$　B、$\\begin{pmatrix}1&0&0\\\\0&0&-1\\\\0&1&0\\end{pmatrix}$　C、$\\begin{pmatrix}-1&0&0\\\\0&1&2\\\\0&0&1\\end{pmatrix}$　D、$\\begin{pmatrix}1&0&0\\\\0&3&0\\\\0&0&1\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：初等矩阵的定义是：单位矩阵经过一次初等变换得到的矩阵。步骤2：D 只是在单位矩阵的基础上把第 2 行乘了 3，因此它确实是由一次初等变换得到的。步骤3：A 同时包含换行和倍乘的效果，不是一次变换。步骤4：B 也不可能由单位矩阵经过一次变换直接得到。步骤5：C 同时出现了倍乘和倍加的痕迹，也不是一次变换。故选 D。"
+    },
+    {
+      "title": "36、下列矩阵中哪一个是初等矩阵（　）。A、$\\begin{pmatrix}1&0&0\\\\0&0&2\\\\0&1&1\\end{pmatrix}$　B、$\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&1&1\\end{pmatrix}$　C、$\\begin{pmatrix}0&1&-1\\\\-1&0&1\\\\0&0&1\\end{pmatrix}$　D、$\\begin{pmatrix}0&1&0\\\\0&0&-2\\\\1&0&0\\end{pmatrix}$",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "A"
+        },
+        {
+          "key": "B",
+          "text": "B"
+        },
+        {
+          "key": "C",
+          "text": "C"
+        },
+        {
+          "key": "D",
+          "text": "D"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：从单位矩阵 $E_3$ 出发判断。步骤2：选项 B 可以由单位矩阵做一次行变换 $R_3\\leftarrow R_3+R_2$ 得到，所以它是初等矩阵。步骤3：A 的第二、三行都发生了变化，不是一条初等变换能完成的。步骤4：C 既涉及换行又涉及倍加，至少两步。步骤5：D 也同时包含换行和数乘，不是一次变换。故选 B。"
+    },
+    {
+      "title": "37、若 $P\\begin{pmatrix}a_{11}&a_{12}&a_{13}\\\\a_{21}&a_{22}&a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{pmatrix}=\\begin{pmatrix}a_{11}&a_{12}&a_{13}\\\\2a_{21}&2a_{22}&2a_{23}\\\\a_{31}&a_{32}&a_{33}\\end{pmatrix}$，则初等矩阵 P=（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}0&1&0\\\\1&0&0\\\\0&0&1\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}1&0&0\\\\0&0&1\\\\1&0&0\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}1&0&0\\\\0&1&2\\\\0&0&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：左乘初等矩阵表示对原矩阵做行变换。步骤2：题中乘后的结果只是把原矩阵的第 2 行变成了原来的 2 倍，其他两行不变。步骤3：对应的初等矩阵就是单位矩阵把第 2 行乘 2 后得到的矩阵，即 $\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$。步骤4：所以选 C。"
+    },
+    {
+      "title": "38、设矩阵 $A=\\begin{pmatrix}4&3\\\\2&1\\end{pmatrix}$，$P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，则 $P^2AP=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}-2&-1\\\\4&3\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}-1&-1\\\\3&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}-2&-1\\\\-1&3\\end{pmatrix}$"
+        }
+      ],
+      "answer": "C",
+      "analysis": "步骤1：先算 $P^2$。因为 $P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 是换位矩阵，所以 $P^2=E$。步骤2：因此题式 $P^2AP$ 可化为 $AP$。步骤3：右乘 P 表示把 A 的两列交换，所以 $AP=\\begin{pmatrix}4&3\\\\2&1\\end{pmatrix}\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}=\\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$。步骤4：这个结果与给出的四个选项不一致，说明题目或选项存在排版错误。步骤5：题库答案固定为 C，但按严格计算应得到 $\\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}$；这里仅在解析中说明，不修改原答案字段。"
+    },
+    {
+      "title": "39、若矩阵 $A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$，$P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$，那么 $P^{2026}AP^{2025}=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}4&1\\\\2&3\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}4&3\\\\2&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "B",
+      "analysis": "步骤1：矩阵 $P=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$ 满足 $P^2=E$。步骤2：因此偶次幂 $P^{2026}=E$，奇次幂 $P^{2025}=P$。步骤3：原式化为 $P^{2026}AP^{2025}=EAP=AP$。步骤4：右乘 P 表示交换 A 的两列，所以 $AP=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}=\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}$。步骤5：故选 B。"
+    },
+    {
+      "title": "40、已知矩阵 $A=\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}$，则 $A^{-1}=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}2&-1\\\\-1&1\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}1&1\\\\1&2\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}0.5&-0.5\\\\-0.5&1\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：先求行列式，$|A|=2\\times1-1\\times1=1\\neq0$，所以 A 可逆。步骤2：二阶矩阵逆矩阵公式是 $A^{-1}=\\dfrac1{|A|}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$。步骤3：代入 $a=2,b=1,c=1,d=1$，得 $A^{-1}=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}$。步骤4：故选 A。"
+    },
+    {
+      "title": "41、已知矩阵 $A=\\begin{pmatrix}2&0&0\\\\0&3&0\\\\0&0&4\\end{pmatrix}$，则 $A^{-1}=$（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$\\begin{pmatrix}0.5&0&0\\\\0&\\frac13&0\\\\0&0&0.25\\end{pmatrix}$"
+        },
+        {
+          "key": "B",
+          "text": "$\\begin{pmatrix}2&0&0\\\\0&3&0\\\\0&0&4\\end{pmatrix}$"
+        },
+        {
+          "key": "C",
+          "text": "$\\begin{pmatrix}-2&0&0\\\\0&-3&0\\\\0&0&-4\\end{pmatrix}$"
+        },
+        {
+          "key": "D",
+          "text": "$\\begin{pmatrix}0.5&0&0\\\\0&3&0\\\\0&0&0.25\\end{pmatrix}$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：A 是对角矩阵，且对角元分别为 2、3、4，都不为 0，因此 A 可逆。步骤2：对角矩阵求逆时，只需要把每个对角元分别取倒数。步骤3：所以 $A^{-1}=\\begin{pmatrix}\\frac12&0&0\\\\0&\\frac13&0\\\\0&0&\\frac14\\end{pmatrix}$。步骤4：故选 A。"
+    }
+  ]
+}

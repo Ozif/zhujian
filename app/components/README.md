@@ -1,0 +1,90 @@
+# app/components/ — 组件
+
+> 页面的「积木」。**组件只负责展示和抛事件**，判分、取数、存储这些逻辑都在 [`../composables/`](../composables/README.md)，由页面串起来。上层文档见 [`../README.md`](../README.md)。
+
+两个全局约定：
+
+- **自动导入按文件名**（`nuxt.config.ts` 里 `pathPrefix: false`）：`components/hub/ModeTabs.vue` 的标签是 `<ModeTabs>`。文件名必须全局唯一。
+- **类名来自设计稿**：`c-` 通用、`qz-` 答题、`rc-` 背诵、`kn-` 知识点、`adm-` 后台、`gf-` 国风装饰。想知道某个样式在哪定义，拿类名去 `assets/css/design.css` 搜。
+
+## 目录
+
+| 子目录 | 放什么 | 用在哪 |
+|---|---|---|
+| `global/` | 全站通用：页头、页脚、底部导航、弹窗、轻提示、图标 | 布局 + 根组件 |
+| `hub/` | 学习页专用 | `pages/hub.vue` |
+| `quiz/` | 答题页专用 | `pages/quiz/[subject].vue` |
+| `recite/` | 背诵页专用 | `pages/recite/[subject].vue` |
+| `knowledge/` | 知识点页专用 | `pages/knowledge/[subject].vue` |
+| `admin/` | 后台五个页签及其子弹窗 | `pages/admin/index.vue`、`layouts/admin.vue` |
+| （根） | 跨页面的弹窗：本地题库导入 | `pages/hub.vue` |
+
+---
+
+## `global/`（6 个）
+
+| 文件 | 职责 | 要点 |
+|---|---|---|
+| `SiteHeader.vue` | 页头 | **双形态，CSS 控制**：PC 稿的 `.c-nav`（横向导航 + 明暗切换）与移动稿的 `.topbar`（品牌 + 页名 + 明暗切换）**两套 DOM 同时渲染**，`app.css` 按 768px 二选一显示。中间的页名由当前路径推算 |
+| `SiteFooter.vue` | 页脚 | 品牌栏 + 导航 + 关于 + 落款印章；PC 多列、手机单列（`app.css`）。「关于」栏：**WebMCP 支持**（新开页打开 `/.well-known/webmcp.md` 说明书）、**学生项目**（地址待定，`#` 占位 + `@click.prevent`，定下来换 `href` 即可）、**喜欢的可以赞赏一下**（写共享状态打开 `RewardModal`） |
+| `TabBar.vue` | 手机底部导航 | 主页 / 学习 / 发布 / 后台；≤768px 由 `design.css` 显示 |
+| `UiModal.vue` | 弹窗骨架 | props `title`、`width?`；emit `close`。PC 居中卡，手机底部浮层；Esc 与点遮罩关闭。样式在 `app.css`「弹窗」一节。往正文里直接放多个字段（`label.c-field`）即可，相邻两块的 14px 间距由骨架统一给，不用自己包一层表单容器 |
+| `RewardModal.vue` | 赞赏弹窗 | 挂在 `app.vue`（与 `UiToast` 并排，全站一个）。开关是共享状态：`useState('reward-open')`，页脚与首页 hero 的「喜欢的可以赞赏一下」按钮都写它。内容平移自旧站：感谢支持 + 赞赏码 `public/img/zs1.png` |
+| `UiToast.vue` | 轻提示渲染器 | 读 `useToast()` 的队列；挂在 `app.vue` |
+| `IconSprite.vue` | 图标 svg sprite | **自动生成，勿手改**（`node scripts/gen-design-css.mjs`）。用法：`<svg class="c-icon" aria-hidden="true"><use href="#i-book" /></svg>` |
+
+**指向 `/admin` 的链接一律带 `rel="nofollow"`**（页头「后台」、页脚「后台」、手机底部导航「后台」、首页的「进入后台」「管理后台」）：后台不对外收录，不让搜索引擎顺着链接把权重传过去。`npm run check:seo` 会逐页核对。
+
+## `hub/`（3 个）
+
+| 文件 | 职责 | props / emits |
+|---|---|---|
+| `ModeTabs.vue` | 功能 Tab：答题 / 背诵 / 知识点 | props `mode`；emit `change(mode)` |
+| `SubjectCard.vue` | 科目印章卡：科目名 + 题库数 / 题目数（知识点模式显示资料数）+ 简介 + 印章 | props `subject`（来自 `/api/subjects` 的一行）、`mode` |
+| `LocalBankCard.vue` | 本地题库卡 | props `mode`；emit `open`（打开导入弹窗）。未导入 → 显示导入入口；已导入 → 显示题库名可点进练习，右侧「替换」按钮重新打开弹窗 |
+
+## `quiz/`（3 个）
+
+| 文件 | 职责 | props / emits |
+|---|---|---|
+| `QuestionCard.vue` | 题卡：题干 / 选项 / 填空输入 / 代码 / 图片 + 作答 + 「显示答案」+「加入错题」+ 解析区 | props `index`、`q`、`optionOrder`、`modelValue`（v-model 作答）、`revealed`、`locked?`（背题模式）、`wrong?`、`compact?`（全局模式用紧凑卡 `.qz-mini`）、`bankId`（拼图片地址）；emit `update:modelValue`、`reveal`、`toggleWrong` |
+| `QuizSidebar.vue` | PC 左侧栏：题库下拉 + 模式 + 题型筛选 + 顺序 + 逐题 / 全局 + 清空错题 + 确定。**限高 80dvh、超出部分在侧栏内部滚动**（设计稿的侧栏没有高度上限，窗口矮时底部的「确定」够不着；样式在 `app.css`「答题页」一节开头，根元素多带一个类 `qz-side-quiz`，用来只调答题页、不动背诵页的侧栏）。没有「重新洗牌」按钮 | props `banks`、`bankId`、`settings`、`hasLocal`、`wrongCount`；emit `update:bankId`、`update:settings`、`apply`、`clearWrong` |
+| `QuizSettings.vue` | 手机端「练习设置」底部弹窗，与侧栏同一组 props / emits，只是形态不同。点「确定」才生效并关闭弹窗 | 同上 |
+
+两个设置组件都是「改草稿，点确定才生效」：改动先落在 `useQuizSession` 的 `draft` 上，点确定触发 `apply` 才复制到 `applied` 并重建题目队列（对齐旧站）。
+
+侧栏里不要写内联 `style`：内联样式没法从 `app.css` 里调，分组间距原先就是内联的，现在都挪到了 `app.css` 的 `.qz-side-quiz` 规则里。
+
+## `recite/`（2 个）
+
+| 文件 | 职责 | props / emits |
+|---|---|---|
+| `ReciteCard.vue` | 背诵卡：题干 + 答案按段落、按句切分；被遮句是墨块，鼠标悬停或点击临时显现，点击可固定显现 | props `index`、`total`、`q`、`paras`（`Seg[][]`，句子 + 是否被遮）、`isPeeked`、`bankId`；emit `peek(段落, 句)` |
+| `ReciteModeSwitch.vue` | 遮挡三模式（全部不遮 / 隔句遮 / 全部遮）+「重新遮挡」 | props `mode`、`compact?`；emit `change(mode)`、`remask` |
+
+## `knowledge/`（1 个）
+
+| 文件 | 职责 | props |
+|---|---|---|
+| `KnowledgeList.vue` | 知识点列表，按「PDF 文件」「链接」两组展示；PDF 行下载，链接行新开页跳转。只显示域名，不显示完整 URL | `items`（`/api/knowledge` 返回的数组） |
+
+## `admin/`（8 个）
+
+| 文件 | 职责 | 调的接口 |
+|---|---|---|
+| `AdminShell.vue` | 后台壳：PC 左侧图标导航 / 手机顶部页签。props `tab`；emit `change(tab)`。发布页签仅超管可见。**退出入口两种形态都有**：PC 在左侧导航末尾；手机在页签条右端固定一个「退出」按钮，页签排在它左侧的内层滚动区 `.adm-tabs-scroll` 里横向滚动——页签再多也只滚页签栏、不撑宽页面，退出按钮始终可见、不遮页签 | — |
+| `BankManager.vue` | 题库页签：答题 / 背诵 / 知识点三个子页签 + 搜索 + 上传 / 编辑 / 删除 / 导出 + **同步索引**（带同步报告）+ 知识点上传 PDF / 添加 / 编辑 / 删除。知识点行的结构是 `.kn-row` > 图标 + `.kn-row-main`（标题 + 元信息）+ **直接放着的「删除」按钮**（按设计稿，不套 `.adm-row-actions`，原因见 `assets/README.md`）；工具栏的科目下拉在答题 / 背诵 / 知识点三个子页签里宽屏限宽 200px、窄屏占满一行（`.adm-subject`；知识点子页签的那个带「科目」文字标签） | `GET/POST /api/banks`、`PUT /api/banks/put/{id}`、`DELETE /api/banks/delete/{id}`、`POST /api/banks/resync`、`/api/knowledge/*` |
+| `AdminBankEditor.vue` | 题库上传 / 编辑弹窗：粘贴 JSON 或选文件 → 服务端校验 → 逐条错误 → 提交。props `bank`、`mode`、`subject`、`title`；emit `saved` | `GET /api/banks/{id}`、`POST /api/banks`、`PUT /api/banks/put/{id}` |
+| `ReleaseManager.vue` | 发布页签：新建发布表单（**发布类型三选一**：网页版本 / 客户端 / 网页 + 客户端 → 版本号 / 版本名 / 更新日志；客户端类型另有系统要求与 apk、exe 拖拽区）+ 历史版本（带平台标签）。**纯网页版本不要求传安装包**；客户端类型不传包会被前端拦下 | `GET/POST /api/releases` |
+| `KeyManager.vue` | 密钥页签：生成密钥 + 列表（掩码 / 吊销·启用）。明文只在生成时显示一次。**只列自己创建的密钥；超管看得到全部，列表多一列「所属」标明创建者**（过滤在接口里做，见 `server/api/keys`）。说明文案写明用法：请求头 `Authorization: Bearer sk-…`，只读密钥只能查询，详见 `/.well-known/webmcp.md` | `GET/POST /api/keys`、`PUT /api/keys/{id}` |
+| `AuditTable.vue` | 审计页签：按管理员筛选 + 日志表 | `GET /api/audit`、`GET /api/admins` |
+| `UserManager.vue` | 用户页签：当前管理员工作证卡 + 管理员列表（仅超管）。**删除是软删除**：列表里消失、不能登录、名下密钥全部吊销，但数据库里的行保留（审计记录还要引用它），确认框里写明了这一点 | `GET /api/admins`、`PUT/DELETE /api/admins/{id}` |
+| `AdminFormModal.vue` | 添加 / 编辑管理员弹窗。props `admin`；emit `saved` | `POST /api/admins`、`PUT /api/admins/{id}` |
+
+## 根目录（1 个）
+
+| 文件 | 职责 | props |
+|---|---|---|
+| `LocalBankModal.vue` | 本地题库导入弹窗：示例 JSON（可折叠 / 复制）→ 选文件或粘贴 → 校验错误逐条 → 已有题库时覆盖确认 → 写入 | `mode`（答题 / 背诵各存一份） |
+
+校验走 `POST /api/local-bank/validate`（只发文本、不落盘），写入走 `useLocalBank().importBank()`。

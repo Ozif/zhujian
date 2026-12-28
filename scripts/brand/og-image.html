@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>分享卡片图源文件</title>
+<!-- 竹简学习台分享卡片图的源文件（1200×630）。生成方式：以 public/ 为站点根目录起一个静态服务，用浏览器把视口设成 1200×630 打开本页并截图，
+     再存成 JPG 覆盖 public/og-image.jpg（PNG 约 750 KB，JPEG 约 140 KB）。页面里的 /img/… 与色值都来自设计稿，详见 public/README.md -->
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #f3ecdd; }
+  .card {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    color: #1f1a16;
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  }
+  .photo { position: absolute; right: 0; top: 0; width: 600px; height: 630px; object-fit: cover; filter: saturate(0.8) brightness(1.02); }
+  .veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #f3ecdd 0%, #f3ecdd 44%, rgba(243,236,221,0.92) 54%, rgba(243,236,221,0.35) 72%, rgba(243,236,221,0.08) 100%);
+  }
+  .paper-texture {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, rgba(31,26,22,0.018) 0 1px, transparent 1px 3px);
+  }
+  .in { position: relative; padding: 78px 0 0 80px; width: 700px; }
+  .brand { display: flex; align-items: center; gap: 22px; }
+  .seal {
+    display: inline-grid; place-items: center; width: 76px; height: 76px; flex: none;
+    border: 6px solid #c23a2b; border-radius: 8px; color: #c23a2b;
+    font: 400 54px/1 "KaiTi", "STKaiti", "Kaiti SC", serif; transform: rotate(-3deg);
+  }
+  h1 { margin: 0; font-size: 92px; font-weight: 600; letter-spacing: 0.06em; line-height: 1; }
+  .tag { margin-top: 22px; font-size: 30px; color: #6b6054; letter-spacing: 0.22em; }
+  .lead { margin: 26px 0 0; font-size: 27px; line-height: 1.65; color: #3a332c; }
+  .subjects { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; width: 660px; }
+  .chip {
+    padding: 8px 18px; border: 1px solid #cdbfa3; border-radius: 999px;
+    font-size: 22px; color: #5a5048; background: rgba(255,255,255,0.45);
+  }
+  .foot { position: absolute; left: 80px; bottom: 46px; font-size: 22px; color: #857a6c; letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="photo" src="/img/photo-1570480046595-d53806a65255.jpg" alt="">
+  <div class="veil"></div>
+  <div class="paper-texture"></div>
+  <div class="in">
+    <div class="brand">
+      <span class="seal">竹</span>
+      <h1>竹简学习台</h1>
+    </div>
+    <div class="tag">题库 · 背诵 · 知识点</div>
+    <p class="lead">把一套套题库，写成可以慢慢翻阅的竹简。<br>按科目在线答题、背诵，查阅知识点资料。</p>
+    <div class="subjects">
+      <span class="chip">发电厂电气部分</span>
+      <span class="chip">电力法律法规</span>
+      <span class="chip">线性代数</span>
+      <span class="chip">热电转换</span>
+    </div>
+  </div>
+  <div class="foot">学而时习之，不亦说乎</div>
+</div>
+</body>
+</html>

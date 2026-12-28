@@ -1,0 +1,733 @@
+/*
+ * app.css — 项目补充样式（手写）
+ * 只写设计稿 CSS（tokens.css / guofeng.css / design.css）里没有的部分。
+ * 规则：颜色一律用 tokens.css 变量，禁止裸 hex；类名尽量沿用设计稿（qz- / rc- / kn- / adm- / c-）。
+ * 设计稿已有的组件（qz-card / qz-opt / rc-seg / kn-row / quiz-card / adm-* …）不要在这里重写。
+ */
+
+/* ===================== 页头双形态切换 ===================== */
+/* PC 稿 c-nav 与移动稿 topbar 同时渲染，按 768px 断点二选一 */
+.site-nav-mobile { display: none; }
+@media (max-width: 768px) {
+  .site-nav-pc { display: none !important; }
+  .site-nav-mobile { display: block; }
+  /* 竹条装饰只在 PC 显示 */
+  .bamboo-strip { display: none; }
+}
+
+/* ===================== 链接卡片兜底 ===================== */
+/* 卡片/按钮类链接一律不带下划线（PC 稿未显式声明，浏览器默认会给 <a> 加） */
+a.c-card, a.c-card * { text-decoration: none; }
+a.c-btn, a.c-btn * { text-decoration: none; }
+a.topbar-brand, a.c-brand { text-decoration: none; }
+/* 面包屑分隔符是行内元素 */
+.crumbs .sep { display: inline; }
+/* 移动稿没有面包屑（页面直接从章节标题开始，导航靠顶部栏与底部 TabBar）：窄屏隐藏 */
+@media (max-width: 768px) {
+  .crumbs { display: none; }
+}
+/* 科目卡（宽屏）：学习页按模式过滤后只剩一两科时，卡片要挨着排、且大小与三科齐全时一致。
+   tokens.css 的 .c-grid-3 是 auto-fit 网格，会把空出来的宽度分给现有卡片（各占一整列、再靠左贴边，中间空出一大截）。
+   这里改成弹性布局：每张卡的基准宽度固定为三列并排时的一份（容器宽度的 100% 减去两个 32px 间距再除以三），有几科占几份。
+   窄屏不动：auto-fit 在单列宽度下自然铺满一行 */
+@media (min-width: 769px) {
+  #subject-grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #subject-grid .subject-card {
+    flex: 0 1 calc((100% - 64px) / 3);
+  }
+}
+
+/* ===================== 布局骨架 ===================== */
+.site {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.site-main {
+  flex: 1;
+}
+/* PC 专属的侧栏（答题页 / 背诵页的 .qz-side、后台的 .adm-side）在 JS 里是 v-if="!isMobile"，
+   而服务端渲染时一律按 PC 输出（见 useBreakpoint.ts），手机首帧会先出现它们再被撤掉。这里用 CSS 先藏起来 */
+@media (max-width: 768px) {
+  .qz-side, .adm-side { display: none; }
+}
+
+/* ===================== 弹窗（UiModal） ===================== */
+.ui-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ui-modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+}
+.ui-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--sha-lg, 0 24px 60px rgb(0 0 0 / 0.25));
+}
+.ui-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ui-modal-head h3 {
+  margin: 0;
+}
+.ui-modal-body {
+  padding: 16px 20px;
+  overflow: auto;
+  flex: 1;
+}
+/* 正文里直接相邻的两块之间留 14px（与后台表单 .adm-form 的间距一致），间距只由这两条规则控制：
+   先清掉子元素自带的上下外边距（浏览器默认给 p 的是 1em，上传题库弹窗里的提示段落就带着），
+   再给相邻元素加上边距。.c-field 自己没有外边距，原来「添加链接」「添加管理员」弹窗里的输入框是贴在一起的；
+   不改正文的布局方式，只有一个子元素的弹窗（练习设置、答题结果、清空错题）视觉不受影响 */
+.ui-modal-body > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.ui-modal-body > * + * {
+  margin-top: 14px;
+}
+.ui-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+}
+/* 移动端：底部浮层（对齐移动稿 dialog.gf-sheet 形态） */
+.ui-modal-root.is-mobile {
+  align-items: flex-end;
+  padding: 0;
+}
+.ui-modal-root.is-mobile .ui-modal {
+  max-width: 100%;
+  max-height: 85dvh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-bottom: 0;
+}
+.ui-modal-root.is-mobile .ui-modal-foot {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+/* 手机端弹窗里的输入框与设计稿的后台表单一致，触控高度 44px（.c-input 基础样式是 40px） */
+.ui-modal-root.is-mobile .ui-modal-body .c-input,
+.ui-modal-root.is-mobile .ui-modal-body .qz-select {
+  min-height: 44px;
+}
+.ui-modal-enter-active,
+.ui-modal-leave-active {
+  transition: opacity 0.22s ease;
+}
+.ui-modal-enter-active .ui-modal,
+.ui-modal-leave-active .ui-modal {
+  transition: transform 0.25s ease;
+}
+.ui-modal-enter-from,
+.ui-modal-leave-to {
+  opacity: 0;
+}
+.ui-modal-enter-from .ui-modal,
+.ui-modal-leave-to .ui-modal {
+  transform: translateY(16px);
+}
+/* 手机底部浮层：从屏幕底部整体滑上来。进入 / 离开的过渡类是加在 .ui-modal-root 自己身上的（Transition 的根就是它），
+   所以选择器必须连写（.ui-modal-root.is-mobile.ui-modal-enter-from）；写成「.ui-modal-root.is-mobile .ui-modal-enter-from」
+   意味着过渡类在它的后代上，永远匹配不到，手机端就会退回上面那条 PC 的 16px 位移 */
+.ui-modal-root.is-mobile.ui-modal-enter-from .ui-modal,
+.ui-modal-root.is-mobile.ui-modal-leave-to .ui-modal {
+  transform: translateY(100%);
+}
+
+/* ===================== 轻提示（UiToast） ===================== */
+.ui-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.ui-toast-item {
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--text-1);
+  color: var(--surface-0);
+  font-size: 14px;
+  max-width: 90vw;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+.ui-toast-item.is-ok { background: var(--gf-liulilv); color: var(--on-accent); }
+.ui-toast-item.is-err { background: var(--gf-gongqiang); color: var(--on-accent); }
+.ui-toast-item-enter-active,
+.ui-toast-item-leave-active { transition: all 0.2s ease; }
+.ui-toast-item-enter-from,
+.ui-toast-item-leave-to { opacity: 0; transform: translateY(8px); }
+
+/* ===================== 本地题库导入弹窗 ===================== */
+/* 学习页本地题库卡「已导入」态：主体是进入练习的链接，右侧「替换」按钮（不能把按钮嵌在链接里，所以拆成并列的两块） */
+.local-bank-loaded {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.local-bank-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.local-bank-text {
+  display: block;
+  min-width: 0;
+}
+.local-bank-text .c-h3 {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 文件选择：按钮样式的 span + 已选文件名 */
+.local-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.local-file-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.local-import {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.local-import-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.local-sample {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  padding: 12px;
+}
+.local-sample pre {
+  margin: 0 0 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.local-errors,
+.adm-errors {
+  margin: 0;
+  padding: 10px 10px 10px 28px;
+  border-radius: var(--radius-md);
+  background: rgb(176 69 48 / 0.08);
+  color: var(--accent-hover);
+  font-size: 13px;
+  line-height: 1.6;
+  max-height: 180px;
+  overflow: auto;
+}
+
+/* ===================== 答题页：设计稿没有的补充 ===================== */
+/* PC 左侧栏（宽屏）：限高 + 内部滚动 + 收紧间距（2026-12-28 用户要求）。
+   设计稿里侧栏是吸顶的（position:sticky; top:80px），高度由内容撑开、没有上限：
+   窗口不够高时（笔记本，或浏览器窗口被压矮），底部的「确定」会被顶出屏幕——
+   「逐题」模式页面短，侧栏跟着页面滚到底还能点到；「全局」模式页面很长，侧栏始终吸在顶部，底部就永远够不到。
+   所以限高 80dvh，超出部分在侧栏内部滚动 */
+@media (min-width: 769px) {
+  .qz-side {
+    max-height: 80dvh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  /* 以下只调答题页侧栏（.qz-side-quiz）：间距按用户要求收紧；背诵页侧栏内容很短，保持设计稿原样 */
+  .qz-side-quiz {
+    gap: 10px;
+    padding: 14px;
+  }
+  /* 分组容器：原先是模板里的内联样式，挪到这里才能调 */
+  .qz-side-quiz .qz-ctrl {
+    display: grid;
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  /* 「题目顺序」「选项顺序」两行小标题与上一组拉开一点 */
+  .qz-side-quiz .qz-side-sub {
+    margin-top: 4px;
+  }
+  /* 分段按钮与勾选行：设计稿按触控目标给了 36px / 44px 的最小高度，PC 上是鼠标操作，可以更矮 */
+  .qz-side-quiz .qz-seg button {
+    min-height: 30px;
+  }
+  .qz-side-quiz .qz-filters label,
+  .qz-side-quiz .qz-order label {
+    min-height: 30px;
+  }
+  /* 「确定」：设计稿给按钮设了 44px 的最小高度，只改 height 压不下去，要连最小高度一起改 */
+  .qz-side-quiz > .c-btn {
+    height: 36px;
+    min-height: 36px;
+  }
+}
+/* 填空/简答输入（设计稿只有选择题） */
+.qz-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 16px; /* 防 iOS 聚焦缩放 */
+  resize: vertical;
+}
+.qz-input.is-ok { border-color: var(--gf-liulilv); background: rgb(46 107 79 / 0.08); }
+.qz-input.is-no { border-color: var(--accent); background: rgb(176 69 48 / 0.08); }
+.qz-gaps { display: grid; gap: 10px; }
+.qz-gap-row { display: grid; gap: 4px; }
+.qz-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.85em;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+.qz-figure { display: grid; gap: 6px; }
+.qz-figure img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
+/* 揭示后的正确/错误选项（设计稿用 is-ok/is-no 类名） */
+.qz-opt.is-ok { border-color: var(--gf-liulilv); background: rgb(46 107 79 / 0.1); }
+.qz-opt.is-no { border-color: var(--accent); background: rgb(176 69 48 / 0.08); }
+.qz-opt:disabled { cursor: default; opacity: 1; }
+/* 判定标签 */
+.qz-verdict { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.qz-verdict.ok { color: var(--gf-liulilv); }
+.qz-verdict.no { color: var(--accent); }
+/* 错题标记 chip */
+.c-chip.qz-wrong-on { color: var(--accent); border-color: var(--accent); }
+/* 提交结果表 */
+.qz-result { display: grid; gap: 12px; }
+/* 答题页顶部进度行：只放当前题号与总题数（逐题答题卡已按需求去掉）；移动端另带题库名与设置齿轮。
+   .qz-stat / .qz-bank 的字体样式来自设计稿 */
+.qz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.qz-top .qz-bank { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 背诵页移动端顶栏只有一个题库下拉，让它占满一行 */
+.qz-top > .qz-select { flex: 1; min-width: 0; }
+.qz-side-sheet { display: flex; flex-direction: column; gap: 14px; }
+
+/* ===================== 背诵页：设计稿没有的补充 ===================== */
+.rc-para {
+  margin: 0;
+}
+/* 被遮句点击固定显现（设计稿 .peek） */
+.rc-seg.masked.is-pinned {
+  background: transparent;
+  color: var(--text-1);
+}
+/* 背诵题图 */
+.rc-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+/* ===================== 答题 / 背诵页：科目概况 ===================== */
+/* 题库正文还没回来时，主栏显示这一科的概况（h1 + 题库清单）。服务端直出的 HTML 里就是这一块——
+   搜索引擎靠它读到这一页讲的是哪一科、有哪些题库；原先直出的是一句「这个科目还没有题库」，既不准确也没有标题。
+   外观对齐题卡 .qz-card（同样的纸面、描边、圆角、内边距）。设计稿没有这块，所以写在 app.css */
+.qz-intro {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+}
+.qz-intro-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.qz-intro-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  color: var(--text-2);
+}
+
+/* ===================== 知识点：宽屏行布局 ===================== */
+/* 两稿在这里不一致：PC 稿只写了 CSS（.kn-name 与 .kn-meta 同级、一行排开），HTML 里没有渲染知识点行；
+   移动稿的 DOM 是 .kn-row-main 包住「标题 + 元信息」上下两行，对应样式只在 768px 以内生效。
+   组件采用移动稿的 DOM；宽屏时在这里让 .kn-row-main 排成一行，视觉等价于 PC 稿 */
+/* 元信息。后台知识点页把链接类资料的整条网址显示在这里，网址里没有可断行的空格，
+   手机上会把整页撑宽（与之前页签栏撑宽页面是同一类问题）。允许在任意位置断行，并允许它在行里收缩 */
+.kn-row-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 769px) {
+  .kn-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  /* 标题过长时出省略号，把宽度让给元信息和按钮 */
+  .kn-row-main b {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  /* 空间不够时元信息自己折行（配合上面的 overflow-wrap），不把整行撑出容器 */
+  .kn-row-meta {
+    flex: 0 1 auto;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+}
+
+/* ===================== 后台：设计稿没有的补充 ===================== */
+/* 题库页工具栏的科目下拉。设计稿的工具栏只有搜索框和按钮，没有科目下拉（真实数据分科目后补的）。
+   限宽原来写在标签的 style 属性里，窄屏规则压不过内联样式，所以挪到这里：宽屏限宽 200px，窄屏占满一行
+   （2026-12-28 用户反馈知识点子页签手机端有问题，顺带把答题 / 背诵 / 知识点三个子页签的下拉统一） */
+.adm-toolbar > .adm-subject {
+  max-width: 200px;
+}
+@media (max-width: 768px) {
+  .adm-toolbar > .adm-subject {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  /* 知识点子页签的下拉带「科目」文字标签（外层是 .c-field），同样占满一行 */
+  .adm-toolbar > .c-field {
+    flex: 1 1 100%;
+  }
+}
+/* 同步索引报告卡 */
+.adm-report {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+/* JSON 编辑器（上传/编辑题库） */
+.adm-json-editor {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  color: var(--text-1);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 320px;
+}
+/* 密钥明文展示 */
+.adm-hash {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  word-break: break-all;
+}
+/* 版本卡 */
+.adm-release {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+}
+/* 发布页（公开）布局对齐后台 pub-* 类 */
+.pub-page .c-wrap {
+  display: grid;
+  gap: 24px;
+}
+/* 发布支持网页版本（2026-12-28 用户要求；设计稿只有 APK / EXE）。横幅里的「当前网页版本 · 当前客户端」一行 */
+.pub-current {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.pub-current b {
+  color: var(--text-1);
+}
+/* 后台发布表单里的「发布类型」：借用页签按钮的外观，去掉页签条自带的下边距，和下面的提示文字挨近一点 */
+.pub-kind.adm-tabs {
+  margin-bottom: 4px;
+}
+
+/* ===================== 首页双形态（与页头同一做法）===================== */
+/* 两稿首页结构差异很大：PC 是 scroll-snap 两屏全屏 hero，移动是圆角卡 hero + 纵向入口、普通滚动，
+   一份 DOM 适配不了，所以两套 DOM 都渲染、按 768px 二选一显示。两套的样式全部来自 design.css */
+.home-pc {
+  display: block;
+}
+.home-mobile {
+  display: none;
+}
+@media (max-width: 768px) {
+  .home-pc {
+    display: none;
+  }
+  .home-mobile {
+    display: block;
+  }
+}
+/* PC 首屏：设计稿靠 .hero .c-wrap 让文字层叠在背景图之上，但首屏的类名是 .snap-hero（不含 .hero），这里补上同样的层叠 */
+.snap-hero .c-split {
+  position: relative;
+  z-index: 1;
+}
+/* 移动 hero 的背景层与遮罩层要铺满卡片。guofeng 通用层给场景容器（.gf-scene）的直接子元素统一设了 position:relative，
+   特异性压过了页面级的 .hero-bg{position:absolute}；PC 稿靠 .snap-hero .hero-bg 这条高特异性规则解决，移动稿的 .hero 缺这一条 */
+.hero > .hero-bg,
+.hero > .hero-veil {
+  position: absolute;
+  inset: 0;
+}
+/* PC 首屏右侧：题款 + 印章（PC 稿是内联 style，抽成类） */
+.hero-side {
+  justify-self: end;
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--gap) * 0.75);
+}
+/* 章节标题（印章 + 标题 + 副标题）：设计稿只有一条横排规则、没有窄屏规则，
+   手机上三个元素硬挤一行，标题会被压成竖排的单字（副标题一长更明显）。窄屏改成印章在左、标题与副标题在右侧上下排 */
+@media (max-width: 768px) {
+  .gf-chapter {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 4px;
+    align-items: center;
+  }
+  .gf-chapter .gf-seal {
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-top: 6px;
+  }
+  .gf-chapter > h1,
+  .gf-chapter > h2,
+  .gf-chapter > p {
+    grid-column: 2;
+  }
+}
+/* 滚动定位（锚点、首页两屏吸附）要避开 sticky 页头，页头多高就留多高。
+   设计稿通用层写死 96px（html:has(> body .c-nav)，特异性高于页面级的 64px），
+   而实际页头是 64px（移动端 topbar 52px）：照搬会让首页第二屏吸附后离页头多出 32px，露出一截上一屏的竹帘 */
+html:has(> body .c-nav) {
+  scroll-padding-top: 64px;
+}
+@media (max-width: 768px) {
+  html:has(> body .c-nav) {
+    scroll-padding-top: var(--topbar-h, 52px);
+  }
+}
+
+/* 页脚：PC 用 c-footer-grid 多列，窄屏单列堆叠 */
+@media (max-width: 768px) {
+  .c-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .c-footer-grid > :first-child {
+    grid-column: auto;
+  }
+}
+
+/* ===================== 赞赏入口与赞赏码（页脚 + 首页 hero，2026-12-28 用户要求） ===================== */
+/* 入口是个 <button>，但外观是一段小字：tokens.css 的链接样式只覆盖 .c-footer-list a，按钮的复位在这里补 */
+.reward-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+.reward-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+/* 页脚里的入口跟其它页脚链接保持同一套悬停色（页脚链接悬停是 text-1，不是 accent） */
+.c-footer-list .reward-link:hover {
+  color: var(--text-1);
+}
+/* 首页 hero 里的入口：小一号、紧跟导语下方，与下面的按钮留开一点距离 */
+.hero-in .reward-link,
+.c-split .reward-link {
+  display: inline-block;
+  font-size: 13px;
+}
+.hero-in .reward-link {
+  margin: 2px 0 12px;
+}
+.c-split .reward-link {
+  margin: 2px 0 14px;
+}
+/* 赞赏码在弹窗正文里居中展示，宽度沿用旧站的 280px 上限 */
+.reward-img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-lg);
+}
+
+/* ===================== KaTeX ===================== */
+/* katex.min.css 按需加载可能晚于渲染，这里兜底隐藏无障碍 MathML（视觉部分由 .katex-html 承担） */
+.katex .katex-mathml {
+  position: absolute !important;
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+}
+.katex { font-size: 1.05em; }
+.qz-stem .katex-display, .qz-explain .katex-display { overflow-x: auto; }
+
+/* 背诵答案区入场：design.css 给 .rc-answer 设了 opacity:0，这里定义点亮态 */
+.rc-answer.is-in { opacity: 1; transform: none; }
+/* 移动端模式条在卡片下方，与卡片留一点间距 */
+.rc-modebar { margin-top: 12px; }
+.rc-modebar .c-btn { flex: 1; min-height: 40px; }
+.rc-modebar .c-btn.is-on { border-color: var(--text-1); color: var(--text-1); }
+.rc-pos { margin-left: auto; font-variant-numeric: tabular-nums; }
+.rc-modes .c-btn.is-on { border-color: var(--text-1); color: var(--text-1); }
+
+/* ===================== 后台补充 ===================== */
+.adm-side-logout { margin-top: auto; color: var(--text-3) !important; }
+.adm-side-logout:hover { color: var(--accent) !important; }
+/* 移动端后台顶部页签（≤768px）。结构：外层 .adm-tabs-top 负责通栏与右端的「退出」，
+   内层 .adm-tabs-scroll 装着页签并在自己内部横向滚动，滚动区在「退出」左侧结束，两者互不遮挡。
+   与移动稿的两处不同及原因（2026-12-28 用户反馈「页签栏撑宽整页」「没有退出按钮」）：
+   ① 设计稿让 .adm-tabs 自己滚动。但在这里它是 .adm-shell 的子元素，而 .adm-shell 设了 align-items:flex-start——
+      手机上后台壳变成纵向排列后子元素不再被拉伸到容器宽度，页签栏就成了「内容有多宽就多宽」，超出屏幕把整页撑宽。
+      让子元素恢复拉伸后它才是一个屏幕宽。
+   ② 「退出」如果放在滚动条里，要么得滑到最右才看得到，要么吸附在右缘时会盖住底下的页签。所以把它移出滚动区固定在右端。 */
+@media (max-width: 768px) {
+  .adm-shell {
+    align-items: stretch;
+  }
+  .adm-tabs-top {
+    align-items: flex-start;
+    gap: 8px;
+    /* 基础规则 .adm-tabs{flex-wrap:wrap} 是给宽屏用的，不关掉页签会折成多行而不是排成一行 */
+    flex-wrap: nowrap;
+    /* 滚动交给内层，外层只保留设计稿的负外边距出血 */
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 0;
+  }
+  .adm-tabs-scroll {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    /* 上 2px / 下 8px 与设计稿页签条的内边距一致；左侧 16px 是起始留白，右侧不留——页签一直排到「退出」跟前，滚动时在那里被截断 */
+    padding: 2px 0 8px 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 16px;
+    scrollbar-width: none;
+  }
+  .adm-tabs-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  /* 手机端的退出入口。选择器写成两级是为了压过设计稿的 .adm-tabs button{position:relative;…;background:transparent} */
+  .adm-tabs .adm-tabs-logout {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    /* 外边距与页签滚动区的内边距对齐，让「退出」和页签在同一水平线上，右端留 16px */
+    margin: 2px 16px 8px 0;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-0);
+    color: var(--text-2);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  /* 按钮左侧一道渐隐，让被截断的页签过渡得柔和一些 */
+  .adm-tabs .adm-tabs-logout::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--surface-0));
+  }
+}
+
+/* 发布日志（Markdown 渲染） */
+.pub-notes h1, .pub-notes h2 { font-size: 1rem; margin: 0.8em 0 0.4em; }
+.pub-notes ul, .pub-notes ol { padding-left: 1.3em; margin: 0.3em 0; }
+.pub-notes p { margin: 0.3em 0; }
+.pub-notes a { color: var(--accent); }

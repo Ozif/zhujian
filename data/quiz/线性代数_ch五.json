@@ -1,0 +1,188 @@
+{
+  "llm_prompt": "你需要把题目整理成严格合法的 JSON。要求：1. llm_prompt不能删除，必须保留，以便下次直接复制使用。2. 只输出 JSON，不要输出 Markdown3. type 只能是 single、multiple、gap、short，分别对应单选、多选、填空、简答。4. 选择题必须提供 options（选项） 和 answer（答案）。5. 其他题必须提供 answer（答案）。6. analysis 有就写，没有就写无。7. 每道题都要有 title。8. 如果题干、答案、解析里有公式，必须使用 LaTeX 格式。行内公式用 $...$，独立公式用 $$...$$，不要把公式写成普通文本描述。9. 如果有图片，则要有titleImg（题目图片）、answerImg（答案图片）、analysisImg（解析图片）字段来写路径，必须为数组，可存放多张图片，图片路径要写对。10. 如果有代码块，则要有titleCode（题目代码块）、answerCode（答案代码块）、analysisCode（解析代码块）字段来写代码，有换行用\\n来代替。",
+  "meta": {
+    "title": "线性代数-第五章特征值",
+    "source": "线性代数练习题库 2026-2027-1",
+    "note": "特征值特征向量的性质与计算"
+  },
+  "questions": [
+    {
+      "title": "1、已知方阵 A 的特征值是 2，3，−3，则行列式 |A|=______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-18"
+      ],
+      "analysis": "步骤1：方阵的行列式等于全部特征值的乘积；步骤2：已知特征值为 $2,3,-3$，所以 $|A|=2\\times3\\times(-3)$；步骤3：计算得 $|A|=-18$。因此填 $-18$。"
+    },
+    {
+      "title": "2、已知 A 是三阶方阵，且 |A−5E|=0，则 A 的一个特征值是 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "5"
+      ],
+      "analysis": "步骤1：矩阵 $A$ 的特征值满足特征方程 $|A-\\lambda E|=0$；步骤2：题目已知 $|A-5E|=0$，这正是把 $\\lambda=5$ 代入特征方程后的结果；步骤3：因此 $5$ 是矩阵 $A$ 的一个特征值。"
+    },
+    {
+      "title": "3、n 阶方阵 A 和它的转置矩阵 $A^T$ 必有 ______ 的特征值。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "相同"
+      ],
+      "analysis": "步骤1：比较 $A$ 与 $A^T$ 的特征多项式；步骤2：有 $|A^T-\\lambda E|=|(A-\\lambda E)^T|$；步骤3：行列式满足 $|B^T|=|B|$，所以 $|A^T-\\lambda E|=|A-\\lambda E|$；步骤4：两者特征多项式完全相同，因此特征值相同。"
+    },
+    {
+      "title": "4、设三阶矩阵 A 的特征值为 2, 1, 1，则 $A^{-1}$ 的特征值为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "1, 2"
+        },
+        {
+          "key": "B",
+          "text": "2, 1, 1"
+        },
+        {
+          "key": "C",
+          "text": "$\\frac12$, 1"
+        },
+        {
+          "key": "D",
+          "text": "$\\frac12$, 1, 1"
+        }
+      ],
+      "answer": "D",
+      "analysis": "步骤1：若 $Ax=\\lambda x$，且 $A$ 可逆，则两边同乘 $A^{-1}$ 得 $x=\\lambda A^{-1}x$；步骤2：整理得 $A^{-1}x=\\dfrac{1}{\\lambda}x$，所以 $A^{-1}$ 的特征值等于 $A$ 的特征值的倒数；步骤3：已知 $A$ 的特征值为 $2,1,1$，故 $A^{-1}$ 的特征值为 $\\dfrac12,1,1$；步骤4：与选项比较，选 D。"
+    },
+    {
+      "title": "5、已知 3 阶实矩阵 A 的三个特征值是 1，2，3，则 $A^{-1}$ 的特征值的平方为（　）。",
+      "type": "single",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "options": [
+        {
+          "key": "A",
+          "text": "$1,\\ \\frac14,\\ \\frac19$"
+        },
+        {
+          "key": "B",
+          "text": "1, 2, 3"
+        },
+        {
+          "key": "C",
+          "text": "1, 4, 9"
+        },
+        {
+          "key": "D",
+          "text": "$6,\\ \\frac32,\\ \\frac23$"
+        }
+      ],
+      "answer": "A",
+      "analysis": "步骤1：由逆矩阵特征值性质可知，若 $A$ 的特征值为 $\\lambda$，则 $A^{-1}$ 的对应特征值为 $\\dfrac{1}{\\lambda}$；步骤2：已知 $A$ 的特征值为 $1,2,3$，所以 $A^{-1}$ 的特征值为 $1,\\dfrac12,\\dfrac13$；步骤3：题目要求“特征值的平方”，分别平方得 $1^2=1$，$\\left(\\dfrac12\\right)^2=\\dfrac14$，$\\left(\\dfrac13\\right)^2=\\dfrac19$；步骤4：所以结果为 $1,\\dfrac14,\\dfrac19$，选 A。"
+    },
+    {
+      "title": "6、设三阶可逆矩阵 A 有两个特征值 2 和 3，且 |A|=−12，则 A 的第三个特征值为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "-2"
+      ],
+      "analysis": "步骤1：三阶矩阵的行列式等于三个特征值的乘积；步骤2：设第三个特征值为 $\\lambda_3$，则 $2\\times3\\times\\lambda_3=|A|=-12$；步骤3：化简得 $6\\lambda_3=-12$；步骤4：解得 $\\lambda_3=-2$。"
+    },
+    {
+      "title": "7、设三阶可逆矩阵 A 有两个特征值 2 和 3，且 $|A^{-1}|=\\frac{1}{12}$，则 A 的第三个特征值为 ______。",
+      "type": "gap",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": [
+        "2"
+      ],
+      "analysis": "步骤1：由 $|A^{-1}|=\\dfrac{1}{|A|}$，且题目给出 $|A^{-1}|=\\dfrac{1}{12}$；步骤2：所以 $\\dfrac{1}{|A|}=\\dfrac{1}{12}$，从而 $|A|=12$；步骤3：设第三个特征值为 $\\lambda_3$，则 $2\\times3\\times\\lambda_3=12$；步骤4：解得 $6\\lambda_3=12$，所以 $\\lambda_3=2$。"
+    },
+    {
+      "title": "8、求矩阵 $A=\\begin{pmatrix}-2&1&1\\\\0&2&0\\\\-4&1&3\\end{pmatrix}$ 的特征值和特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "特征多项式 $|A-\\lambda E|=(\\lambda-2)^2(\\lambda+1)$。① $\\lambda=-1$：特征向量 $p_1=(1,0,1)^T$；② $\\lambda=2$（二重）：特征向量 $p_2=(1,4,0)^T$，$p_3=(1,0,4)^T$。验证：$A(1,4,0)^T=(2,8,0)=2(1,4,0)$ ✓。",
+      "analysis": "步骤1：求特征方程，计算 $|\\lambda E-A|=\\begin{vmatrix}\\lambda+2&-1&-1\\\\0&\\lambda-2&0\\\\4&-1&\\lambda-3\\end{vmatrix}$；步骤2：按第二行展开，得 $|\\lambda E-A|=(\\lambda-2)\\begin{vmatrix}\\lambda+2&-1\\\\4&\\lambda-3\\end{vmatrix}=(\\lambda-2)\\big[(\\lambda+2)(\\lambda-3)+4\\big]$；步骤3：化简括号内：$(\\lambda+2)(\\lambda-3)+4=\\lambda^2-\\lambda-2=(\\lambda-2)(\\lambda+1)$，所以特征方程为 $(\\lambda-2)^2(\\lambda+1)=0$；步骤4：得特征值 $\\lambda_1=-1$，$\\lambda_2=\\lambda_3=2$；步骤5：当 $\\lambda=-1$ 时，解 $(A+E)x=0$，即 $\\begin{cases}-x+y+z=0\\\\3y=0\\\\-4x+y+4z=0\\end{cases}$，由 $y=0$，再得 $z=x$，故特征向量可取 $p_1=(1,0,1)^T$；步骤6：当 $\\lambda=2$ 时，解 $(A-2E)x=0$，即 $\\begin{cases}-4x+y+z=0\\\\0=0\\\\-4x+y+z=0\\end{cases}$，只有一个独立方程 $y=4x-z$；步骤7：取 $x=1,z=0$，得 $p_2=(1,4,0)^T$；取 $x=1,z=4$，得 $p_3=(1,0,4)^T$；步骤8：因此全部特征值为 $-1,2,2$，对应特征向量可分别取 $p_1,p_2,p_3$。"
+    },
+    {
+      "title": "9、求矩阵 $A=\\begin{pmatrix}0&0&1\\\\0&1&0\\\\1&0&0\\end{pmatrix}$ 的全部特征值和特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "特征值 $\\lambda=1$（二重）与 $\\lambda=-1$。① $\\lambda=1$：$p_1=(0,1,0)^T$，$p_2=(1,0,1)^T$；② $\\lambda=-1$：$p_3=(1,0,-1)^T$。",
+      "analysis": "步骤1：求特征方程，计算 $|\\lambda E-A|=\\begin{vmatrix}\\lambda&0&-1\\\\0&\\lambda-1&0\\\\-1&0&\\lambda\\end{vmatrix}$；步骤2：按第二行展开，得 $|\\lambda E-A|=(\\lambda-1)\\begin{vmatrix}\\lambda&-1\\\\-1&\\lambda\\end{vmatrix}=(\\lambda-1)(\\lambda^2-1)$；步骤3：继续分解得 $(\\lambda-1)^2(\\lambda+1)=0$，所以特征值为 $\\lambda=1$（二重）和 $\\lambda=-1$；步骤4：当 $\\lambda=1$ 时，解 $(A-E)x=0$，即 $\\begin{cases}-x+z=0\\\\0=0\\\\x-z=0\\end{cases}$，得 $z=x$，$y$ 为自由变量，因此特征向量可写成 $(x,y,x)^T$；步骤5：取两组线性无关解 $(0,1,0)^T$、$(1,0,1)^T$，故可取 $p_1=(0,1,0)^T,p_2=(1,0,1)^T$；步骤6：当 $\\lambda=-1$ 时，解 $(A+E)x=0$，即 $\\begin{cases}x+z=0\\\\2y=0\\\\x+z=0\\end{cases}$，得 $y=0,z=-x$；步骤7：故对应特征向量可取 $p_3=(1,0,-1)^T$。"
+    },
+    {
+      "title": "10、求矩阵 $A=\\begin{pmatrix}4&0&1\\\\-6&1&-2\\\\-9&0&-2\\end{pmatrix}$ 的全部特征值和特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "特征多项式 $=(\\lambda-1)^3$，特征值 $\\lambda=1$（三重）。特征向量：$p_1=(0,1,0)^T$，$p_2=(-1,0,3)^T$，只有 2 个无关向量，几何重数 2 < 代数重数 3，A 不可对角化。",
+      "analysis": "步骤1：求特征方程，计算 $|\\lambda E-A|=\\begin{vmatrix}\\lambda-4&0&-1\\\\6&\\lambda-1&2\\\\9&0&\\lambda+2\\end{vmatrix}$；步骤2：按第二列展开，因为第二列只有中间元素非零，得 $|\\lambda E-A|=(\\lambda-1)\\begin{vmatrix}\\lambda-4&-1\\\\9&\\lambda+2\\end{vmatrix}$；步骤3：化简得 $(\\lambda-1)[(\\lambda-4)(\\lambda+2)+9]=(\\lambda-1)(\\lambda^2-2\\lambda+1)=(\\lambda-1)^3$；步骤4：所以唯一特征值为 $\\lambda=1$，代数重数为 3；步骤5：解 $(A-E)x=0$，即 $\\begin{cases}3x+z=0\\\\-6x-2z=0\\\\-9x-3z=0\\end{cases}$，后两式都是第一式的倍数，所以只有一个独立方程 $z=-3x$，而 $y$ 为自由变量；步骤6：令 $x=0,y=1$，得特征向量 $p_1=(0,1,0)^T$；令 $x=-1,y=0$，得 $z=3$，可取 $p_2=(-1,0,3)^T$；步骤7：因此对应于 $\\lambda=1$ 只有 2 个线性无关特征向量，几何重数为 2，小于代数重数 3，所以矩阵 $A$ 不可对角化。"
+    },
+    {
+      "title": "11、求矩阵 $A=\\begin{pmatrix}2&3\\\\0&5\\end{pmatrix}$ 的特征值与特征向量。",
+      "type": "short",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": "",
+      "answer": "上三角矩阵，特征值 = 对角元：$\\lambda_1=2,\\ \\lambda_2=5$。① $\\lambda=2$：$p_1=(1,0)^T$；② $\\lambda=5$：$p_2=(1,1)^T$。",
+      "analysis": "步骤1：矩阵 $A=\\begin{pmatrix}2&3\\\\0&5\\end{pmatrix}$ 是上三角矩阵，上三角矩阵的特征值就是主对角线元素；步骤2：因此特征值为 $\\lambda_1=2,\\lambda_2=5$；步骤3：当 $\\lambda=2$ 时，解 $(A-2E)x=0$，即 $\\begin{cases}3y=0\\\\3y=0\\end{cases}$，得 $y=0$，$x$ 可任取，所以特征向量可取 $p_1=(1,0)^T$；步骤4：当 $\\lambda=5$ 时，解 $(A-5E)x=0$，即 $\\begin{cases}-3x+3y=0\\\\0=0\\end{cases}$，得 $y=x$；步骤5：令 $x=1$，得特征向量可取 $p_2=(1,1)^T$。"
+    }
+  ]
+}

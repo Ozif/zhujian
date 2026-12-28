@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>图标源文件</title>
+<!-- 网站图标的源文件：同一个「竹」印章按不同尺寸摆在固定坐标上，用浏览器截图并按坐标裁出精确尺寸的 PNG：
+     48×48 → scripts/brand/make-ico.cjs 包成 public/favicon.ico；96×96 → public/favicon-96.png；180×180 → public/apple-touch-icon.png（直角、不带透明）。
+     矢量版是 public/favicon.svg（手写）。详见 public/README.md -->
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  .abs { position: absolute; }
+  /* 实心版：朱红底 + 宣纸色字 */
+  .solid { display: grid; place-items: center; background: #c23a2b; color: #f3ecdd;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", "SimSun", serif; line-height: 1; }
+  .solid.round { border-radius: 18.75%; }
+  /* 描边版：宣纸底 + 朱红描边 + 朱红字（页头品牌印章的样子） */
+  .outline { display: grid; place-items: center; color: #c23a2b; box-sizing: border-box;
+    border: 4px solid #c23a2b; border-radius: 12.5%;
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", "SimSun", serif; line-height: 1; }
+</style>
+</head>
+<body>
+  <!-- 每个图标都放在固定的整数坐标上，截图时按坐标裁出精确尺寸的 PNG -->
+  <!-- 第一行：实心圆角版 48 / 96，实心直角版 180（给 iOS：系统会自己加圆角，不能带透明） -->
+  <div class="abs solid round" style="left:0;top:0;width:48px;height:48px;font-size:36px">竹</div>
+  <div class="abs solid round" style="left:60px;top:0;width:96px;height:96px;font-size:72px">竹</div>
+  <div class="abs solid" style="left:170px;top:0;width:180px;height:180px;font-size:135px">竹</div>
+  <!-- 第二行：描边版 48 / 96，用来对比 -->
+  <div class="abs outline" style="left:0;top:200px;width:48px;height:48px;font-size:36px">竹</div>
+  <div class="abs outline" style="left:60px;top:200px;width:96px;height:96px;font-size:72px;border-width:7px">竹</div>
+  <!-- 第三行：16 / 32 像素下两种版本的实际观感（浅色栏与深色栏各一行） -->
+  <div class="abs" style="left:0;top:320px;width:400px;height:40px;background:#f3ecdd"></div>
+  <div class="abs solid round" style="left:8px;top:332px;width:16px;height:16px;font-size:12px">竹</div>
+  <div class="abs solid round" style="left:40px;top:324px;width:32px;height:32px;font-size:24px">竹</div>
+  <div class="abs outline" style="left:90px;top:332px;width:16px;height:16px;font-size:12px;border-width:1.5px">竹</div>
+  <div class="abs outline" style="left:122px;top:324px;width:32px;height:32px;font-size:24px;border-width:2.5px">竹</div>
+  <div class="abs" style="left:0;top:362px;width:400px;height:40px;background:#202124"></div>
+  <div class="abs solid round" style="left:8px;top:374px;width:16px;height:16px;font-size:12px">竹</div>
+  <div class="abs solid round" style="left:40px;top:366px;width:32px;height:32px;font-size:24px">竹</div>
+  <div class="abs outline" style="left:90px;top:374px;width:16px;height:16px;font-size:12px;border-width:1.5px;background:#f3ecdd">竹</div>
+  <div class="abs outline" style="left:122px;top:366px;width:32px;height:32px;font-size:24px;border-width:2.5px;background:#f3ecdd">竹</div>
+</body>
+</html>

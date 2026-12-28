@@ -1,0 +1,25 @@
+# Nuxt / Node
+node_modules
+.nuxt
+.output
+.data
+dist
+
+# SQLite 索引库：由 scripts/migrate.ts 或后台「同步索引」生成，永不入库
+data/index.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# 会话密钥
+data/.auth-secret
+
+# 环境与日志
+.env
+.env.*
+!.env.example
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db

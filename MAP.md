@@ -1,0 +1,227 @@
+# MAP.md — 竹简学习台 2.0 项目地图
+
+> **这张地图解决一个问题：出了 bug，该去哪个目录的哪个文件。**
+> 这里只指「大概位置」；每个目录自己还有一份 README，精确到文件、函数和常见坑，顺着下面的链接进去看。
+> 全部文件的一行式职责清单（结构真源）在上一级的 [`quiz-v2-目录树.md`](../quiz-v2-目录树.md)。
+
+---
+
+## 一、项目是什么
+
+一句话：**Nuxt 4 全栈项目**。`app/` 是前端（服务端渲染出 HTML → 浏览器水合 → 之后是单页应用），`server/` 是接口（Nitro），`data/` 是运行时数据（**题库 JSON 文件是唯一真源，SQLite 只做列表索引**）。前端与接口在同一个 node 进程、同一个端口里。
+
+用熟悉的东西类比：相当于一个 express 项目——`server/api/` 是路由层，`server/utils/` 是 service 层，`app/` 是模板 + 前端 JS + CSS，`public/` 是静态目录；区别是页面由 Nuxt 在服务端先渲染一遍。
+
+```text
+浏览器
+  │  HTTP（同一个端口）
+  ▼
+┌──────────────────────────── Nuxt 进程 ────────────────────────────┐
+│                                                                    │
+│  app/          前端                                                 │
+│    pages/          路由 = 文件路径：/hub、/quiz/:subject、/admin …   │
+│    layouts/        页面外壳：default（学生侧）/ admin（后台）        │
+│    components/     页面积木：global / hub / quiz / recite /         │
+│                    knowledge / admin                               │
+│    composables/    页面逻辑：取题库、答题会话、本地题库、登录态、     │
+│                    断点、动效                                       │
+│    middleware/     路由守卫：进后台前先查登录                       │
+│    assets/css/     样式：tokens → guofeng → design（生成物）→        │
+│                    app（手写）                                      │
+│    utils/          题干文本转安全 HTML + LaTeX                      │
+│                                                                    │
+│  server/       接口（Nitro）：文件路径 = 接口路径                     │
+│                  server/api/banks/index.get.ts → GET /api/banks    │
+│    api/            30 个接口：参数校验 + 权限 + 编排 + 审计 + 状态码  │
+│    routes/         不在 /api 下的路由：/.well-known/webmcp 清单      │
+│    utils/          数据层：索引库 / 文件读写 / 同步索引 / 题库校验 /  │
+│                    登录 / 审计 / 科目种子 / WebMCP 清单               │
+│                                                                    │
+│  shared/       前后端共用：WebMCP 的 19 个工具定义（单一真源）        │
+│                                                                    │
+│  data/         运行时数据：题库 JSON · 知识点 PDF · 安装包 ·          │
+│                index.db（索引）· .auth-secret（会话密钥）            │
+└────────────────────────────────────────────────────────────────────┘
+  （不参与运行）
+  scripts/      开发期工具：migrate.ts 建库 · gen-design-css.mjs 从设计稿生成样式 ·
+                check-webmcp.ts WebMCP 自检
+  public/       原样输出的静态文件：guofeng.js（设计稿动效运行时）· img/ ·
+                .well-known/webmcp.md（给 AI 代理的说明书）
+```
+
+## 二、目录速查
+
+| 位置 | 管什么 | 详细文档 |
+|---|---|---|
+| `app/pages/` | 8 个页面文件 = 全部路由 | [app/pages/README.md](app/pages/README.md) |
+| `app/components/` | 24 个组件 | [app/components/README.md](app/components/README.md) |
+| `app/composables/` | 10 个可组合函数（页面的逻辑都在这） | [app/composables/README.md](app/composables/README.md) |
+| `app/layouts/` | 2 个布局 | [app/layouts/README.md](app/layouts/README.md) |
+| `app/assets/css/` | 4 个样式文件 | [app/assets/README.md](app/assets/README.md) |
+| `app/middleware/`、`app/utils/`、`app/app.vue` | 路由守卫、文本处理、根组件 | [app/README.md](app/README.md) |
+| `server/api/` | 30 个接口 | [server/api/README.md](server/api/README.md) |
+| `server/routes/`、`server/utils/` | 2 个 `.well-known` 路由、10 个数据层文件 | [server/README.md](server/README.md)、[server/utils/README.md](server/utils/README.md) |
+| `shared/` | 前后端共用的 WebMCP 工具定义 | [shared/README.md](shared/README.md) |
+| `scripts/` | 3 个脚本 | [scripts/README.md](scripts/README.md) |
+| `data/` | 运行时数据与目录约定、题库 JSON 格式 | [data/README.md](data/README.md) |
+| `public/` | 静态资源、`.well-known/webmcp.md` 说明书 | [public/README.md](public/README.md) |
+| 根目录 | `nuxt.config.ts`、`package.json` 等 | [README.md](README.md) |
+
+## 三、七条主要链路（从网址到文件）
+
+看链路时记住一个原则：**页面只负责「取数据 + 摆组件」，逻辑在 composables，跨模块的串联在页面里完成**（比如「先查题库 → 再建答题会话 → 交给题卡显示」是 `quiz/[subject].vue` 串起来的）。
+
+**① 学习页 `/hub?mode=quiz`**
+`app/pages/hub.vue` → `useSubjects()`（`app/composables/useSubjects.ts`）→ `GET /api/subjects`（`server/api/subjects.get.ts`）→ `listSubjectsWithCounts()`（`server/utils/db.ts`，只查 `data/index.db`）→ 服务端直出 HTML → 浏览器水合。切 Tab 只改网址里的 `?mode=`，页面按「当前模式下有内容的科目」过滤卡片。
+
+**② 做题 `/quiz/dianqi`**
+`app/pages/quiz/[subject].vue` → `useBanks()`（`useBanks.ts`）→ `GET /api/banks?subject=dianqi&mode=quiz`（`server/api/banks/index.get.ts`，查索引得题库列表）→ 选中题库 → `GET /api/banks/{题库id}`（`server/api/banks/[id].get.ts`）→ `readBankJson()`（`server/utils/bank.ts`，读 `data/quiz/xxx.json`）→ `useQuizSession()`（`useQuizSession.ts`）生成本轮题目队列、判分、记错题 → `app/components/quiz/QuestionCard.vue` 显示（文字经 `app/utils/text.ts` 的 `withMath()` 再由 KaTeX 渲染公式）。题目里的图片走 `GET /api/media/{题库id}/img/xxx.png`（`server/api/media/[id]/[...path].get.ts`）。
+
+**③ 后台登录与守卫**（后台页是 CSR：`nuxt.config.ts` 的 routeRules 给 `/admin` 设了 `ssr:false`，整条链路都在客户端）
+打开 `/admin` → `app/middleware/admin-auth.ts` → `useAdmin().load()`（`app/composables/useAdmin.ts`，用 `useRequestFetch()` 才会带上 cookie）→ `GET /api/admin/me`（`server/api/admin/me.get
+未登录：接口回 204，中间件在客户端 `navigateTo` 到 `/admin/login`（服务端返回的是应用壳，靠响应头 `X-Robots-Tag` 不被收录）。
+已登录：进 `app/pages/admin/index.vue`，按 `?tab=` 渲染 `app/components/admin/` 下的页签组件。
+登录提交：`app/pages/admin/login.vue` → `POST /api/admin/login` → 签发 cookie `zj_admin` → 跳 `/admin`。
+
+**④ 上传题库**
+`app/components/admin/BankManager.vue` → `AdminBankEditor.vue` → `POST /api/banks`（`server/api/banks/index.post.ts`）→ `validateBankPayload()`（`server/utils/validate.ts`）→ `writeBankJson()`（`server/utils/bank.ts`，落到 `data/quiz/` 或 `data/recite/`）→ 写 `banks` 表 → `writeAudit('upload_bank')`。
+
+**⑤ 本地题库（数据不进服务器）**
+`app/components/hub/LocalBankCard.vue` → `app/components/LocalBankModal.vue`（选文件 / 粘贴 JSON）→ `POST /api/local-bank/validate`（只把文本发来校验，不落盘）→ `useLocalBank().importBank()`（`app/composables/useLocalBank.ts`，写入浏览器 localStorage）→ 进入 `/quiz/local` 或 `/recite/local`（虚拟路由，两个 `[subject].vue` 里对 `local` 有特判）。
+
+**⑥ 知识点 `/knowledge/falv`**
+`app/pages/knowledge/[subject].vue`（`useFetch`，服务端就取好数据）→ `GET /api/knowledge?subject=falv` → `listKnowledge()`（`server/utils/db.ts`）→ `app/components/knowledge/KnowledgeList.vue` → 点下载 `GET /api/knowledge/download/{id}`（流式返回 `data/knowledge/falv/xxx.pdf`）。
+
+**⑦ AI 代理操作站点（WebMCP / AI 密钥）**
+工具定义只有一份：`shared/utils/webmcp-tools.ts`（19 个：6 个公开只读、11 个管理、2 个仅超管）。
+- **浏览器里的代理**：`app/composables/useWebMcp.ts` 用 `@vueuse/core` 的 `useWebMCP` 把工具注册到 `document.modelContext`——公开工具在 `app.vue`（全站每页），管理工具在 `app/pages/admin/index.vue`（登录后、按角色）。代理 `getTools()` 发现 → `executeTool()` 调用 → 工具的 `run` 用页面里的 cookie 调 `server/api/*` → `requireAuth()`（`server/utils/auth.ts`）→ `AuthError` 带 401 / 403。
+- **没有浏览器的代理**：带后台「密钥」页签生成的密钥（`Authorization: Bearer sk-…`）直接调同一个接口 → `requireAuth()` 没有会话时走 `requireApiKey()`（`server/utils/auth.ts`）→ 以密钥创建者身份生效，只读密钥只能 GET。
+- **怎么知道有哪些工具**：`public/.well-known/webmcp.md`（给代理读的说明书）+ `server/routes/.well-known/webmcp.get.ts`（机器可读清单，由 `server/utils/webmcp-manifest.ts` 从 `shared/` 生成）。
+- **改完怎么验**：`scripts/check-webmcp.ts`。
+
+## 四、出 bug 了去哪找
+
+先按现象找到行，再点进对应目录的 README。
+
+### 样式与布局
+
+| 现象 | 先看哪里 |
+|---|---|
+| PC 上某个元素样式不对 | 该元素的类名在 `app/assets/css/design.css` 里是哪条规则（类名都来自设计稿）→ 是不是被 `app/assets/css/app.css` 改了 → 两份设计稿本身是否就不一致 |
+| 手机 / 窄屏样式不对 | `design.css` 末尾的 `@media (max-width:768px)` 块 → `app.css` 里的 768 媒体查询；JS 侧看 `app/composables/useBreakpoint.ts` |
+| 样式改了 `design.css` 却被还原 | 它是生成物。要改生成规则改 `scripts/gen-design-css.mjs`，要临时覆盖写 `app.css` |
+| 全站间距突然变大 / 变小 | `design.css` 头部注释或 `tokens.css` 的 `:root` 变量是否被注释吞掉（注释里不能出现「星号紧跟斜杠」） |
+| 入场动效不播，或内容一直透明 | `app/composables/useGuofeng.ts`（加载时机；接口数据回来才渲染的列表、切页签时重建的区块，靠它里面的「DOM 新增兜底」补观察）→ `public/guofeng.js`（入场观察的选择器列表；注意 `observe(root)` 只找后代、不含 root 自身）→ `<html>` 有没有 `js` 类（`nuxt.config.ts` 内联脚本） |
+| 印章不显示 / 字排错 | `useGuofeng.ts` 的 `buildSeals()`；元素要写成 `<span class="gf-seal-svg" data-seal="竹简">` |
+| 明暗切换失效、刷新后不保持 | 按钮：`app/components/global/SiteHeader.vue`（`data-c-mode-toggle`）；存偏好：`public/guofeng.js` 的 `site()`；刷新恢复：`nuxt.config.ts` 的首帧内联脚本；`data-mode` 不能写进 `htmlAttrs` |
+| 首页 PC 两屏吸附位置不对 | `app/pages/index.vue`（`.home-pc`）→ `design.css` 的 `.snap-*`（生成脚本的 DROP 名单里不能有它）→ `app.css` 的 `scroll-padding-top` |
+| 首页手机端背景 / 排版不对 | `app/pages/index.vue`（`.home-mobile`）→ `app.css`「首页双形态」一节 |
+| 页头在手机上显示错 | `SiteHeader.vue`（PC / 移动两套 DOM 同时渲染）→ `app.css`「页头双形态切换」 |
+| 章节标题在手机上挤成竖排 | `app.css` 窄屏下的 `.gf-chapter` |
+| PC 答题页左侧栏太长，底部的「确定」够不着 | `app.css`「答题页」一节开头的 `.qz-side`（限高 80dvh + 内部滚动，只在宽屏生效）→ `QuizSidebar.vue` 里不要写内联 `style`（内联样式没法从外部调，分组间距都挪到了 `app.css` 的 `.qz-side-quiz`） |
+| 手机后台左右滑的是整页，不是页签栏 | `app.css`「后台补充」的 768 媒体查询：`.adm-shell` 必须是 `align-items: stretch`（设计稿给的是 `flex-start`，手机上外壳变成纵向后子元素不再被拉伸到满宽，页签条有多宽占多宽）→ 页签要排在内层滚动区 `.adm-tabs-scroll` 里（`AdminShell.vue`） |
+| 手机后台找不到「退出」，或「退出」盖住了页签 | `AdminShell.vue` 移动分支末尾的 `.adm-tabs-logout`（必须在滚动区**外面**）→ `useAdmin().logout`；样式是 `.adm-tabs .adm-tabs-logout`（两级选择器，为了压过设计稿的 `.adm-tabs button`） |
+| **一端改了另一端没跟着改**（PC 有手机没有，或反过来） | 先找分支点：搜 `isMobile`、`site-nav-`、`home-`，共六处（`AdminShell.vue`、`UiModal.vue`、`SiteHeader.vue`、`pages/index.vue`、`pages/quiz/[subject].vue`、`pages/recite/[subject].vue`）。成对的组件：`QuizSidebar` ↔ `QuizSettings`、后台左侧导航 ↔ 手机页签栏 |
+| 手机弹窗的动画不对（走的是 PC 那个 16px 位移） | `app.css`「弹窗（UiModal）」一节末尾：过渡类加在 `.ui-modal-root` 自己身上，覆盖规则必须连写成 `.ui-modal-root.is-mobile.ui-modal-enter-from .ui-modal` |
+| 弹窗里两个输入框贴在一起 | `app.css`「弹窗（UiModal）」：`.ui-modal-body > * + *` 给正文里相邻两块 14px。往弹窗里放字段直接放 `label.c-field`，不用自己包一层表单容器；如果自己加了容器，间距就得自己管 |
+| 手机后台「知识点」列表每行只剩图标和一个撑满整行的「删除」，标题被挤没 | `app/components/admin/BankManager.vue` 的知识点行：「删除」按钮必须**直接放在 `.kn-row` 下**，不能套 `.adm-row-actions`（那条手机端规则 `flex: 1 1 100%` 是给可换行的 `.quiz-card` 用的，`.kn-row` 不换行，套了就把 `.kn-row-main` 挤成 0 宽） |
+| 手机上某一页能左右拖，整页被撑宽 | 在控制台量哪一行 `scrollWidth` 超过屏宽。行内长文本没有可断行的空格（网址、哈希）→ 加 `overflow-wrap: anywhere`（知识点行的元信息 `.kn-row-meta` 在 `app.css`「知识点」一节，密钥明文 `.adm-hash` 用的是 `word-break: break-all`）；是页面级的页签栏 → 见上面「手机后台左右滑的是整页」 |
+| 发布页某条版本的平台标签不对 / 没有「打开网页版」 | `app/pages/release.vue` 的 `platformLabel()`（看 `has_web` 和有没有安装包）；后台表单的发布类型在 `app/components/admin/ReleaseManager.vue`；「当前网页版本」取最新一条 `has_web = 1` |
+
+### SEO（标题 / 描述 / 收录 / 分享卡片）
+
+先跑 `npm run check:seo`（站点要先启动），它会指出是哪一页的哪一项不对。
+
+| 现象 | 先看哪里 |
+|---|---|
+| 某一页标题或描述不对、canonical 指错了地址 | 该页面 `<script setup>` 里的 `usePageSeo({ title, description, path, … })`；规则本身在 `app/composables/usePageSeo.ts`（全站只改这一个文件） |
+| 页面标题里少了「· 竹简学习台」后缀，或首页标题重复了站点名 | `nuxt.config.ts` 的 `app.head.titleTemplate`；首页传了 `bareTitle: true` |
+| canonical / 站点地图 / `og:image` 里的域名不对 | `nuxt.config.ts` 的 `site.url`（部署时可用环境变量 `NUXT_SITE_URL` 覆盖；预渲染的 `/hub` 要重新构建） |
+| `/robots.txt` 404 或内容不对 | `server/routes/robots.txt.get.ts`（按请求动态生成，不放 `public/` 静态文件） |
+| 站点地图少了科目页 / 多了后台页 | 科目页来自 `server/api/__sitemap__/urls.get.ts` → `server/utils/sitemap.ts`（没有内容的科目页不列）；排除规则在 `nuxt.config.ts` 的 `sitemap.exclude`；模块缓存 10 分钟，后台上传题库后等一会儿 |
+| 后台页 / 本地题库页被搜索引擎收录了 | 后台页是 CSR，页面级 meta 要等客户端渲染才出现，稳定的闸门是 `nuxt.config.ts` routeRules 里的 `X-Robots-Tag`（本地题库页仍是 SSR，另有页面 meta）。`robots.txt` 里**故意不屏蔽** `/admin`——屏蔽了爬虫反而读不到 noindex |
+| 图片没有缓存 / 换了图还是旧的 | 静态图片（`/img/**` 与根下的图标、分享图）的 7 天缓存头在 `nuxt.config.ts` 的 routeRules；题图 `/api/media/**` 的在 `server/api/media/[id]/[...path].get.ts`。文件名没有版本号所以不加 `immutable`——换了图最多 7 天后生效，急的话改文件名 |
+| 答题 / 背诵页直出的 HTML 里没有标题、只有一句「还没有题库」 | `app/pages/quiz/[subject].vue` / `recite/[subject].vue` 的 `.qz-intro` 科目概况是否还在、`useBanks()` 是否仍是服务端取数（`useAsyncData`） |
+| 旧地址 `/quiz` `/recite` `/knowledge` 变成 404 | `nuxt.config.ts` 的 `routeRules`（301 到对应的学习页） |
+| 标签页上没有网站图标 / 分享链接没有大图 | `nuxt.config.ts` 的 `app.head.link`；图片文件在 `public/`（`favicon.*`、`og-image.jpg`，生成方式见 `public/README.md`） |
+| 404 页是 Nuxt 自带的英文页 | `app/error.vue` 是否存在（它替换整个 `app.vue`） |
+
+### 控制台报错
+
+| 现象 | 先看哪里 |
+|---|---|
+| Hydration mismatch 警告 | 有没有脚本在水合完成前改了 DOM（guofeng.js 必须走 `useGuofeng.ts` 延后加载）；`useBreakpoint` 服务端一律按 PC 输出；`usePageSeo` 的 title 要写成函数 |
+| `Failed to resolve component` | 组件按**文件名**自动导入（`nuxt.config.ts` 里 `pathPrefix: false`）：`components/hub/ModeTabs.vue` 的标签是 `<ModeTabs>`，不是 `<HubModeTabs>` |
+| 标题显示成科目代码（如 `falv`） | `usePageSeo({ title: () => … })` 没写成函数 |
+| 接口 401 / 403 | `server/utils/auth.ts` 的 `requireAuth` / `requireSuperAdmin`；cookie `zj_admin`；密钥文件 `data/.auth-secret`（删掉它 = 所有人被登出） |
+
+### 数据不对
+
+| 现象 | 先看哪里 |
+|---|---|
+| 学习页科目多了 / 少了 | `app/pages/hub.vue` 的 `visibleSubjects` 过滤 → `GET /api/subjects` → `server/utils/db.ts` 的 `listSubjectsWithCounts()` → `data/index.db` |
+| 学习页的科目 / 计数是旧的（后台上传后没变） | `/hub` 是构建时预渲染的，直出的数据是构建那一刻的快照；`app/pages/hub.vue` 在水合结束后重取一次。必须用 `onNuxtReady`，用 `onMounted` 会被 Nuxt 的水合缓存直接打发、不发请求 |
+| 题库列表少了 / 多了 | 文件在不在 `data/quiz/`、`data/recite/` → 文件名前缀能不能被 `server/utils/subjects.ts` 的关键字识别 → 后台点「同步索引」（`server/api/banks/resync.post.ts` → `server/utils/sync.ts`） |
+| 题目内容不对 | 题库 JSON 文件本身（唯一真源）；显示逻辑在 `QuestionCard.vue`，判分在 `useQuizSession.ts` |
+| 公式不渲染 / 显示源码 | `app/utils/text.ts` 的 `withMath()` → `QuestionCard.vue` / `ReciteCard.vue` 里挂载后的 KaTeX 调用 → `app.css` 的 KaTeX 一节 |
+| 题目图片不显示 | `server/api/media/[id]/[...path].get.ts`；图片要放在 `data/quiz/img/` 或 `data/recite/img/` 下 |
+| 答题进度 / 错题本丢了 | `app/composables/useQuizSession.ts`；存储键 `zhujian.serverProgress.quiz`、`zhujian.lastBank.quiz.{科目}` |
+| 本地题库串到另一个模式 / 丢失 | `app/composables/useLocalBank.ts`（注意 mode 参数要传 getter）；界面在 `LocalBankCard.vue`、`LocalBankModal.vue` |
+| `/quiz/local`、`/recite/local` 打开是空白 | 对应 `[subject].vue` 里 `bankId` 的初始值必须是 `'local'` |
+| 知识点在页面上看不到 | PDF 必须在 `data/knowledge/{科目}/` 下**并且** `knowledge_items` 表里有记录：跑 `scripts/migrate.ts`（会把根目录的 PDF 归位）或在后台上传 |
+| 文件下载失败 / 很慢 | `server/api/knowledge/download/[id].get.ts`、`server/api/releases/download/[...path].get.ts`；线上还要看 nginx 的缓冲配置 |
+| 后台「同步索引」没效果 | `server/utils/sync.ts`；看返回的 `errors` 列表（科目识别不出、不是合法 JSON） |
+
+### 后台行为
+
+| 现象 | 先看哪里 |
+|---|---|
+| 后台页是 CSR 还是 SSR | **CSR**：`nuxt.config.ts` 的 routeRules 给 `/admin`、`/admin/**` 设了 `ssr:false`（2026-12-28 用户要求「除了管理员后台其他的都上服务端渲染」，与旧站一致）；前台其余页面全部服务端渲染 |
+| 不登录也能进后台 / 登录了还被踢回登录页 | 后台是 CSR，守卫在客户端跑：`app/middleware/admin-auth.ts`、`admin-guest.ts` → `app/composables/useAdmin.ts` → `server/api/admin/me.get.ts`（未登录回 **204**，前端拿到的是 `undefined` 不是 `null`）。服务端不再 302，页面壳是公开的、靠 `X-Robots-Tag` 不被收录 |
+| 刷新后台页面丢失登录 | `useAdmin.ts` 里必须用 `useRequestFetch()`，全局 `$fetch` 在服务端不转发 cookie |
+| 上传题库报错文案 | `server/utils/validate.ts`（逐条中文错误）→ `server/api/banks/index.post.ts` |
+| 某个页签不显示 | `app/components/admin/AdminShell.vue`（发布、用户两个页签仅超管可见） |
+| 审计里少了记录 | `server/utils/audit.ts` 的 `writeAudit()`；对应写接口有没有调用它 |
+| 密钥页只看到自己创建的密钥，看不到别人的 | **本来就该这样**：`server/api/keys/index.get.ts` 按创建者过滤（普通管理员只拿自己的，超管拿全部）；超管列表的「所属」列在 `app/components/admin/KeyManager.vue` |
+| 吊销 / 启用密钥返回 403 | 动的不是自己创建的密钥（超管不受限），归属校验在 `server/api/keys/[id].put.ts` |
+| 删除管理员报错 / 删不掉 | 删除是软删除：`server/api/admins/[id].delete.ts`。若改回硬删除，登录过的管理员会因审计记录的外键被数据库拒绝（500） |
+| 删除过的管理员还能登录 / 还在列表里 | `server/utils/auth.ts`：登录用 `getAdminByName()`、每次请求用 `requireAuth()`，都只认 `status = 'active'`；列表 `listAdmins()` 排除 `deleted` |
+| 删除过的管理员，他的密钥还能用 | 删除接口在同一个事务里把名下密钥全部置为 `revoked`，检查 `server/api/admins/[id].delete.ts` 里那条 UPDATE |
+| **AI 代理看不到工具 / 工具少了** | 先对照挂载规则（公开全站、管理仅后台页且登录、超管工具仅超管，见 `app/composables/useWebMcp.ts` 头注释）：`getTools()` 返回空多半是浏览器不支持 WebMCP（`typeof document.modelContext`）或不在后台页；工具内容不对看 `shared/utils/webmcp-tools.ts` |
+| 工具调了报 `UNAUTHORIZED` / `FORBIDDEN` | 工具本身不做权限判断，看后端：`server/utils/auth.ts` 的 `requireAuth()` / `requireSuperAdmin()`；返回的 `AuthError.statusCode` 是 401 还是 403 |
+| 带 AI 密钥调接口 401 / 403 | `server/utils/auth.ts` 的 `requireApiKey()`：401 = 密钥无效 / 已吊销 / 创建者已停用；403 = 只读密钥发了写请求。密钥在后台「密钥」页签生成，只存 sha256 |
+| 改了工具定义，说明书 / 清单没变 | 清单是实时生成的会自动变；`public/.well-known/webmcp.md` 要手动同步。跑 `npm run check:webmcp`（`scripts/check-webmcp.ts`）会指出哪里不一致 |
+| `/.well-known/webmcp` 打不开 | `server/routes/.well-known/webmcp.get.ts`；内容来自 `server/utils/webmcp-manifest.ts`。说明书是静态文件 `public/.well-known/webmcp.md` |
+| 老库升级后接口报「no such column」 | 给老表加了列但没写补列迁移：`server/utils/db.ts` 的 `COLUMN_MIGRATIONS`（`CREATE TABLE IF NOT EXISTS` 对已建好的表不起作用） |
+
+## 五、全局约定（容易踩的坑，改代码前过一遍）
+
+1. **样式四层，加载顺序固定**（`nuxt.config.ts` 的 `css`）：`tokens.css`（变量）→ `guofeng.css`（国风通用层）→ `design.css`（生成物，勿手改）→ `app.css`（手写补充，日常改样式基本都改这里）。
+2. **断点只有一个：768px**。CSS 的 `@media (max-width:768px)` 与 JS 的 `useBreakpoint().isMobile` 必须一致，否则中间那段宽度会出现「已是手机布局、却渲染着 PC 侧栏」。
+3. **组件按文件名自动导入**，文件名必须全局唯一，标签名 = 文件名。
+4. **动效脚本必须在水合之后跑**：`guofeng.js` 由 `useGuofeng.ts` 在页面就绪后动态加载；首帧必须同步完成的两件事（给 `<html>` 打 `js` 类、设 `data-mode`）写在 `nuxt.config.ts` 的内联脚本里。
+5. **服务端渲染阶段发内部请求要带 cookie，只能用 `useRequestFetch()`**。
+6. **错误不 throw，返回 `Error` 实例**：`server/utils/*` 失败时返回 `Error`，`server/api/*` 用 `instanceof Error` 判断后转成 `createError({ statusCode })`；题库校验返回 `{ ok, errors[] }`。
+7. **文件是唯一真源，SQLite 只是索引**：列表接口只查库；正文只在 `GET /api/banks/{id}` 读一次文件。绕过后台直接往 `data/` 放文件后，要同步索引（题库）或跑建库脚本（知识点）。
+8. **题库文件名前缀决定科目**（`发电厂电气…` / `电力法律…`·`电力法规…` / `线性代数…` / `热电…`），改科目只改 `server/utils/subjects.ts`。目前四个科目里「热电转换」只有知识点资料、没有题库。
+9. **页面 SEO 一律走 `usePageSeo`**，title / description 用函数式写法 `() => …`（科目名是异步取回的）。它一次配齐标题、描述、canonical、分享卡片、robots、结构化数据；域名不在页面里写，取 `nuxt.config.ts` 的 `site.url`。后台、本地题库页、错误页传 `noindex: true`。改完跑 `npm run check:seo`。
+10. **本地超管 `admin / admin123` 只用于开发**，上线前必须改。
+11. **PC 与手机是同一套功能的两副形态，改一端必须同步另一端**（用户明确要求）。去掉一个按钮、改文案、加入口之前先看另一端的对应物（`QuizSidebar` ↔ `QuizSettings`、后台左侧导航 ↔ 手机页签栏、页头 / 首页的两套 DOM）。
+12. **WebMCP 的工具定义只有一份**：`shared/utils/webmcp-tools.ts`。改它 → 清单自动跟着变，说明书 `public/.well-known/webmcp.md` 手动同步 → 跑 `npm run check:webmcp`。
+13. **给老表加列要写两处**：`server/utils/db.ts` 的 `DDL`（新库）+ `COLUMN_MIGRATIONS`（已有库启动时补列）。
+14. **身份校验失败用 `AuthError`**：接口里统一 `auth instanceof AuthError` → `createError({ statusCode: auth.statusCode, statusMessage })`，不自己判 401 / 403。
+
+## 六、常用命令
+
+```bash
+npm install                                      # 安装依赖
+npm run dev                                      # 开发服务器（默认 http://localhost:3000）
+npm run migrate                                  # 建库：建表 + 种子科目 + 扫 data/ 灌索引
+npm run migrate -- --from <旧站data目录> --knowledge-subject falv   # 从旧站导入
+npm run build && node .output/server/index.mjs   # 生产构建并启动
+node scripts/gen-design-css.mjs                  # 设计稿改了之后重新生成 design.css 与图标组件
+npm run check:webmcp                             # WebMCP 自检（站点要先启动）：工具定义 / 说明书 / 挂载卸载 / 接口绑定 / 密钥鉴权
+npm run check:seo                                # SEO 自检（站点要先启动，只读）：robots / 站点地图 / 逐页标题描述 canonical OG 结构化数据 / 不收录页面 / 旧地址 301 / 图标与分享图
+```
+
+局域网验收 / 生产启动的细节见根目录 [README.md](README.md#本地启动与局域网访问)。

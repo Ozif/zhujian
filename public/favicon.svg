@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 竹简学习台 网站图标：页头品牌印章「竹」的实心版（朱红底、宣纸色字），16px 下也看得清 -->
+  <rect width="64" height="64" rx="12" fill="#c23a2b"/>
+  <text x="32" y="34" text-anchor="middle" dominant-baseline="central" font-family="'KaiTi','STKaiti','Kaiti SC','Noto Serif SC','SimSun',serif" font-size="48" fill="#f3ecdd">竹</text>
+</svg>
