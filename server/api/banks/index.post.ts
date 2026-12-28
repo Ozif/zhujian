@@ -50,9 +50,9 @@ export default defineEventHandler(async (event) => {
   try {
     const mtime = Math.floor(statSync(resolveDataPath(filePath) as string).mtimeMs)
     db.prepare(`
-      INSERT OR REPLACE INTO banks(id, subject_code, mode, title, source, note, question_count, file_path, file_name, file_mtime, updated_at)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?)
-    `).run(bankIdOf(mode, fileName, subject), subject, mode, meta.title, meta.source ?? '', meta.note ?? '', questions.length, filePath, fileName, mtime, mtime)
+      INSERT OR REPLACE INTO banks(id, subject_code, mode, title, source, note, question_count, file_path, file_name, file_mtime, updated_at, uploaded_by)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+    `).run(bankIdOf(mode, fileName, subject), subject, mode, meta.title, meta.source ?? '', meta.note ?? '', questions.length, filePath, fileName, mtime, mtime, auth.id)
   } catch {
     await deleteBankJson(filePath)
     throw createError({ statusCode: 500, statusMessage: '索引写入失败，文件已回滚' })

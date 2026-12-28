@@ -132,7 +132,7 @@ useQuizSession(
 **挂载 / 卸载的规则**（对应官方文档的建议：不要为「当前页面、当前身份下用户做不了的操作」注册工具）：
 
 - 根组件在单页应用里只创建一次，所以公开工具整站只注册一次；关掉页面文档销毁，工具随之消失。
-- 管理类工具也全站都挂，凭本浏览器记住的 AI 密钥：清除密钥 → `enabled` 变 false → 立即全部注销；密钥被服务器拒绝（吊销、创建者停用）→ 工具调用返回 UNAUTHORIZED 的同时忘掉密钥 → 同样全部注销。请求只带 `Authorization: Bearer`，`credentials: omit` 不带 cookie。
+- 管理类工具也全站都挂，凭本浏览器记住的 AI 密钥：清除密钥 → `enabled` 变 false → 立即全部注销；密钥被服务器拒绝（已删除、创建者停用）→ 工具调用返回 UNAUTHORIZED 的同时忘掉密钥 → 同样全部注销。请求只带 `Authorization: Bearer`，`credentials: omit` 不带 cookie。
 - 卸载不手写：每个工具各调一次 `useWebMCP`，它随所在组件的作用域销毁自动注销。
 
 **两个注意点**：

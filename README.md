@@ -17,13 +17,13 @@ MAP.md                      项目地图（指大概位置）
 README.md                   本文件
 app/README.md               前端总览 + middleware / utils / app.vue
 app/pages/README.md         8 个页面 = 全部路由
-app/components/README.md    24 个组件
-app/composables/README.md   10 个可组合函数（页面逻辑）
+app/components/README.md    28 个组件
+app/composables/README.md   11 个可组合函数（页面逻辑）
 app/layouts/README.md       2 个布局
 app/assets/README.md        4 个样式文件
 server/README.md            接口分层与约定 + routes/
-server/api/README.md        30 个接口清单（方法 / 网址 / 权限 / 审计）+ AI 密钥
-server/utils/README.md      10 个数据层文件
+server/api/README.md        41 个接口清单（方法 / 网址 / 权限 / 审计）+ AI 密钥
+server/utils/README.md      12 个数据层文件
 shared/README.md            前后端共用的 WebMCP 工具定义
 scripts/README.md           建库脚本 + 样式生成脚本 + WebMCP 自检脚本
 data/README.md              运行时数据 + 题库 JSON 格式
@@ -34,7 +34,7 @@ public/README.md            静态资源 + guofeng.js 说明 + .well-known 说�
 
 ```bash
 npm install                                  # 安装依赖
-npm run migrate                              # 建库：建表（给老库补列）+ 种子科目 + 扫 data/ 灌索引 + 导入旧站发布记录（幂等）
+npm run migrate                              # 建库：建表（给老库补列）+ 种子科目（只在科目表为空时灌）+ 扫 data/ 灌索引 + 导入旧站发布记录（幂等）
 npm run migrate -- --from <旧站data目录> --knowledge-subject falv   # 从旧站导入题库 JSON / 知识点 PDF / 飞书链接
 npm run migrate -- --admin <姓名> --password <密码>   # 创建第一个超管（仅无管理员时生效）
 npm run dev                                  # 开发服务器（默认 http://localhost:3000）
@@ -96,21 +96,21 @@ set NODE_ENV=production
 
 ## 数据约定（详见 [data/README.md](data/README.md)）
 
-- **题库正文**：`data/quiz|recite/*.json` 是唯一真源，平铺存放，**文件名前缀决定科目**。改科目关键字只改 `server/utils/subjects.ts`。
+- **题库正文**：`data/quiz|recite/*.json` 是唯一真源，平铺存放，**文件名前缀决定科目**。科目已入库（`subjects` 表），在后台「题库管理 → 科目」里增删改；题库文件名以某科目的「科目名称」或它的识别关键字开头就归这个科目。改了关键字后点「同步索引」才会重新归类（规则在 `server/utils/subjects.ts`，种子只在首次建库时灌）。
 - **SQLite 索引**：`data/index.db` 只做列表索引。上传走 API 会实时写索引；**绕过后台直接放文件后，到后台题库页签点「同步索引」**。
-- **题库 id**：`{mode}:{科目code}:{文件名}`，如 `quiz:xiandai:线性代数_ch一`。
-- **知识点**：只支持 PDF 与链接，只提供下载 / 跳转，不做在线查看。PDF 必须在 `data/knowledge/{科目}/` 下。
-- **发布**：一条发布 = 版本号 + 更新日志 + 可选的安装包（apk / exe）+ 是否含网页版本（`has_web`）。**纯网页版本不带安装包**；发布页按它显示平台标签和「当前网页版本」。
+- **题库 id**：`{mode}:{科目code}:{文件名}`，如 `quiz:xiandai:线性代数_ch一`。科目码创建后不可改（题库 id 与知识点目录都引用它）；**删除科目是级联的**——连同它名下的题库（含 JSON 文件）、知识点（含 PDF）一起删，不可恢复。
+- **知识点**：只支持 PDF 与链接，只提供下载 / 跳转，不做在线查看。PDF 必须在 `data/knowledge/{科目}/` 下（整目录拷来的 PDF，`npm run migrate` 会补进索引）。
+- **发布**：一条发布 = 版本号 + 更新日志 + 可选的安装包（apk / exe / 热更新包 wgt）+ 是否含网页版本（`has_web`）。**纯网页版本不带安装包**；发布页左侧面板按「网页版 / Android APK / Windows」各显示自己最新的那条，哪一类没有就不显示那一块。
 - **本地题库**：浏览器 localStorage，答题 / 背诵各一份，永不入库。
-- **AI 代理怎么用这个站点**：两种方式——① 浏览器里的代理走 WebMCP（`document.modelContext`，19 个工具，公开的全站都有、管理的只在后台页登录后出现）；② 没有浏览器的代理在后台「密钥」页签生成 `sk-…` 密钥，带请求头 `Authorization: Bearer sk-…` 直接调接口（只读密钥只能 GET）。说明书在 `/.well-known/webmcp.md`，机器可读清单在 `/.well-known/webmcp`。
+- **AI 代理怎么用这个站点**：两种方式——① 浏览器里的代理走 WebMCP（`document.modelContext`，19 个工具，公开的全站都有、管理的只在后台页登录后出现）；② 没有浏览器的代理在后台「密钥」页签生成 `sk-…` 密钥，带请求头 `Authorization: Bearer sk-…` 直接调接口（现在生成的密钥都是读写，可读可写）。说明书在 `/.well-known/webmcp.md`，机器可读清单在 `/.well-known/webmcp`。
 - **双端同步**：PC 与手机是同一套功能的两副形态，改了一端要同步改另一端。
 - **样式**：`design.css` 是生成物，日常改样式写 `app.css`；断点统一 768px。
 
 ## 目录速览
 
 ```text
-app/          前端：pages（8 页）· components（26 个）· composables（10 个）· layouts · middleware · assets/css · utils
-server/       接口：api/（36 个）· routes/（.well-known 清单）· utils/（11 个数据层文件）
+app/          前端：pages（8 页）· components（28 个）· composables（11 个）· layouts · middleware · assets/css · utils
+server/       接口：api/（41 个）· routes/（.well-known 清单）· utils/（12 个数据层文件）
 shared/       前后端共用：WebMCP 的 19 个工具定义
 scripts/      migrate.ts（建库）· gen-design-css.mjs（生成样式）· check-webmcp.ts（WebMCP 自检）
 data/         运行时数据（index.db、题库 JSON、知识点 PDF、安装包、会话密钥）

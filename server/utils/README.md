@@ -6,8 +6,8 @@
 
 | 文件 | 管什么 |
 |---|---|
-| `subjects.ts` | 科目种子数据 + 按文件名识别科目。**改科目只改这一个文件** |
-| `db.ts` | SQLite 连接、全部建表语句、索引列表查询 |
+| `subjects.ts` | 科目的种子数据（首次建库时灌进表）+ 按文件名前缀识别科目（关键字从 `subjects` 表读）+ 新建 / 编辑科目的参数校验。**科目本身在后台管理，不再写死在代码里** |
+| `db.ts` | SQLite 连接、全部建表语句、索引列表查询、科目表的增删改与种子回填 |
 | `bank.ts` | 题库 JSON 与知识点 PDF 的文件读写（`data/` 下文件的唯一读写口） |
 | `sync.ts` | 索引同步：扫目录 → 比对 → 补建 / 更新 / 清除；题库 id 规则 |
 | `validate.ts` | 题库结构校验（后台上传与浏览器本地导入共用） |
@@ -23,23 +23,37 @@
 
 ## `subjects.ts` — 科目
 
-- `SUBJECT_SEEDS`：四个科目的 `code` / 名称 / 印章字 / 排序 / **识别关键字** / 一句话简介。`code` 同时是路由参数（`/quiz/dianqi`）与数据库里的 `subject_code`。
-- `matchSubjectByFileName(fileName)`：按**文件名前缀**匹配关键字，返回科目 code 或 `null`。题库文件是平铺的，科目全靠它识别；识别不出时同步索引会记入 `errors`，不会静默丢弃。
+2026-12-28 起**科目入库**（`subjects` 表，后台「题库管理 → 科目」子页签可增删改），这个文件不再写死「有哪些科目」，只剩三件事：
+
+- `SUBJECT_SEEDS`：**首次建库（`subjects` 表为空）时**灌进表的 8 个科目——`code` / 名称 / 印章字 / 排序 / 识别关键字 / 一句话简介。`code` 同时是路由参数（`/quiz/dianqi`）、题库 id 的一段（`quiz:dianqi:…`）与知识点目录名（`data/knowledge/dianqi/`）。之后管理员删掉的科目不会再回来（种子只在空表时灌）。
+- `matchSubjectByFileName(fileName, db)`：按**文件名前缀**找科目——文件名以某科目的「科目名称」或它任一关键字开头，就归这个科目（按 `sort` 顺序，先命中先得）。关键字从 `subjects` 表读（所以连接由调用方传入），后台改了关键字这里立刻跟着变。返回科目 code 或 `null`；识别不出时同步索引会记入 `errors`，不会静默丢弃。
+  把「科目名称」也算作前缀，是因为后台上传题库会把文件名写成「科目名称_标题.json」。
+- `parseSubjectInput(body, withCode)`：新建 / 编辑科目的参数校验，返回校验通过的 `SubjectInput` 或 `Error`（message 可直接回给前端）。规则：科目码 `SUBJECT_CODE_PATTERN`（1～32 位小写字母或数字、以字母开头）、名称 ≤ 30 字、印章字恰好一个字、排序 0～9999 的整数、简介 ≤ 100 字、单个关键字 ≤ 20 字（去空白、去重）。
+  另有 `parseKeywords(text)` 解析表里的 `keywords` 列（JSON 数组文本）。
+
+目前库里的 8 科（种子）：
 
 | code | 科目 | 关键字 | 说明 |
 |---|---|---|---|
-| `dianqi` | 发电厂电气部分 | `发电厂电气` | |
+| `dianqi` | 发电厂电气部分 | `发电厂电气` | 线上已归档题库文件（考完），本地仓库里还留着 3 套 |
 | `falv` | 电力法律法规 | `电力法律`、`电力法规` | |
 | `xiandai` | 线性代数 | `线性代数` | |
-| `redian` | 热电转换 | `热电` | 目前只有知识点资料（飞书链接「热电AI总结」），没有题库；学习页的答题 / 背诵模式会自动隐藏它 |
+| `redian` | 热电转换 | `热电` | 目前只有知识点资料（两条飞书链接），没有题库；学习页的答题 / 背诵模式会自动隐藏它 |
+| `sixiu` | 思想道德与法治 | `思想道德与法治` | |
+| `wulianwang` | 物联网 | `物联网` | 题库里含热电转换的题 |
+| `shengwuzhi` | 生物质 | `生物质` | |
+| `dianlidianzi` | 电力电子 | `电力电子` | |
 
 ## `db.ts` — 索引库
 
-- `DDL`：全部建表语句。七张表：`subjects`、`banks`、`knowledge_items`、`admins`、`ai_keys`、`audit_logs`、`releases`。
+- `DDL`：全部建表语句。八张表：`subjects`、`banks`、`knowledge_items`、`admins`、`ai_keys`、`audit_logs`、`releases`、`notices`。
 - `initSchema(db)`：在给定连接上建表 + **给已有的表补新列** + 灌种子科目。**`scripts/migrate.ts` 与运行时共用它**，保证两处表结构一致。
+- `seedSubjects(db)`（只被 `initSchema` 调用）：种子科目**只在 `subjects` 表为空时整批灌入**；表不空时只做「老库补列」——科目入库之前建的库里已有这 8 行但没有关键字和简介，按 `code` 把这两列补上（条件是 `keywords IS NULL`，后台新建的科目一定带 keywords，不会被覆盖），不新增行。
 - `getDb()`：全局唯一连接（WAL 模式），路径 = 当前工作目录下的 `data/index.db`，首次调用时顺带建表。
-- **给老表加列的流程**：`CREATE TABLE IF NOT EXISTS` 对已经建好的表不起作用，所以要改两处——① 上面的 `DDL`（给新库用）；② `COLUMN_MIGRATIONS` 列表加一项 `{ table, column, definition }`，`migrateColumns()` 启动时会按 `PRAGMA table_info` 检查、缺了才 `ALTER TABLE`（幂等，对已经建了库的部署生效）。目前只有一项：`releases.has_web`（这条发布是否含网页版本）。
-- 列表查询：`listSubjectsWithCounts()`（科目 + 各模式计数）、`listBanks(subject, mode)`、`getBankMeta(id)`、`listKnowledge(subject)`、`getKnowledgeMeta(id)`。
+- **给老表加列的流程**：`CREATE TABLE IF NOT EXISTS` 对已经建好的表不起作用，所以要改两处——① 上面的 `DDL`（给新库用）；② `COLUMN_MIGRATIONS` 列表加一项 `{ table, column, definition }`，`migrateColumns()` 启动时会按 `PRAGMA table_info` 检查、缺了才 `ALTER TABLE`（幂等，对已经建了库的部署生效）。目前有：`releases` 的 `has_web` / `app_version_code` / `ota_file` / `ota_sha256` / `ota_size` / `ota_min_apk_code`，`audit_logs.via`，`subjects` 的 `keywords` / `intro` / `created_by` / `created_at` / `updated_at`，`banks.uploaded_by`（经后台上传题库的管理员）。
+- 列表查询：`listSubjectsWithCounts()`（公开科目列表 + 各模式计数）、`listBanks(subject, mode)`（每行带 `uploader_name`，`LEFT JOIN admins` 取上传人姓名；直接放文件同步来的题库为 `null`——接口层只把这一项给带登录身份的请求）、`getBankMeta(id)`、`listKnowledge(subject)`、`getKnowledgeMeta(id)`。
+- **科目表的增删改**（接口在 `server/api/subjects/`）：`listSubjectsForAdmin()`（后台列表：多了关键字、创建人姓名 `creator_name`、时间；创建人已删除的仍显示原姓名）、`getSubjectForAdmin(code)`、`createSubject(code, input, createdBy)`（科目码重复返回 `Error`）、`updateSubject(code, input)`（**科目码不可改**，它被题库 id 与知识点目录引用）、`deleteSubjectCascade(code)`（**级联删除**：在一个事务里删掉该科目的 `banks`、`knowledge_items` 行和科目本身，返回被删的行供接口层接着删题库 JSON / PDF 文件；科目不存在返回 `Error`）。
+  种子科目的 `created_by` 为空，前端显示「系统」。
 
 原则：**这里只做索引查询，绝不读题库正文**；列表接口因此 0 文件 IO。
 
@@ -65,6 +79,8 @@
 - `bankIdOf(mode, fileName, subject)`：题库 id 规则 `{mode}:{科目}:{文件名不含 .json}`；`parseBankId(id)` 反解。
 - `syncIndexFromDataDir(db, dataDir, removeMissing)`：扫 `data/quiz`、`data/recite` 下全部 `.json`（跳过 `index.json`，那是给 AI 看的格式示例）→ 与 `banks` 表比对 → 新文件补建、修改时间变了更新、`removeMissing=true` 时清除没有文件对应的行。返回 `SyncReport { added, updated, removed, errors }`，后台直接展示。
   纯函数、不依赖 Nitro、连接由调用方传入——**后台「同步索引」传 `true`，建库脚本 `migrate.ts` 传 `false`**。幂等，可反复执行。
+  写索引用的是 `INSERT … ON CONFLICT(id) DO UPDATE`（只改列出来的列），不是 `INSERT OR REPLACE`：REPLACE 是整行替换，会把没列出的 `uploaded_by`（上传人）冲成空。
+  科目靠 `matchSubjectByFileName(fileName, db)` 识别（关键字从 `subjects` 表读）：后台新建科目或改了关键字之后，点一次「同步索引」，题库才会按新规则重新归类。
 
 ## `validate.ts` — 题库校验
 
@@ -85,7 +101,7 @@
 
 - `COOKIE_NAME = 'zj_admin'`；`AdminSession` 是「当前登录者」的形状（id / name / role，`viaApiKey` 为 true 表示这次是凭 AI 密钥认证的）。
 - `AuthError`：身份校验失败的返回值，是 `Error` 的子类，多一个 `statusCode`（401 没有可用身份 / 403 身份有效但权限不够）。接口层统一写 `if (auth instanceof AuthError) throw createError({ statusCode: auth.statusCode, statusMessage: auth.message })`。
-- `requireAuth(event, options?)`（需要 event）：**先看登录会话 cookie，没有可用的会话再看有没有带 AI 密钥**。成功返回 `AdminSession`，失败返回 `AuthError`。`options.allowApiKey` 传 `false` 时只认登录会话（生成 / 修改密钥、管理员账号增删改这几个接口用它）。
+- `requireAuth(event, options?)`（需要 event）：**先看登录会话 cookie，没有可用的会话再看有没有带 AI 密钥**。成功返回 `AdminSession`，失败返回 `AuthError`。`options.allowApiKey` 传 `false` 时只认登录会话（生成 / 删除密钥、管理员账号增删改这几个接口用它）。
 - `sessionFromCookie(event)`：会话 cookie 的校验——读 cookie → 验签 → 查管理员是否仍为启用状态。**每次请求都查库**，所以停用或删除一个管理员立即生效。
   cookie 的内容是 `管理员id.过期时间.签名` 三段，签名是前两段的 HMAC-SHA256，比对用 `timingSafeEqual`；cookie 属性 `httpOnly` + `sameSite=lax`。
 - `requireApiKey(event)`（需要 event）：校验请求头 `Authorization: Bearer sk-…`。库里只存密钥的 sha256，这里把明文再算一次去比对；密钥必须 `active`、创建者必须 `active`；**只读密钥（scopes 不含 `webmcp:rw`）发非 GET / HEAD 请求返回 403**。成功时以创建者的身份生成 `AdminSession`。
@@ -108,7 +124,7 @@
 - `listAudit(adminFilter, limit)`：查询，新→旧。
 - `getRequestIp(event)`（需要 event）：取真实 IP（反代场景读转发头）。
 
-全部动作名：`login` / `upload_bank` / `edit_bank` / `delete_bank` / `resync_index` / `upload_pdf` / `delete_pdf` / `add_link` / `edit_link` / `delete_link` / `create_release` / `create_key` / `revoke_key` / `enable_key` / `add_admin` / `edit_admin` / `delete_admin`。后台审计页签把动作名翻成中文显示。
+全部动作名：`login` / `upload_bank` / `edit_bank` / `delete_bank` / `resync_index` / `upload_pdf` / `delete_pdf` / `add_link` / `edit_link` / `delete_link` / `create_release` / `create_key` / `delete_key` / `add_admin` / `edit_admin` / `delete_admin` / `create_notice` / `edit_notice` / `delete_notice` / `create_subject` / `edit_subject` / `delete_subject`。（`revoke_key` / `enable_key` 两个旧动作只剩历史记录里有：吊销 / 启用接口已下线。）后台审计页签把动作名翻成中文显示。
 
 `listAudit()` 用 `LEFT JOIN admins` 带出姓名，所以被删除的管理员他的记录照样显示姓名——审计记录不随管理员删除而消失。
 

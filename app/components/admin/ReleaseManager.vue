@@ -93,7 +93,6 @@ function downloadLinks(r: any): Array<{ label: string; href: string }> {
   <section class="adm-pane">
     <div class="c-page-head" style="margin-bottom:var(--gap)">
       <h1 class="c-h1">发布管理</h1>
-      <p class="c-muted c-body">发布网页版本，或 Android / Windows 客户端版本；只有超级管理员可以发布。</p>
     </div>
     <div class="pub-grid">
       <!-- 新建发布 -->

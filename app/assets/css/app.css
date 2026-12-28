@@ -269,10 +269,9 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 /* ===================== 答题页：设计稿没有的补充 ===================== */
 /* PC 左侧栏（宽屏）：收紧间距（2026-12-28 用户要求）。
    设计稿里侧栏是吸顶的（position:sticky; top:80px），高度由内容撑开、没有上限：
-   窗口不够高时（笔记本，或浏览器窗口被压矮），底部的「确定」会被顶出屏幕——
-   「逐题」模式页面短，侧栏跟着页面滚到底还能点到；「全局」模式页面很长，侧栏始终吸在顶部，底部就永远够不到。
-   当时为此限高 80dvh、超出部分在侧栏内部滚动；后来用户要求去掉全部滚动吸附，
-   侧栏改成随页面一起滚（见文件末尾「滚动吸附全部去掉」），上面那个问题随之消失，限高与内部滚动一并撤掉 */
+   窗口不够高时（笔记本，或浏览器窗口被压矮），底部的「确定」会被顶出屏幕。
+   后来用户要求去掉全部滚动吸附，侧栏改成随页面一起滚；再后来（同日）用户又要求答题页的侧栏
+   在「全局」模式下粘在左侧，于是答题页侧栏恢复粘性定位并限高 100dvh 内部滚动（见文件末尾「滚动吸附全部去掉」一节的 .qz-side-quiz） */
 @media (min-width: 769px) {
   /* 以下只调答题页侧栏（.qz-side-quiz）：间距按用户要求收紧；背诵页侧栏内容很短，保持设计稿原样 */
   .qz-side-quiz {
@@ -447,9 +446,23 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
     max-width: none;
     flex: 1 1 100%;
   }
-  /* 知识点子页签的下拉带「科目」文字标签（外层是 .c-field），同样占满一行 */
+  /* 后台工具栏里带文字标签的下拉（外层是 .c-field，如审计页的「按管理员筛选」）同样占满一行 */
   .adm-toolbar > .c-field {
     flex: 1 1 100%;
+  }
+}
+/* 密钥页：「密钥名称」输入框和「生成密钥」按钮同一行（2026-12-28 用户要求）。
+   输入框默认 width:100%，在工具栏里会占满整行、把按钮挤到下一行，所以给它限宽；手机上仍然各占一行 */
+.adm-toolbar > .adm-key-name {
+  flex: 0 1 22rem;
+  width: auto;
+  min-width: 12rem;
+}
+@media (max-width: 768px) {
+  .adm-toolbar > .adm-key-name {
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 44px;
   }
 }
 /* 同步索引报告卡 */
@@ -738,9 +751,17 @@ html {
   scroll-snap-align: none;
   scroll-snap-stop: normal;
 }
-/* 答题 / 背诵 / 知识点页的左侧栏 .qz-side（design.css：position:sticky; top:80px）：随页面一起滚 */
+/* 答题 / 背诵 / 知识点页的左侧栏 .qz-side（design.css：position:sticky; top:80px）：默认随页面一起滚 */
 .qz-side {
   position: static;
+}
+/* 答题页例外（2026-12-28 用户要求）：切到「全局」模式后题目很长，侧栏要一直在左侧——恢复粘性定位。
+   页头已经不吸顶，所以离窗口顶 16px 就行；限高 + 内部滚动，保证窗口矮时底部的「确定」也够得着 */
+.qz-side-quiz {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
 }
 @media (max-width: 768px) {
   /* 移动端页头 .topbar（design.css 移动块：position:sticky; top:0; z-index:40）。同 PC 页头，保留层叠关系 */
@@ -819,6 +840,40 @@ html:not(.js) .home-notice-track {
   color: var(--text-2);
   white-space: nowrap;
 }
+/* 整个胶囊是一个按钮（点开看全部公告）：把按钮的默认外观去掉，外观仍由上面的 .home-notice 决定 */
+button.home-notice {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+button.home-notice:hover,
+button.home-notice:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+button.home-notice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 公告弹窗里的列表：一条一块，按后台的排序 */
+.home-notice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.home-notice-list > li {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--text-1);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
 /* ===================== 后台补充（三）：公告页签的列表、密钥页的「WebMCP 用的密钥」 ===================== */
 .adm-notice-list {
@@ -871,4 +926,79 @@ html:not(.js) .home-notice-track {
 }
 .adm-webmcp-line .c-btn {
   margin-left: 8px;
+}
+
+/* ===================== 后台补充（四）：题库管理 → 科目子页签 ===================== */
+/* 科目表格所在的卡片。min-width: 0 防止表格把容器撑宽：表格在手机上有 34rem 的最小宽度，靠 .adm-wrap 自己横向滚动 */
+.adm-subject-card {
+  min-width: 0;
+}
+.adm-subject-card .adm-wrap {
+  margin-top: 12px;
+}
+/* 新建 / 编辑弹窗里「印章字」「排序」两个字段并排一行 */
+.adm-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 480px) {
+  .adm-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* 科目表格「科目名称」一格：印章字 + 名称 */
+.adm-subject-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.adm-subject-foot {
+  margin: 12px 0 0;
+}
+/* 用户页：「管理员列表」标题与「添加管理员」按钮同一行（2026-12-28 用户要求） */
+.adm-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+  margin-bottom: var(--gap);
+}
+.adm-list-head .c-h3 {
+  margin: 0;
+}
+
+/* ===================== 发布页：左侧「最新版本」面板按平台分板块 ===================== */
+/* 2026-12-28 用户要求：左侧同时显示网页版 / Android APK / Windows 各自的最新版本与安装入口；哪一类没有发布过，就不出那一块 */
+.pub-latest-block + .pub-latest-block {
+  margin-top: calc(var(--gap) * 2);
+  padding-top: calc(var(--gap) * 2);
+  border-top: 1px dashed var(--line);
+}
+.pub-latest-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* 平台名做成小胶囊，放在版本号前面 */
+.pub-latest-kind {
+  flex: none;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+/* 板块里的规格表（系统要求 / SHA-256）与校验说明：板块之间已经有分隔线，这里收紧上下间距 */
+.pub-latest-block .pub-specs {
+  margin-top: var(--gap);
+  padding-top: 12px;
+}
+.pub-latest-block .pub-verify {
+  margin-top: var(--gap);
 }

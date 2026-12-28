@@ -42,7 +42,7 @@ export function buildWebMcpManifest(origin: string): Record<string, unknown> {
             'webmcp:read': '只能调用 method 为 GET 的接口',
             'webmcp:rw': '可调用全部接口',
           },
-          note: '以密钥创建者的身份生效；auth 为 super 的接口要求创建者是超级管理员。生成 / 修改密钥与管理员账号只能用浏览器登录会话',
+          note: '以密钥创建者的身份生效；auth 为 super 的接口要求创建者是超级管理员。生成 / 删除密钥与管理员账号只能用浏览器登录会话',
         },
       },
     },

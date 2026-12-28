@@ -60,8 +60,8 @@ for (const s of db.prepare('SELECT code, name, seal FROM subjects ORDER BY sort'
   console.log(`  ${s.seal}  ${s.name} (${s.code})`)
 }
 
-// 知识点归哪个科目：先按文件名 / 标题的关键字，判不出再用命令行指定的兜底科目
-const knowledgeSubjectOf = (name: string): string | null => matchSubjectByFileName(name) ?? knowledgeSubject
+// 知识点归哪个科目：先按文件名 / 标题的关键字，判不出再用命令行指定的兜底科目（关键字从 subjects 表读，建表那一步已经灌好）
+const knowledgeSubjectOf = (name: string): string | null => matchSubjectByFileName(name, db) ?? knowledgeSubject
 
 // ---- 第 2 步：可选——从旧站导入 ----
 if (fromDir) {
@@ -134,6 +134,23 @@ for (const f of readdirSync(knDir)) {
     createKnowledge({ subject_code: subject, kind: 'pdf', title: f.replace(/\.pdf$/i, ''), file_path: rel, size_bytes: statSync(dest).size })
     knCount++
     console.log(`  + 知识点 PDF「${f}」→ ${subject}`)
+  }
+}
+
+// 已经按科目放在 {科目}/ 目录下、但还没进 knowledge_items 的 PDF：整目录拷贝过来的数据、或后台删了记录又把文件放回来的情况。
+// 目录名就是科目码；不是科目的目录不碰。按 file_path 查重，已入索引的跳过
+const subjectCodes = new Set((db.prepare('SELECT code FROM subjects').all() as Array<{ code: string }>).map(r => r.code))
+for (const dir of readdirSync(knDir)) {
+  if (!subjectCodes.has(dir)) continue
+  const dirPath = join(knDir, dir)
+  if (!statSync(dirPath).isDirectory()) continue
+  for (const f of readdirSync(dirPath)) {
+    if (!f.toLowerCase().endsWith('.pdf')) continue
+    const rel = `knowledge/${dir}/${f}`
+    if (indexedByPath.get(rel)) continue
+    createKnowledge({ subject_code: dir, kind: 'pdf', title: f.replace(/\.pdf$/i, ''), file_path: rel, size_bytes: statSync(join(dirPath, f)).size })
+    knCount++
+    console.log(`  + 知识点 PDF「${f}」→ ${dir}（已在科目目录下，补进索引）`)
   }
 }
 

@@ -16,12 +16,13 @@
 | `quiz/` | 答题页专用 | `pages/quiz/[subject].vue` |
 | `recite/` | 背诵页专用 | `pages/recite/[subject].vue` |
 | `knowledge/` | 知识点页专用 | `pages/knowledge/[subject].vue` |
-| `admin/` | 后台五个页签及其子弹窗 | `pages/admin/index.vue`、`layouts/admin.vue` |
+| `home/` | 首页专用：公告跑马灯 | `pages/index.vue` |
+| `admin/` | 后台六个页签及其子弹窗、题库管理的「科目」子页签 | `pages/admin/index.vue`、`layouts/admin.vue` |
 | （根） | 跨页面的弹窗：本地题库导入 | `pages/hub.vue` |
 
 ---
 
-## `global/`（6 个）
+## `global/`（7 个）
 
 | 文件 | 职责 | 要点 |
 |---|---|---|
@@ -42,7 +43,12 @@
 | `ModeTabs.vue` | 功能 Tab：答题 / 背诵 / 知识点 | props `mode`；emit `change(mode)` |
 | `SubjectCard.vue` | 科目印章卡：科目名 + 题库数 / 题目数（知识点模式显示资料数）+ 简介 + 印章 | props `subject`（来自 `/api/subjects` 的一行）、`mode` |
 | `LocalBankCard.vue` | 本地题库卡 | props `mode`；emit `open`（打开导入弹窗）。未导入 → 显示导入入口；已导入 → 显示题库名可点进练习，右侧「替换」按钮重新打开弹窗 |
-| `HomeNotice.vue` | 首页公告 | 胶囊形色块，文字从右往左循环滚动（两份文字 + requestAnimationFrame 推轨道，速度固定 36px/s）；PC / 手机两套 hero 各一个，同一时刻只有一套可见。数据 `GET /api/notices`，没有启用的公告时不渲染；系统开了「减弱动态效果」时静止显示 |
+
+## `home/`（1 个）
+
+| 文件 | 职责 | 要点 |
+|---|---|---|
+| `HomeNotice.vue` | 首页公告 | 胶囊形色块，文字从右往左循环滚动（两份文字 + requestAnimationFrame 推轨道，速度固定 36px/s）；PC / 手机两套 hero 各一个，同一时刻只有一套可见。数据 `GET /api/notices`，没有启用的公告时不渲染；系统开了「减弱动态效果」时静止显示。**整个胶囊是一个按钮，点开弹窗按顺序列出全部（启用中的）公告**（2026-12-28 用户要求；弹窗用全局的 `UiModal`，底部一个「知道了」） |
 
 ## `quiz/`（3 个）
 
@@ -60,7 +66,7 @@
 
 | 文件 | 职责 | props / emits |
 |---|---|---|
-| `ReciteCard.vue` | 背诵卡：题干 + 答案按段落、按句切分；被遮句是墨块，鼠标悬停或点击临时显现，点击可固定显现 | props `index`、`total`、`q`、`paras`（`Seg[][]`，句子 + 是否被遮）、`isPeeked`、`bankId`；emit `peek(段落, 句)` |
+| `ReciteCard.vue` | 背诵卡：题干 + 答案按段落、按句切分；被遮句是墨块，鼠标悬停或点击临时显现，点击可固定显现。答案下方的提示区标签叫**「助记」**而不是「解析」（2026-12-28 用户要求，背诵资料里这一栏本来就是口诀 / 关键词） | props `index`、`total`、`q`、`paras`（`Seg[][]`，句子 + 是否被遮）、`isPeeked`、`bankId`；emit `peek(段落, 句)` |
 | `ReciteModeSwitch.vue` | 遮挡三模式（全部不遮 / 隔句遮 / 全部遮）+「重新遮挡」 | props `mode`、`compact?`；emit `change(mode)`、`remask` |
 
 ## `knowledge/`（1 个）
@@ -69,18 +75,19 @@
 |---|---|---|
 | `KnowledgeList.vue` | 知识点列表，按「PDF 文件」「链接」两组展示；PDF 行下载，链接行新开页跳转。只显示域名，不显示完整 URL | `items`（`/api/knowledge` 返回的数组） |
 
-## `admin/`（8 个）
+## `admin/`（9 个）
 
 | 文件 | 职责 | 调的接口 |
 |---|---|---|
 | `AdminShell.vue` | 后台壳：PC 左侧图标导航 / 手机顶部页签。props `tab`；emit `change(tab)`。发布页签仅超管可见。**退出入口两种形态都有**：PC 在左侧导航末尾；手机在页签条右端固定一个「退出」按钮，页签排在它左侧的内层滚动区 `.adm-tabs-scroll` 里横向滚动——页签再多也只滚页签栏、不撑宽页面，退出按钮始终可见、不遮页签 | — |
-| `BankManager.vue` | 题库页签：答题 / 背诵 / 知识点三个子页签 + 搜索 + 上传 / 编辑 / 删除 / 导出 + **同步索引**（带同步报告）+ 知识点上传 PDF / 添加 / 编辑 / 删除。知识点行的结构是 `.kn-row` > 图标 + `.kn-row-main`（标题 + 元信息）+ **直接放着的「删除」按钮**（按设计稿，不套 `.adm-row-actions`，原因见 `assets/README.md`）；工具栏的科目下拉在答题 / 背诵 / 知识点三个子页签里宽屏限宽 200px、窄屏占满一行（`.adm-subject`；知识点子页签的那个带「科目」文字标签） | `GET/POST /api/banks`、`PUT /api/banks/put/{id}`、`DELETE /api/banks/delete/{id}`、`POST /api/banks/resync`、`/api/knowledge/*` |
+| `BankManager.vue` | 题库页签：答题 / 背诵 / 知识点 / **科目**四个子页签 + 上传 / 编辑 / 删除 + **同步索引**（带同步报告）+ 知识点上传 PDF / 添加 / 删除；「科目」子页签的工具栏多一个「新建科目」按钮（通过 ref 调 `SubjectManager.openCreate()`）。题库卡片的元信息里显示**上传人**（`uploader_name`，经后台上传的才有；直接放文件同步来的显示「—」）。2026-12-28 用户要求去掉了**搜索框、「导出全部」按钮，以及子页签上方「某科 · N 套 · N 题」那句说明**。知识点行的结构是 `.kn-row` > 图标 + `.kn-row-main`（标题 + 元信息）+ **直接放着的「删除」按钮**（按设计稿，不套 `.adm-row-actions`，原因见 `assets/README.md`）；工具栏的科目下拉在答题 / 背诵 / 知识点三个子页签里是**同一个** `select`（宽屏限宽 200px、窄屏占满一行，`.adm-subject`；2026-12-28 用户反馈知识点那边多了一个「科目」文字标签，已统一去掉）；科目增删改后刷新下拉，当前选中的科目被删了就切到第一个 | `GET/POST /api/banks`、`PUT /api/banks/put/{id}`、`DELETE /api/banks/delete/{id}`、`POST /api/banks/resync`、`/api/knowledge/*`、`GET /api/subjects` |
 | `AdminBankEditor.vue` | 题库上传 / 编辑弹窗：粘贴 JSON 或选文件 → 服务端校验 → 逐条错误 → 提交。props `bank`、`mode`、`subject`、`title`；emit `saved` | `GET /api/banks/{id}`、`POST /api/banks`、`PUT /api/banks/put/{id}` |
+| `SubjectManager.vue` | 题库管理的「科目」子页签：科目表格（序号 / 科目名称 / 文件夹名称（科目码）/ 题库数（答题 + 背诵，带明细）/ 创建人 + 编辑 / 删除）+ **新建 / 编辑弹窗**（科目码、名称、印章字、排序、识别关键字、一句话简介；编辑时科目码不可改）。页面只留表格，「新建科目」按钮在父组件的工具栏里，通过 `defineExpose({ openCreate })` 打开弹窗。**删除是级联的**（2026-12-28 用户要求）：确认框写明「科目下的 N 套题库、M 份资料也会被一并删除，此操作不可逆」，确认后接口连同题库（含 JSON 文件）、知识点（含 PDF）一起删。任何增删改 emit `changed` | `GET /api/subjects/list`、`POST /api/subjects`、`PUT /api/subjects/put/{code}`、`DELETE /api/subjects/delete/{code}` |
 | `ReleaseManager.vue` | 发布页签：新建发布表单（**发布类型三选一**：网页版本 / 客户端 / 网页 + 客户端 → 版本号 / 版本名 / 更新日志；客户端类型另有系统要求、apk / exe 拖拽区，以及手机 APP 更新要用的三项——**APP 版本号**（打包时 manifest.json 的 versionCode，传了 apk 或热更新包必填）、**热更新包 WGT**、**热更新最低兼容的 APP 版本号**）+ 历史版本（带平台标签、APP 版本号，下载链接有 APK / Windows / 热更新包三个）。**纯网页版本不要求传安装包**；客户端类型什么都不传、或该填的版本号没填，会被前端拦下 | `GET/POST /api/releases` |
-| `KeyManager.vue` | 密钥页签：生成密钥 + 列表（掩码 / 吊销·启用）。明文只在生成时显示一次——弹窗里只有密钥和一个「复制」按钮，点完复制即记到本浏览器供 WebMCP 用并关闭弹窗（用户要求，不做验证）；页面上另有一行「WebMCP 用的密钥」状态与「清除」。**只列自己创建的密钥；超管看得到全部，列表多一列「所属」标明创建者**（过滤在接口里做，见 `server/api/keys`）。说明文案写明用法：请求头 `Authorization: Bearer sk-…`，只读密钥只能查询，详见 `/.well-known/webmcp.md` | `GET/POST /api/keys`、`PUT /api/keys/{id}` |
+| `KeyManager.vue` | 密钥页签：生成密钥 + 列表（掩码 / 删除）。工具栏只有「密钥名称」输入框和「生成密钥」按钮，两者在同一行；不再有「只读 / 读写」可选，生成的都是读写密钥。明文只在生成时显示一次——弹窗里只有密钥和一个「复制」按钮，点完复制即记到本浏览器供 WebMCP 用并关闭弹窗（用户要求，不做验证）；页面上另有一行「WebMCP 用的密钥」状态与「清除」。**只列自己创建的密钥；超管看得到全部，列表多一列「所属」标明创建者**（过滤在接口里做，见 `server/api/keys`）。列表没有「范围 / 状态」列——密钥没有吊销态，不要了就点「删除」（先弹确认框，删除后用它调接口立即失效）。说明文案写明用法：请求头 `Authorization: Bearer sk-…`，可读可写，详见 `/.well-known/webmcp.md` | `GET/POST /api/keys`、`DELETE /api/keys/delete/{id}` |
 | `NoticeManager.vue` | 公告页签（需登录）：新建 / 编辑表单（内容最多 200 字、排序）+ 全部公告列表（停用·启用 / 编辑 / 删除）。首页跑马灯只显示启用中的 | `GET /api/notices/list`、`POST /api/notices`、`PUT /api/notices/put/{id}`、`DELETE /api/notices/delete/{id}` |
 | `AuditTable.vue` | 审计页签：按管理员筛选 + 日志表 | `GET /api/audit`、`GET /api/admins` |
-| `UserManager.vue` | 用户页签：当前管理员工作证卡 + 管理员列表（仅超管）。**删除是软删除**：列表里消失、不能登录、名下密钥全部吊销，但数据库里的行保留（审计记录还要引用它），确认框里写明了这一点 | `GET /api/admins`、`PUT/DELETE /api/admins/{id}` |
+| `UserManager.vue` | 用户页签：当前管理员工作证卡 + 管理员列表（仅超管）。「管理员列表」标题与「添加管理员」按钮在**同一行**（`.adm-list-head`，2026-12-28 用户要求）。**删除是软删除**：列表里消失、不能登录、名下密钥全部删除，但数据库里的行保留（审计记录还要引用它），确认框里写明了这一点 | `GET /api/admins`、`PUT/DELETE /api/admins/{id}` |
 | `AdminFormModal.vue` | 添加 / 编辑管理员弹窗。props `admin`；emit `saved` | `POST /api/admins`、`PUT /api/admins/{id}` |
 
 ## 根目录（1 个）

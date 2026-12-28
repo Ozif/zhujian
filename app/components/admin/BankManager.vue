@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// @description 题库页签：子页签（答题/背诵/知识点）+ 搜索 + 上传/编辑/删除/导出 + ★同步索引 + 知识点（上传 PDF / 添加链接）
+// @description 题库页签：子页签（答题/背诵/知识点/科目）+ 上传/编辑/删除 + ★同步索引 + 知识点（上传 PDF / 添加链接）
 // @see ../../../quiz-v2-目录树.md；DOM 平移自设计稿 #adm-tab-bank（adm-tabs / adm-toolbar / quiz-card）
-const { subjects } = useSubjects()
+// 「科目」子页签的内容在 SubjectManager.vue：科目增删改后它 emit('changed')，这里刷新科目下拉
+// 2026-12-28 用户要求去掉了搜索框和「导出全部」按钮，也去掉了子页签上方那句「某科 · N 套 · N 题」的说明文字
+const { subjects, refresh: refreshSubjects } = useSubjects()
 const toast = useToast()
-const sub = ref<'quiz' | 'recite' | 'knowledge'>('quiz')
+const sub = ref<'quiz' | 'recite' | 'knowledge' | 'subject'>('quiz')
 const subject = ref('dianqi')
-const keyword = ref('')
 const banks = ref<any[]>([])
 const knowledge = ref<any[]>([])
 const busy = ref(false)
@@ -14,8 +15,12 @@ const resyncReport = ref<any | null>(null)
 const editorOpen = ref(false)
 const editorBank = ref<any | null>(null)
 const editorTitle = ref('')
+// 科目子页签的组件实例：工具栏的「新建科目」按钮要调它的 openCreate() 打开弹窗
+const subjectManager = ref<{ openCreate: () => void } | null>(null)
 
 async function loadBanks() {
+  // 科目子页签自己取数据（/api/subjects/list），不走题库 / 知识点接口
+  if (sub.value === 'subject') return
   if (sub.value === 'knowledge') {
     knowledge.value = await $fetch('/api/knowledge', { query: { subject: subject.value } })
     return
@@ -25,8 +30,6 @@ async function loadBanks() {
 watch([sub, subject], loadBanks, { immediate: true })
 
 const subjectName = computed(() => subjects.value.find(s => s.code === subject.value)?.name ?? subject.value)
-const filtered = computed(() => banks.value.filter(b => !keyword.value || b.title.includes(keyword.value)))
-const summary = computed(() => sub.value === 'knowledge' ? `${subjectName.value} · ${knowledge.value.length} 份资料` : `${subjectName.value} · ${filtered.value.length} 套 · ${filtered.value.reduce((a, b) => a + b.question_count, 0)} 题`)
 
 // 题型分布（从索引拿不到，先只显示题数；编辑时能看到详情）
 async function resync() {
@@ -36,11 +39,19 @@ async function resync() {
     resyncReport.value = await $fetch('/api/banks/resync', { method: 'POST' })
     toast.push(`同步完成：新增 ${resyncReport.value.added.length} · 更新 ${resyncReport.value.updated.length} · 清除 ${resyncReport.value.removed.length}`, 'ok')
     await loadBanks()
+    // 同步会改各科目的题库数，科目列表（含计数）也刷一下
+    await refreshSubjects()
   } catch (e: any) {
     toast.push(e?.data?.statusMessage || '同步失败', 'err')
   } finally {
     busy.value = false
   }
+}
+
+/** 科目子页签增删改之后：刷新科目下拉；当前选中的科目被删了就切到第一个 */
+async function onSubjectsChanged() {
+  await refreshSubjects()
+  if (!subjects.value.some(s => s.code === subject.value)) subject.value = subjects.value[0]?.code ?? ''
 }
 
 function openEditor(bank: any | null) {
@@ -55,15 +66,6 @@ async function removeBank(b: any) {
     toast.push('已删除', 'ok')
     await loadBanks()
   } catch (e: any) { toast.push(e?.data?.statusMessage || '删除失败', 'err') }
-}
-async function exportAll() {
-  const all = await Promise.all(filtered.value.map(b => $fetch(`/api/banks/${encodeURIComponent(b.id)}`).catch(() => null)))
-  const blob = new Blob([JSON.stringify(all.filter(Boolean), null, 2)], 'application/json')
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `${subject.value}-${sub.value}-export.json`
-  a.click()
-  URL.revokeObjectURL(a.href)
 }
 
 // 知识点
@@ -112,7 +114,6 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
   <section class="adm-pane">
     <div class="c-page-head" style="margin-bottom:var(--gap)">
       <h1 class="c-h1">题库管理</h1>
-      <p class="c-muted c-body">{{ summary }}</p>
     </div>
 
     <!-- 同步报告 -->
@@ -126,36 +127,28 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
       <button type="button" role="tab" data-bank-tab="ans" :aria-selected="sub === 'quiz'" @click="sub = 'quiz'">答题</button>
       <button type="button" role="tab" data-bank-tab="recite" :aria-selected="sub === 'recite'" @click="sub = 'recite'">背诵</button>
       <button type="button" role="tab" data-bank-tab="kn" :aria-selected="sub === 'knowledge'" @click="sub = 'knowledge'">知识点</button>
+      <button type="button" role="tab" data-bank-tab="subject" :aria-selected="sub === 'subject'" @click="sub = 'subject'">科目</button>
     </div>
 
     <div class="adm-toolbar">
-      <template v-if="sub !== 'knowledge'">
+      <!-- 科目下拉：答题 / 背诵 / 知识点三个子页签共用同一个（2026-12-28 用户反馈知识点那边多了一个「科目」标签，已统一）；
+           科目子页签是在管理科目本身，不需要这个下拉 -->
+      <template v-if="sub !== 'subject'">
         <select v-model="subject" class="qz-select adm-subject" aria-label="科目">
           <option v-for="s in subjects" :key="s.code" :value="s.code">{{ s.name }}</option>
         </select>
-        <div class="adm-search">
-          <svg class="c-icon" aria-hidden="true"><use href="#i-search" /></svg>
-          <label class="c-sr" for="adm-q">搜索题库</label>
-          <input id="adm-q" v-model="keyword" class="c-input" type="search" placeholder="搜索题库名称…">
-        </div>
       </template>
-      <label v-else class="c-field"><span class="c-label">科目</span>
-        <select v-model="subject" class="qz-select"><option v-for="s in subjects" :key="s.code" :value="s.code">{{ s.name }}</option></select>
-      </label>
       <div class="adm-actions">
-        <!-- ★ 同步索引：scp 直传后点这里 -->
+        <!-- ★ 同步索引：scp 直传后点这里；科目改了关键字后也靠它重新归类 -->
         <button type="button" class="c-btn c-btn-line" :disabled="busy" @click="resync">
           <svg class="c-icon" aria-hidden="true"><use href="#i-attach" /></svg>{{ busy ? '同步中…' : '同步索引' }}
         </button>
-        <template v-if="sub !== 'knowledge'">
+        <template v-if="sub === 'quiz' || sub === 'recite'">
           <button type="button" class="c-btn c-btn-primary" @click="openEditor(null)">
             <svg class="c-icon" aria-hidden="true"><use href="#i-plus" /></svg>上传题库
           </button>
-          <button type="button" class="c-btn c-btn-line" @click="exportAll">
-            <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>导出全部
-          </button>
         </template>
-        <template v-else>
+        <template v-else-if="sub === 'knowledge'">
           <button type="button" class="c-btn c-btn-primary" @click="pdfInput?.click()">
             <svg class="c-icon" aria-hidden="true"><use href="#i-plus" /></svg>上传 PDF
           </button>
@@ -164,17 +157,24 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
             <svg class="c-icon" aria-hidden="true"><use href="#i-plus" /></svg>添加链接
           </button>
         </template>
+        <!-- 科目子页签：新建走弹窗（表单在 SubjectManager 里） -->
+        <template v-else-if="sub === 'subject'">
+          <button type="button" class="c-btn c-btn-primary" @click="subjectManager?.openCreate()">
+            <svg class="c-icon" aria-hidden="true"><use href="#i-plus" /></svg>新建科目
+          </button>
+        </template>
       </div>
     </div>
 
     <!-- 答题/背诵列表：quiz-card -->
-    <div v-if="sub !== 'knowledge'" id="adm-rows" class="c-stack c-reveal" style="--gap:16px">
-      <article v-for="(b, i) in filtered" :key="b.id" class="quiz-card">
+    <div v-if="sub === 'quiz' || sub === 'recite'" id="adm-rows" class="c-stack c-reveal" style="--gap:16px">
+      <article v-for="(b, i) in banks" :key="b.id" class="quiz-card">
         <span class="quiz-card-idx" aria-hidden="true">{{ i + 1 }}</span>
         <div class="quiz-card-main">
           <h3 class="quiz-card-name">{{ b.title }}</h3>
+          <!-- 上传人：经后台上传的题库记着是哪位管理员传的；直接放文件再同步索引的没有这一项，显示「—」 -->
           <p class="quiz-card-meta">
-            <span>{{ subjectName }}</span><span>{{ b.question_count }} 题</span><span>更新于 {{ fmtDate(b.updated_at) }}</span>
+            <span>{{ subjectName }}</span><span>{{ b.question_count }} 题</span><span>上传：{{ b.uploader_name ?? '—' }}</span><span>更新于 {{ fmtDate(b.updated_at) }}</span>
           </p>
         </div>
         <div class="adm-row-actions">
@@ -182,11 +182,11 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
           <button type="button" class="c-btn c-btn-sm adm-del" :aria-label="`删除 ${b.title}`" @click="removeBank(b)">删除</button>
         </div>
       </article>
-      <p v-if="!filtered.length" class="c-body c-muted">没有匹配的题库。</p>
+      <p v-if="!banks.length" class="c-body c-muted">这个科目还没有题库。</p>
     </div>
 
     <!-- 知识点列表 -->
-    <div v-else id="adm-rows" class="c-stack c-reveal" style="--gap:16px">
+    <div v-else-if="sub === 'knowledge'" id="adm-rows" class="c-stack c-reveal" style="--gap:16px">
       <div v-for="it in knowledge" :key="it.id" class="kn-row">
         <svg class="c-icon" aria-hidden="true"><use :href="it.kind === 'pdf' ? '#i-book' : '#i-link'" /></svg>
         <div class="kn-row-main">
@@ -200,6 +200,9 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
       <p v-if="!knowledge.length" class="c-body c-muted">这个科目还没有资料。</p>
     </div>
 
+    <!-- 科目管理：表格；新建 / 编辑在弹窗里 -->
+    <SubjectManager v-else ref="subjectManager" @changed="onSubjectsChanged" />
+
     <!-- 添加链接 -->
     <UiModal v-model:open="linkOpen" title="添加链接">
       <label class="c-field"><span class="c-label">标题</span><input v-model="linkTitle" class="c-input" placeholder="如：热电AI总结"></label>
@@ -210,7 +213,7 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
       </template>
     </UiModal>
 
-    <!-- 上传/编辑题库 -->
-    <AdminBankEditor v-model:open="editorOpen" :bank="editorBank" :mode="sub" :subject="subject" :title="editorTitle" @saved="loadBanks" />
+    <!-- 上传/编辑题库（只有答题 / 背诵子页签会打开它） -->
+    <AdminBankEditor v-model:open="editorOpen" :bank="editorBank" :mode="sub === 'recite' ? 'recite' : 'quiz'" :subject="subject" :title="editorTitle" @saved="loadBanks" />
   </section>
 </template>

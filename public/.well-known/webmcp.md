@@ -15,7 +15,7 @@
 
 ## 1. 工具挂在哪儿、什么时候出现（方式 A 的挂载规则）
 
-WebMCP 的工具属于注册它的那个页面。本站全部工具都在每个页面上注册，管理类工具挂不挂只看一件事：**这个浏览器里记住了哪位管理员的 AI 密钥**（管理员在后台「密钥」页生成密钥后点「复制」即记下，明文只存在那个浏览器里，不做验证；密钥被吊销后工具调用会拿到未授权并自动注销）：
+WebMCP 的工具属于注册它的那个页面。本站全部工具都在每个页面上注册，管理类工具挂不挂只看一件事：**这个浏览器里记住了哪位管理员的 AI 密钥**（管理员在后台「密钥」页生成密钥后点「复制」即记下，明文只存在那个浏览器里，不做验证；密钥被删除后工具调用会拿到未授权并自动注销）：
 
 | 分组（清单里的 `auth`） | 工具数 | 出现在哪些页面 | 出现条件 |
 |---|---|---|---|
@@ -28,9 +28,9 @@ WebMCP 的工具属于注册它的那个页面。本站全部工具都在每个�
 | 现象 | 原因 | 怎么办 |
 |---|---|---|
 | 返回 `[]` | 浏览器不支持 WebMCP，或页面脚本还没跑完 | 确认浏览器支持（见 2.1），等页面加载完成再试 |
-| 只有 6 个只读工具 | 这个浏览器没有记住 AI 密钥，或记住的密钥已被吊销 | 请管理员登录后台「密钥」页，生成一把密钥并点「复制」，然后刷新页面 |
+| 只有 6 个只读工具 | 这个浏览器没有记住 AI 密钥，或记住的密钥已被删除 | 请管理员登录后台「密钥」页，生成一把密钥并点「复制」，然后刷新页面 |
 | 少了 `save_web_release`、`list_admins` | 配置的密钥，其创建者不是超级管理员 | 这两个工具仅超管的密钥可用，请勿尝试绕过 |
-| 工具列表变了 | 管理员保存 / 更换 / 清除了密钥，或密钥被吊销 | 监听 `toolchange` 事件（见 2.5） |
+| 工具列表变了 | 管理员保存 / 更换 / 清除了密钥，或密钥被删除 | 监听 `toolchange` 事件（见 2.5） |
 
 工具的注册与注销完全由站点管理：清除密钥或密钥失效时立即注销管理类工具。**代理不需要、也不应该自己调用 `unregisterTool` 之类接口。**
 
@@ -73,7 +73,7 @@ const result = await document.modelContext.executeTool(tool, { subject: 'xiandai
 | code | 含义 | 建议 |
 |---|---|---|
 | `INVALID_ARGUMENT` | 参数缺失或类型不对，工具入口就拦下了 | 对照 `inputSchema` 改参数 |
-| `UNAUTHORIZED` | 没有配置 AI 密钥，或密钥无效 / 已吊销 | 请管理员在后台配置一把有效密钥 |
+| `UNAUTHORIZED` | 没有配置 AI 密钥，或密钥无效 / 已删除 | 请管理员在后台配置一把有效密钥 |
 | `FORBIDDEN` | 权限不够（如普通管理员调了超管接口） | 不要重试，告知用户 |
 | `NOT_FOUND` | 指定的 id 不存在 | 用 `list_*` 工具重新取 id |
 | `VALIDATION_FAILED` | 内容校验不通过（如题库格式错误） | `message` 里有前几条错误，逐条修 |
@@ -99,8 +99,8 @@ document.modelContext.addEventListener('toolchange', async () => {
 
 - 由管理员在本站后台的「密钥」页签生成，形如 `sk-…`。**明文只在生成时显示一次**，站点只保存它的哈希。
 - 每把密钥属于生成它的管理员，**调用时以该管理员的身份生效**；`auth` 为 `super` 的接口要求创建者是超级管理员。
-- 两种权限范围：`webmcp:read` **只读**（只能调 `GET` 接口）；`webmcp:rw` **读写**（全部接口）。
-- 密钥被吊销、或创建者被停用 / 删除后立即失效。
+- 现在生成的密钥都是**读写**（`webmcp:rw`，可调全部接口），后台不再提供只读密钥。历史遗留的只读密钥（`webmcp:read`）仍只能调 `GET` 接口，发写请求会得到 403。
+- 密钥被删除、或创建者被停用 / 删除后立即失效。密钥没有「吊销」状态，不要了就由管理员在后台删除。
 
 **保管**：把密钥当作该管理员的账号凭据对待。不要写进会提交的代码、日志或聊天记录；建议放在环境变量或本地配置文件里。
 
@@ -116,7 +116,7 @@ Content-Type: application/json
   - `upload_knowledge_pdf` → `POST /api/knowledge/file`，`multipart/form-data`，字段 `subject` + `file`（直接传 PDF 二进制，不用 base64）
   - `save_web_release` → `POST /api/releases`，`multipart/form-data`，字段 `version`、`version_name`、`notes_md`、`has_web=1`
 - `GET /api/admin/me` 带密钥可查看「这把密钥现在以谁的身份生效」。
-- **不接受密钥的接口**：生成 / 吊销 / 启用密钥，以及管理员账号的增删改——这几类不在工具清单里，走 HTTP 时也只认浏览器登录会话（一把密钥不该能再造出密钥或改动账号）。
+- **不接受密钥的接口**：生成 / 删除密钥，以及管理员账号的增删改——这几类不在工具清单里，走 HTTP 时也只认浏览器登录会话（一把密钥不该能再造出密钥、删掉别的密钥或改动账号）。
 
 ### 3.3 示例
 
@@ -125,7 +125,7 @@ Content-Type: application/json
 curl -H "Authorization: Bearer $ZHUJIAN_KEY" \
   "https://<本站域名>/api/banks?subject=xiandai&mode=quiz"
 
-# 添加一条知识点链接（需要 webmcp:rw）
+# 添加一条知识点链接（写接口；现在生成的密钥都是读写，可直接调）
 curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: application/json" \
   -d '{"subject":"falv","title":"电力法学习笔记","url":"https://example.com/note"}' \
   "https://<本站域名>/api/knowledge/link"
@@ -137,8 +137,8 @@ curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: applicati
 
 | 状态码 | 含义 |
 |---|---|
-| 401 | 没带密钥 / 密钥无效或已吊销 / 未登录 |
-| 403 | 权限不够，或**只读密钥调了写接口** |
+| 401 | 没带密钥 / 密钥无效或已删除 / 未登录 |
+| 403 | 权限不够，或**历史遗留的只读密钥调了写接口** |
 | 404 | id 不存在 |
 | 422 | 参数或内容校验不通过 |
 | 413 | 超过大小限制（题库 2MB，PDF 50MB） |
@@ -192,6 +192,8 @@ curl -X POST -H "Authorization: Bearer $ZHUJIAN_KEY" -H "Content-Type: applicati
 ### 5.1 `list_subjects`
 
 无参数。返回科目数组，每项：`code`（科目代码，其它工具的 `subject` 参数用它）、`name`、`seal`（印章字）、`desc`（简介）、`counts`（该科目**有内容的**模式各自的题库数与题目数，键为 `quiz` / `recite` / `knowledge`，没有内容的模式不出现）。
+
+科目不是写死的：管理员可以在后台「题库管理 → 科目」里增删改，所以每次都以这里的实时返回为准，不要把代码清单硬编码进提示词。科目的增删改没有开放成工具（只能用登录会话在后台操作）。
 
 ```js
 const tool = tools.find(t => t.name === 'list_subjects')
@@ -326,7 +328,7 @@ const { data } = JSON.parse((await document.modelContext.executeTool(tool, {})).
 
 ### 5.17 `list_keys`（只读）
 
-无参数。返回密钥数组：`name`、`key_preview`（掩码）、`scopes`（`webmcp:read` / `webmcp:rw`）、`status`（`active` / `revoked`）、`created_at`。普通管理员只看到自己的；超级管理员看到全部并带 `admin_name`。
+无参数。返回密钥数组：`name`、`key_preview`（掩码）、`scopes`（现在生成的都是 `webmcp:rw`；历史遗留的只读密钥为 `webmcp:read`）、`status`（新建的密钥都是 `active`；历史遗留的可能仍是 `revoked`，这些密钥同样已不可用）、`created_at`。普通管理员只看到自己的；超级管理员看到全部并带 `admin_name`。密钥没有吊销态，不要了会被整行删除、不再出现在这个数组里。
 
 ### 5.18 `save_web_release`（重大，仅超管）
 

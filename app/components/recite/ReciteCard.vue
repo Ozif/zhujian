@@ -69,8 +69,9 @@ watch(() => props.q, () => { nextTick(renderMath); nextTick(playAnswer) })
       </p>
     </div>
 
+    <!-- 背诵页的「解析」叫「助记」（2026-12-28 用户要求）：这里放的是帮记忆的提示，不是题目解析 -->
     <div v-if="q.analysis && q.analysis !== '无'" class="rc-analysis qz-explain">
-      <p><span class="c-chip">解析</span> <span v-html="withMath(q.analysis)" /></p>
+      <p><span class="c-chip">助记</span> <span v-html="withMath(q.analysis)" /></p>
     </div>
   </article>
 </template>

@@ -1,9 +1,9 @@
-// @description SQLite 索引层：连接单例 + 建表 DDL + 种子科目 + 列表查询（列表接口全部 0 文件 IO）
+// @description SQLite 索引层：连接单例 + 建表 DDL + 种子科目 + 列表查询 + 科目表的增删改（列表接口全部 0 文件 IO）
 // @see ../quiz-v2-目录树.md；核心决策：SQLite 只做索引，题库 JSON 正文才是唯一真源，本文件绝不读题库正文
 // 设计约束：db 由调用方传入或由此处取单例，scripts/migrate.ts 与 Nitro 共用同一份 DDL
 import Database from 'better-sqlite3'
 import { join } from 'node:path'
-import { SUBJECT_SEEDS } from './subjects'
+import { SUBJECT_SEEDS, parseKeywords, type SubjectInput } from './subjects'
 
 /**
  * @description 全部建表语句。知识点的 PDF 与链接归一进 knowledge_items 表；releases 在旧站字段基础上加了 Windows 包（exe_*）与「是否含网页版本」（has_web），
@@ -14,7 +14,12 @@ CREATE TABLE IF NOT EXISTS subjects(
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   seal TEXT NOT NULL,
-  sort INTEGER NOT NULL DEFAULT 0);
+  sort INTEGER NOT NULL DEFAULT 0,
+  keywords TEXT,
+  intro TEXT,
+  created_by TEXT REFERENCES admins(id),
+  created_at INTEGER,
+  updated_at INTEGER);
 
 CREATE TABLE IF NOT EXISTS banks(
   id TEXT PRIMARY KEY,
@@ -27,7 +32,8 @@ CREATE TABLE IF NOT EXISTS banks(
   file_path TEXT NOT NULL,
   file_name TEXT NOT NULL,
   file_mtime INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL);
+  updated_at INTEGER NOT NULL,
+  uploaded_by TEXT REFERENCES admins(id));
 CREATE INDEX IF NOT EXISTS idx_banks_subject ON banks(subject_code, mode, updated_at);
 CREATE INDEX IF NOT EXISTS idx_banks_title ON banks(title);
 
@@ -109,8 +115,28 @@ let _db: Database.Database | null = null
 export function initSchema(db: Database.Database): void {
   db.exec(DDL)
   migrateColumns(db)
-  const insert = db.prepare('INSERT OR IGNORE INTO subjects(code, name, seal, sort) VALUES(?,?,?,?)')
-  for (const s of SUBJECT_SEEDS) insert.run(s.code, s.name, s.seal, s.sort)
+  seedSubjects(db)
+}
+
+/**
+ * @description 灌种子科目。种子只在 subjects 表为空（首次建库）时整批灌进去；之后科目归后台管理，管理员删掉的科目不会再回来。
+ *              科目入库之前建的老库：表里已有这 8 行、但没有关键字和简介——只补这两列，不新增行
+ * @param db 已打开的 SQLite 连接
+ */
+function seedSubjects(db: Database.Database): void {
+  const count = (db.prepare('SELECT COUNT(*) AS n FROM subjects').get() as { n: number }).n
+  const now = Date.now()
+  if (count === 0) {
+    const insert = db.prepare(`
+      INSERT INTO subjects(code, name, seal, sort, keywords, intro, created_by, created_at, updated_at)
+      VALUES(?,?,?,?,?,?,NULL,?,?)
+    `)
+    for (const s of SUBJECT_SEEDS) insert.run(s.code, s.name, s.seal, s.sort, JSON.stringify(s.keywords), s.desc, now, now)
+    return
+  }
+  // 老库补列：keywords 还为空的行就是种子科目（后台新建的科目一定带 keywords，哪怕是空数组）
+  const backfill = db.prepare('UPDATE subjects SET keywords = ?, intro = ?, created_at = ?, updated_at = ? WHERE code = ? AND keywords IS NULL')
+  for (const s of SUBJECT_SEEDS) backfill.run(JSON.stringify(s.keywords), s.desc, now, now, s.code)
 }
 
 /**
@@ -119,6 +145,15 @@ export function initSchema(db: Database.Database): void {
  * 每项：表名、列名、完整的列定义
  */
 const COLUMN_MIGRATIONS: Array<{ table: string; column: string; definition: string }> = [
+  // 2026-12-28：科目入库。keywords 是 JSON 数组文本（文件名前缀关键字），intro 是一句话简介，
+  // created_by 是创建它的管理员（为空 = 首次建库带的种子科目）。老库的这几列由 seedSubjects 补内容
+  { table: 'subjects', column: 'keywords', definition: 'keywords TEXT' },
+  { table: 'subjects', column: 'intro', definition: 'intro TEXT' },
+  { table: 'subjects', column: 'created_by', definition: 'created_by TEXT REFERENCES admins(id)' },
+  { table: 'subjects', column: 'created_at', definition: 'created_at INTEGER' },
+  { table: 'subjects', column: 'updated_at', definition: 'updated_at INTEGER' },
+  // 2026-12-28：题库是哪位管理员经后台上传的（用户要求题库列表显示上传人）。直接放文件再同步索引的题库没有这一项，为空
+  { table: 'banks', column: 'uploaded_by', definition: 'uploaded_by TEXT REFERENCES admins(id)' },
   // 2026-12-28：这条发布是否包含网页版本（1 是 / 0 否）。发布不一定带安装包，网页版本只记版本号与更新日志
   { table: 'releases', column: 'has_web', definition: 'has_web INTEGER NOT NULL DEFAULT 0' },
   // 2026-12-28：APP 的整数版本号（打包时 manifest.json 里的 versionCode）。手机 APP 拿它和自己比较，判断有没有新版本；
@@ -160,42 +195,163 @@ export function getDb(): Database.Database {
   return _db
 }
 
-/** 科目行（含各 mode 的题库数与题目数、简介） */
+/** 科目行（学习页用：含各 mode 的题库数与题目数、简介）。不含创建人、关键字这些管理字段——公开接口 /api/subjects 用的就是它 */
 export interface SubjectRow {
   code: string
   name: string
   seal: string
   sort: number
-  /** 一句话简介（来自 subjects.ts 种子，不入库） */
+  /** 一句话简介（学习页科目卡展示） */
   desc: string
   counts: Record<string, { bank_count: number; question_count: number }>
 }
 
+/** 科目管理行（后台「科目」页签用）：在 SubjectRow 基础上多出关键字、创建人与时间 */
+export interface SubjectAdminRow extends SubjectRow {
+  /** 文件名前缀关键字 */
+  keywords: string[]
+  /** 创建人（管理员 id）；null = 首次建库时带的种子科目 */
+  created_by: string | null
+  /** 创建人姓名；种子科目为 null（前端显示「系统」） */
+  creator_name: string | null
+  /** 毫秒时间戳；老库补列前建的种子科目在补列时记下时间 */
+  created_at: number | null
+  updated_at: number | null
+}
+
+/** subjects 表的原始行（列名与表一致，intro 即对外字段 desc） */
+interface SubjectTableRow {
+  code: string
+  name: string
+  seal: string
+  sort: number
+  keywords: string | null
+  intro: string | null
+  created_by: string | null
+  created_at: number | null
+  updated_at: number | null
+}
+
 /**
- * @description 科目列表 + 各 mode 的题库数/题目总数（学习页科目卡）
- * @returns 按 sort 排序的科目数组；counts 的键为 quiz / recite / knowledge
+ * @description 一次查出每个科目各 mode 的题库数 / 题目数（学习页科目卡与后台科目表格共用）
+ * @param db 已打开的 SQLite 连接
+ * @returns Map：科目 code → counts（键为 quiz / recite / knowledge；知识点的 question_count 固定为 0）
  */
-export function listSubjectsWithCounts(): SubjectRow[] {
-  const db = getDb()
-  const subjects = db.prepare('SELECT code, name, seal, sort FROM subjects ORDER BY sort').all() as Array<Omit<SubjectRow, 'counts' | 'desc'>>
+function subjectCountsByCode(db: Database.Database): Map<string, SubjectRow['counts']> {
+  const result = new Map<string, SubjectRow['counts']>()
+  const add = (code: string, mode: string, bankCount: number, questionCount: number) => {
+    const counts = result.get(code) ?? {}
+    counts[mode] = { bank_count: bankCount, question_count: questionCount }
+    result.set(code, counts)
+  }
   const bankCounts = db.prepare(`
     SELECT subject_code, mode, COUNT(id) AS bank_count, COALESCE(SUM(question_count), 0) AS question_count
     FROM banks GROUP BY subject_code, mode
   `).all() as Array<{ subject_code: string; mode: string; bank_count: number; question_count: number }>
+  for (const c of bankCounts) add(c.subject_code, c.mode, c.bank_count, c.question_count)
   const knCounts = db.prepare(`
     SELECT subject_code, COUNT(id) AS bank_count FROM knowledge_items GROUP BY subject_code
   `).all() as Array<{ subject_code: string; bank_count: number }>
+  for (const k of knCounts) add(k.subject_code, 'knowledge', k.bank_count, 0)
+  return result
+}
 
-  return subjects.map((s) => {
-    const counts: SubjectRow['counts'] = {}
-    for (const c of bankCounts) {
-      if (c.subject_code === s.code) counts[c.mode] = { bank_count: c.bank_count, question_count: c.question_count }
-    }
-    for (const k of knCounts) {
-      if (k.subject_code === s.code) counts.knowledge = { bank_count: k.bank_count, question_count: 0 }
-    }
-    return { ...s, desc: SUBJECT_SEEDS.find(x => x.code === s.code)?.desc ?? '', counts }
-  })
+/**
+ * @description 科目列表 + 各 mode 的题库数/题目总数（学习页科目卡，公开）
+ * @returns 按 sort 排序的科目数组；counts 的键为 quiz / recite / knowledge
+ */
+export function listSubjectsWithCounts(): SubjectRow[] {
+  const db = getDb()
+  const rows = db.prepare('SELECT code, name, seal, sort, intro FROM subjects ORDER BY sort, code').all() as
+    Array<Pick<SubjectTableRow, 'code' | 'name' | 'seal' | 'sort' | 'intro'>>
+  const counts = subjectCountsByCode(db)
+  return rows.map(s => ({ code: s.code, name: s.name, seal: s.seal, sort: s.sort, desc: s.intro ?? '', counts: counts.get(s.code) ?? {} }))
+}
+
+/**
+ * @description 科目管理列表（后台「科目」页签）：全部科目 + 创建人姓名 + 各 mode 题库数
+ * @returns 按 sort 排序；创建人已删除的仍显示原姓名（admins 是软删除，行还在）
+ */
+export function listSubjectsForAdmin(): SubjectAdminRow[] {
+  const db = getDb()
+  const rows = db.prepare(`
+    SELECT s.code, s.name, s.seal, s.sort, s.keywords, s.intro, s.created_by, a.name AS creator_name, s.created_at, s.updated_at
+    FROM subjects s LEFT JOIN admins a ON a.id = s.created_by
+    ORDER BY s.sort, s.code
+  `).all() as Array<SubjectTableRow & { creator_name: string | null }>
+  const counts = subjectCountsByCode(db)
+  return rows.map(s => ({
+    code: s.code, name: s.name, seal: s.seal, sort: s.sort, desc: s.intro ?? '', counts: counts.get(s.code) ?? {},
+    keywords: parseKeywords(s.keywords), created_by: s.created_by, creator_name: s.creator_name, created_at: s.created_at, updated_at: s.updated_at,
+  }))
+}
+
+/**
+ * @description 取单个科目的管理行
+ * @param code 科目 code
+ * @returns 科目行；不存在返回 undefined
+ */
+export function getSubjectForAdmin(code: string): SubjectAdminRow | undefined {
+  return listSubjectsForAdmin().find(s => s.code === code)
+}
+
+/**
+ * @description 新建科目
+ * @param code 科目码（已校验过格式与唯一性由本函数再查一次）
+ * @param input 已校验的科目参数（见 subjects.ts 的 parseSubjectInput）
+ * @param createdBy 创建它的管理员 id
+ * @returns 新建的那一行；科目码已被占用返回 Error 实例
+ */
+export function createSubject(code: string, input: SubjectInput, createdBy: string): SubjectAdminRow | Error {
+  const db = getDb()
+  if (db.prepare('SELECT 1 FROM subjects WHERE code = ?').get(code)) return new Error('科目码已存在')
+  const now = Date.now()
+  db.prepare(`
+    INSERT INTO subjects(code, name, seal, sort, keywords, intro, created_by, created_at, updated_at)
+    VALUES(?,?,?,?,?,?,?,?,?)
+  `).run(code, input.name, input.seal, input.sort, JSON.stringify(input.keywords), input.intro, createdBy, now, now)
+  return getSubjectForAdmin(code)!
+}
+
+/**
+ * @description 编辑科目（名称 / 印章字 / 关键字 / 简介 / 排序）。科目码不改：它被题库 id 和知识点目录引用，改了会对不上
+ * @param code 科目 code
+ * @param input 已校验的科目参数
+ * @returns 改完的那一行；科目不存在返回 Error 实例
+ */
+export function updateSubject(code: string, input: SubjectInput): SubjectAdminRow | Error {
+  const db = getDb()
+  if (!db.prepare('SELECT 1 FROM subjects WHERE code = ?').get(code)) return new Error('科目不存在')
+  db.prepare('UPDATE subjects SET name = ?, seal = ?, sort = ?, keywords = ?, intro = ?, updated_at = ? WHERE code = ?')
+    .run(input.name, input.seal, input.sort, JSON.stringify(input.keywords), input.intro, Date.now(), code)
+  return getSubjectForAdmin(code)!
+}
+
+/** deleteSubjectCascade 的返回：被删掉的索引行（调用方据此删对应的文件） */
+export interface SubjectCascadeResult {
+  /** 被删掉的题库索引行（含 file_path） */
+  banks: BankMeta[]
+  /** 被删掉的知识点行（PDF 带 file_path，链接没有） */
+  knowledge: KnowledgeRow[]
+}
+
+/**
+ * @description 删除科目，并连同它名下的题库索引、知识点记录一起删（用户要求：删科目时科目下的题库一并删除，不可逆）。
+ *              三张表的行在同一个事务里删；题库 JSON 与 PDF 文件本身由调用方（接口层）拿到返回值后接着删
+ * @param code 科目 code
+ * @returns 被删掉的各行；科目不存在返回 Error 实例
+ */
+export function deleteSubjectCascade(code: string): SubjectCascadeResult | Error {
+  const db = getDb()
+  if (!db.prepare('SELECT 1 FROM subjects WHERE code = ?').get(code)) return new Error('科目不存在')
+  const banks = db.prepare('SELECT * FROM banks WHERE subject_code = ?').all(code) as BankMeta[]
+  const knowledge = db.prepare('SELECT * FROM knowledge_items WHERE subject_code = ?').all(code) as KnowledgeRow[]
+  db.transaction(() => {
+    db.prepare('DELETE FROM banks WHERE subject_code = ?').run(code)
+    db.prepare('DELETE FROM knowledge_items WHERE subject_code = ?').run(code)
+    db.prepare('DELETE FROM subjects WHERE code = ?').run(code)
+  })()
+  return { banks, knowledge }
 }
 
 /** releases 表的一行（一条发布记录）。三个文件名各自存在 data/release/{apk|exe|ota}/ 下，下载统一走 /api/releases/download/ */
@@ -237,18 +393,22 @@ export interface BankRow {
   note: string | null
   question_count: number
   updated_at: number
+  /** 经后台上传这套题库的管理员姓名；直接放文件再同步索引的为 null（前端显示「—」） */
+  uploader_name: string | null
 }
 
 /**
- * @description 某科目某 mode 的题库列表（答题/背诵页题库下拉）
+ * @description 某科目某 mode 的题库列表（答题/背诵页题库下拉、后台题库列表）
  * @param subjectCode 科目 code
  * @param mode quiz | recite
- * @returns 按 updated_at 降序
+ * @returns 按 updated_at 降序；带上传人姓名（LEFT JOIN，上传人被删除后仍显示原姓名）
  */
 export function listBanks(subjectCode: string, mode: string): BankRow[] {
   return getDb().prepare(`
-    SELECT id, subject_code, mode, title, source, note, question_count, updated_at
-    FROM banks WHERE subject_code = ? AND mode = ? ORDER BY updated_at DESC
+    SELECT b.id, b.subject_code, b.mode, b.title, b.source, b.note, b.question_count, b.updated_at, a.name AS uploader_name
+    FROM banks b LEFT JOIN admins a ON a.id = b.uploaded_by
+    WHERE b.subject_code = ? AND b.mode = ?
+    ORDER BY b.updated_at DESC
   `).all(subjectCode, mode) as BankRow[]
 }
 

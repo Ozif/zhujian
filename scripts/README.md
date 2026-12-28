@@ -26,14 +26,14 @@ npm run migrate -- --admin <姓名> --password <密码>                 # 建第
 
 | 步骤 | 做什么 | 细节 |
 |---|---|---|
-| 1 | 建表 + 种子科目 | 调 `server/utils/db.ts` 的 `initSchema()`，与线上运行时共用同一份建表语句（给老库补列也在这一步） |
+| 1 | 建表 + 种子科目 | 调 `server/utils/db.ts` 的 `initSchema()`，与线上运行时共用同一份建表语句（给老库补列也在这一步）。**种子科目只在 `subjects` 表为空时灌**；表不空时只给老库补「关键字 / 简介」两列，不新增行（管理员删掉的科目不会再回来） |
 | 2 | （仅 `--from`）从旧站复制文件 | 题库 JSON → `data/quiz`、`data/recite`；知识点 PDF → `data/knowledge/` 根目录。已存在的跳过 |
-| 3 | 知识点入索引 | 把 `data/knowledge/` **根目录**下的 PDF 归位到 `data/knowledge/{科目}/` 并写入 `knowledge_items`；导入旧站 `knowledge/feishu-links.json` 里的链接 |
+| 3 | 知识点入索引 | 把 `data/knowledge/` **根目录**下的 PDF 归位到 `data/knowledge/{科目}/` 并写入 `knowledge_items`；导入旧站 `knowledge/feishu-links.json` 里的链接。另外会扫一遍 `data/knowledge/{科目}/` 各科目目录，**已经在科目目录下但还没入索引的 PDF**（整目录拷贝来的数据）按目录名（= 科目码）补进索引，按 `file_path` 查重 |
 | 4 | 扫 `data/` 灌题库索引 | 调 `server/utils/sync.ts` 的 `syncIndexFromDataDir(…, false)`：只增改、不删除 |
 | 5 | （`data/release/releases.json` 存在时）导入旧站发布记录 | 把旧站版本发布中心的记录写进 `releases` 表，连同旧站的 APP 版本号（`app_version_code`）与热更新包（`ota_*`）。安装包要在 `data/release/apk/`、热更新包要在 `data/release/ota/`（旧站是 `apks/`）：缺安装包的整条跳过，缺热更新包的按「没有热更新包」导入，都会打印提示。`platform` 为纯网页版本的记录不导（旧站的网页版本号与新站无关） |
 | 6 | （仅 `--admin`）建首个超管 | 只在 `admins` 表为空时生效 |
 
-**第 3 步的科目怎么定**：先按文件名 / 链接标题的前缀匹配 `server/utils/subjects.ts` 的关键字（`发电厂电气` / `电力法律`、`电力法规` / `线性代数` / `热电` / `思想道德与法治` / `物联网` / `生物质` / `电力电子`）；判不出的用 `--knowledge-subject` 指定的科目兜底；两者都没有就跳过并打印提示。
+**第 3 步的科目怎么定**：先按文件名 / 链接标题的前缀匹配科目的识别关键字（`server/utils/subjects.ts` 的 `matchSubjectByFileName(fileName, db)`，**关键字从 `subjects` 表读**，后台改了科目这里跟着变）；判不出的用 `--knowledge-subject` 指定的科目兜底；两者都没有就跳过并打印提示。
 
 **第 3 步遇到重名文件**：目标位置已有同名 PDF 时，大小一致视为同一份（删掉根目录副本），大小不同则把根目录那份改名成 `.dup` 保留，交给人判断。
 
@@ -88,8 +88,8 @@ BASE_URL=http://127.0.0.1:3000 ZJ_ADMIN=xxx ZJ_PASSWORD=yyy npm run check:webmcp
 | ① 工具定义 | 名字合法且唯一、说明非空、schema 自洽（必填参数都在 properties 里）、身份与接口齐全 |
 | ② 说明书 | `public/.well-known/webmcp.md` 里每个工具都出现，「工具一览」列出的与定义一一对应 |
 | ③ 挂载 / 卸载 | 用一个**假的 `document.modelContext`** 跑真实的挂载函数：没记住密钥只有公开工具 → 记住普通管理员的密钥多出管理工具 → 记住超管的密钥再多两个 → 密钥失效立即注销 → 被服务器拒绝的密钥在调用时自动忘掉 |
-| ④ 接口绑定 | 先验「没记住密钥时管理工具在入口就被拦下」，再把一把临时读写密钥注入给工具，逐个真调（另验只读密钥调写工具 → FORBIDDEN、凭密钥做的操作在审计里记为「某某的AI助手」）；写操作只落在临时数据上（一份临时题库、一条临时链接、一个临时 PDF），结束前删干净；每个工具的缺参分支都应返回 `INVALID_ARGUMENT` |
-| ⑤ 密钥与清单 | 临时生成只读、读写各一把 AI 密钥验证 Bearer 鉴权（只读密钥写 → 403、密钥不能再造密钥 → 401、吊销后 → 401），结束即删；`/.well-known` 三个地址可达且清单与定义一致 |
+| ④ 接口绑定 | 先验「没记住密钥时管理工具在入口就被拦下」，再把一把临时读写密钥注入给工具，逐个真调（另验凭密钥做的操作在审计里记为「某某的AI助手」）；写操作只落在临时数据上（一份临时题库、一条临时链接、一个临时 PDF），结束前删干净；每个工具的缺参分支都应返回 `INVALID_ARGUMENT` |
+| ⑤ 密钥与清单 | 临时生成两把 AI 密钥（现在生成的都是读写，没有只读密钥）验证 Bearer 鉴权：密钥不能再造密钥 → 401、用密钥删别的密钥 → 401、用登录会话删除 → 200、删掉后的密钥 → 401，结束即删；`/.well-known` 三个地址可达且清单与定义一致 |
 
 **它会在站点上留下什么**：审计日志里多出本次登录与那几笔临时写操作的记录（`login` / `upload_bank` / `edit_bank` / `delete_bank` / `add_link` / `edit_link` / `delete_link` / `upload_pdf` / `delete_pdf` / `create_key`）；临时数据本身都会清掉。生产环境不要跑。
 

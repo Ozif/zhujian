@@ -63,7 +63,6 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
   <section class="adm-pane">
     <div class="c-page-head" style="margin-bottom:var(--gap)">
       <h1 class="c-h1">公告管理</h1>
-      <p class="c-muted c-body">公告显示在首页导语下方，胶囊形、从右往左滚动；多条按排序连成一条，停用的不显示。单条最多 200 个字。</p>
     </div>
     <div class="pub-grid">
       <!-- 新建 / 编辑 -->

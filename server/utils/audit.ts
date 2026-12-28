@@ -1,7 +1,8 @@
 // @description 审计日志：所有管理端写操作自动记录（时间/管理员/操作/对象/IP/身份），供后台审计页签查询
 // @see ../quiz-v2-目录树.md；动作名约定：upload_bank / edit_bank / delete_bank / resync_index / upload_pdf / delete_pdf
-//   add_link / edit_link / delete_link / create_release / create_key / revoke_key / enable_key / add_admin / edit_admin / delete_admin
+//   add_link / edit_link / delete_link / create_release / create_key / delete_key / add_admin / edit_admin / delete_admin
 //   create_notice / edit_notice / delete_notice / login
+//   （密钥原先还有 revoke_key / enable_key 两个动作：吊销 / 启用接口已下线，只有以前的审计记录里才会出现）
 // 「身份」这一列（via）区分操作是谁做的：session = 管理员本人在浏览器里登录操作；key = 管理员的 AI 助手凭 AI 密钥操作。
 //   列表里凭密钥做的记录，管理员一栏显示成「某某的AI助手」
 import { getDb } from './db'

@@ -81,9 +81,11 @@ function sessionFromCookie(event: H3Event): AdminSession | AuthError {
 /**
  * @description 校验请求头 Authorization: Bearer sk-… 里的 AI 密钥（后台「密钥」页签生成的那一类）
  *   给管理员的 AI 助手用：没有浏览器登录会话时，带上密钥直接调接口，以密钥创建者的身份生效
- *   库里只存密钥的 sha256，这里把传来的明文再算一次去比对；只读密钥（scopes 不含 webmcp:rw）只能发 GET / HEAD 请求
+ *   库里只存密钥的 sha256，这里把传来的明文再算一次去比对
+ *   只读密钥（scopes 不含 webmcp:rw）只能发 GET / HEAD 请求——这是历史兼容：2026-12-28 起用户要求去掉只读密钥，
+ *   新生成的密钥都是读写（scopes 固定写 webmcp:rw，见 server/api/keys/index.post.ts），下面那段拦截只对库里以前生成的旧只读密钥起作用
  * @param event H3 事件
- * @returns 以密钥创建者身份生成的会话（viaApiKey 为 true）；失败返回 AuthError 实例（只读密钥要写时为 403，其余为 401）
+ * @returns 以密钥创建者身份生成的会话（viaApiKey 为 true）；失败返回 AuthError 实例（旧的只读密钥要写时为 403，其余为 401）
  */
 export function requireApiKey(event: H3Event): AdminSession | AuthError {
   const header = getHeader(event, 'authorization') ?? ''
@@ -98,9 +100,10 @@ export function requireApiKey(event: H3Event): AdminSession | AuthError {
   `).get(keyHash) as
     | { scopes: string; key_status: string; id: string; name: string; role: 'super_admin' | 'admin'; admin_status: string }
     | undefined
-  if (!row || row.key_status !== 'active') return new AuthError('AI 密钥无效或已吊销')
+  if (!row || row.key_status !== 'active') return new AuthError('AI 密钥无效或已删除')
   if (row.admin_status !== 'active') return new AuthError('AI 密钥的创建者已停用或被删除')
 
+  // 历史兼容：旧的只读密钥（scopes 不含 webmcp:rw）不能发写请求。新建的密钥都是读写，不会走到这个 403
   const method = getMethod(event)
   if (method !== 'GET' && method !== 'HEAD' && !row.scopes.split(/[,\s]+/).includes('webmcp:rw')) {
     return new AuthError('该 AI 密钥是只读的，不能执行写操作', 403)

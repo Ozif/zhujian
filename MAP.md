@@ -95,7 +95,7 @@
 **⑦ AI 代理操作站点（WebMCP / AI 密钥）**
 工具定义只有一份：`shared/utils/webmcp-tools.ts`（19 个：6 个公开只读、11 个管理、2 个仅超管）。
 - **浏览器里的代理**：`app/composables/useWebMcp.ts` 用 `@vueuse/core` 的 `useWebMCP` 把工具注册到 `document.modelContext`——公开工具在 `app.vue`（全站每页），管理类工具也在这里注册，凭本浏览器记住的 AI 密钥（生成密钥后点「复制」即记下，不做验证）按创建者角色挂载，不再用登录会话；请求只带 `Authorization: Bearer`、不带 cookie。代理 `getTools()` 发现 → `executeTool()` 调用 → 工具的 `run` 用页面里的 cookie 调 `server/api/*` → `requireAuth()`（`server/utils/auth.ts`）→ `AuthError` 带 401 / 403。
-- **没有浏览器的代理**：带后台「密钥」页签生成的密钥（`Authorization: Bearer sk-…`）直接调同一个接口 → `requireAuth()` 没有会话时走 `requireApiKey()`（`server/utils/auth.ts`）→ 以密钥创建者身份生效，只读密钥只能 GET。
+- **没有浏览器的代理**：带后台「密钥」页签生成的密钥（`Authorization: Bearer sk-…`）直接调同一个接口 → `requireAuth()` 没有会话时走 `requireApiKey()`（`server/utils/auth.ts`）→ 以密钥创建者身份生效。现在生成的密钥都是读写的；库里以前生成的只读密钥仍只能 GET。
 - **怎么知道有哪些工具**：`public/.well-known/webmcp.md`（给代理读的说明书）+ `server/routes/.well-known/webmcp.get.ts`（机器可读清单，由 `server/utils/webmcp-manifest.ts` 从 `shared/` 生成）。
 - **改完怎么验**：`scripts/check-webmcp.ts`。
 
@@ -129,8 +129,11 @@
 | 发布页某条版本的平台标签不对 / 没有「打开网页版」 | `app/pages/release.vue` 的 `platformLabel()`（看 `has_web` 和有没有安装包）；后台表单的发布类型在 `app/components/admin/ReleaseManager.vue`；「当前网页版本」取最新一条 `has_web = 1` |
 | 手机 APP 检查更新失败、收不到热更新包，或提示的版本不对 | 接口 `server/api/release/app/latest.get.ts`（路径被已发布的 APP 硬编码，不能改名；`?code=` 是本机版本号，`apk` 取 APP 版本号最大的那条，`ota` 取「最低兼容版本号 ≤ 本机 < 包的版本号」的最新一条）→ 数据在 `releases` 表的 `app_version_code` / `ota_*` 列（后台发布表单填「APP 版本号」、传 .wgt；旧站记录靠 `npm run migrate` 从 `data/release/releases.json` 导入）→ 热更新包文件要在 `data/release/ota/` 下，下载走 `/api/releases/download/ota/…`（`releases/download/[...path].get.ts`，后缀必须与目录一致）。APP 端逻辑在旧仓库 `pages_APP/pages_APP/utils/otaUpdater.js` |
 | 发布页是空的，可 `data/release/` 里明明有文件 | 新版不读文件、读 `releases` 表。旧站的 `releases.json` 与 apk / wgt 拷进 `data/release/` 后还要跑一次 `npm run migrate`（只拷 JSON 没拷安装包的记录会被跳过并在输出里报告） |
-| 首页不显示公告 / 公告内容、顺序不对 / 不滚动 | 公告存 `notices` 表：后台「公告」页签（`app/components/admin/NoticeManager.vue`）看是否启用、排序；首页跑马灯是 `app/components/home/HomeNotice.vue`（只显示启用中的，多条按排序用「✦」连成一条）；样式在 `app.css`「首页公告」一节（PC 宽 25dvw）；接口 `server/api/notices*` |
-| 浏览器里 AI 代理看不到 WebMCP 管理类工具 | 管理类工具一律凭本浏览器记住的 AI 密钥（不再看登录态）：让管理员在后台「密钥」页生成一把密钥并点「复制」（`KeyManager.vue` 弹窗，明文只显示这一次）。状态与清除在 `app/composables/useWebMcp.ts` 的 `useWebMcpKey()`（`localStorage` 的 `zhujian.webmcp.key`）；请求只带 `Authorization: Bearer`（`shared/utils/webmcp-tools.ts` 的 `apiFetch`）；密钥被吊销后第一次调用会自动忘掉 |
+| 发布页左侧面板少了某一平台 / 三块顺序不对 / 版本不是最新 | `app/pages/release.vue` 的 `blocks`：依次取最新一条含网页版本的（「网页版」）、最新一条带 apk 的（「Android APK」）、最新一条带 exe 的（「Windows」）；哪一类一条都没有就不出那一块。同一条发布同时带网页版和安装包时，更新说明只写在先出现的那块。样式在 `app.css`「发布页：左侧面板」一节 |
+| 首页不显示公告 / 公告内容、顺序不对 / 不滚动 | 公告存 `notices` 表：后台「公告」页签（`app/components/admin/NoticeManager.vue`）看是否启用、排序；首页跑马灯是 `app/components/home/HomeNotice.vue`（只显示启用中的，多条按排序用「✦」连成一条；**整个胶囊是按钮，点开弹窗列出全部公告**）；样式在 `app.css`「首页公告」一节（PC 宽 25dvw）；接口 `server/api/notices*` |
+| 图标显示成太阳（设置按钮、底部导航「后台」） | 设计稿图标库里的 `i-gear` 原本画成了太阳，2026-12-28 已换成真正的齿轮：源在 `设计稿/003-PC/003-水墨竹简/index.html` 的图标 sprite（`设计稿/004-移动端` 与 `public/img/icons.svg` 同步改），`node scripts/gen-design-css.mjs` 重新生成 `app/components/global/IconSprite.vue` |
+| 答题页「全局」模式下左侧栏跟着页面滚走了 | `.qz-side-quiz` 是粘性定位（`app.css` 末尾「滚动吸附全部去掉」一节里紧跟的那条）：`position: sticky; top: 16px`，并限高 `100dvh` 内部滚动。背诵 / 知识点页的侧栏仍随页面滚 |
+| 浏览器里 AI 代理看不到 WebMCP 管理类工具 | 管理类工具一律凭本浏览器记住的 AI 密钥（不再看登录态）：让管理员在后台「密钥」页生成一把密钥并点「复制」（`KeyManager.vue` 弹窗，明文只显示这一次）。状态与清除在 `app/composables/useWebMcp.ts` 的 `useWebMcpKey()`（`localStorage` 的 `zhujian.webmcp.key`）；请求只带 `Authorization: Bearer`（`shared/utils/webmcp-tools.ts` 的 `apiFetch`）；密钥被删除后第一次调用会自动忘掉 |
 | 审计日志里「某某的AI助手」是谁 | 管理员的 AI 助手凭 AI 密钥做的操作：`server/utils/audit.ts`（`via` 列 + `writeAudit()` 的第 5 个参数）→ 各接口里 `writeAudit(auth.id, …, auth.viaApiKey === true)` |
 
 ### SEO（标题 / 描述 / 收录 / 分享卡片）
@@ -164,16 +167,19 @@
 
 | 现象 | 先看哪里 |
 |---|---|
-| 学习页科目多了 / 少了 | `app/pages/hub.vue` 的 `visibleSubjects` 过滤 → `GET /api/subjects` → `server/utils/db.ts` 的 `listSubjectsWithCounts()` → `data/index.db` |
+| 学习页科目多了 / 少了 | `app/pages/hub.vue` 的 `visibleSubjects` 过滤 → `GET /api/subjects` → `server/utils/db.ts` 的 `listSubjectsWithCounts()` → `data/index.db` 的 `subjects` 表（科目在后台「题库管理 → 科目」里增删改，接口 `server/api/subjects/`） |
 | 学习页的科目 / 计数是旧的（后台上传后没变） | `/hub` 是构建时预渲染的，直出的数据是构建那一刻的快照；`app/pages/hub.vue` 在水合结束后重取一次。必须用 `onNuxtReady`，用 `onMounted` 会被 Nuxt 的水合缓存直接打发、不发请求 |
-| 题库列表少了 / 多了 | 文件在不在 `data/quiz/`、`data/recite/` → 文件名前缀能不能被 `server/utils/subjects.ts` 的关键字识别 → 后台点「同步索引」（`server/api/banks/resync.post.ts` → `server/utils/sync.ts`） |
+| 题库列表少了 / 多了 | 文件在不在 `data/quiz/`、`data/recite/` → 文件名前缀能不能被科目的识别关键字认出来（关键字存在 `subjects` 表里，后台「科目」子页签可改；匹配规则 `server/utils/subjects.ts` 的 `matchSubjectByFileName`）→ 后台点「同步索引」（`server/api/banks/resync.post.ts` → `server/utils/sync.ts`） |
+| 新建 / 改了科目后题库没归进去 | 同步索引不会自动跑：到后台点一次「同步索引」，题库才按新的关键字重新归类 |
+| 删除科目后，它名下的题库 / 资料也没了 | 有意为之：删科目是**级联**的（用户要求）。确认框里写明了会连带删除的数量；接口 `server/api/subjects/delete/[code].delete.ts` 在一个事务里删 `banks` / `knowledge_items` / `subjects` 行，再删题库 JSON 与 PDF。不可恢复，只能从 git 仓库或备份里把文件拷回 `data/` 再点「同步索引」 |
+| 题库列表里「上传：—」 | 只有经后台上传的题库才记上传人（`banks.uploaded_by`）；直接放文件再同步索引的没有这一项。列表接口 `server/api/banks/index.get.ts` 只对带登录身份的请求返回 `uploader_name` |
 | 题目内容不对 | 题库 JSON 文件本身（唯一真源）；显示逻辑在 `QuestionCard.vue`，判分在 `useQuizSession.ts` |
 | 公式不渲染 / 显示源码 | `app/utils/text.ts` 的 `withMath()` → `QuestionCard.vue` / `ReciteCard.vue` 里挂载后的 KaTeX 调用 → `app.css` 的 KaTeX 一节 |
 | 题目图片不显示 | `server/api/media/[id]/[...path].get.ts`；图片要放在 `data/quiz/img/` 或 `data/recite/img/` 下 |
 | 答题进度 / 错题本丢了 | `app/composables/useQuizSession.ts`；存储键 `zhujian.serverProgress.quiz`、`zhujian.lastBank.quiz.{科目}` |
 | 本地题库串到另一个模式 / 丢失 | `app/composables/useLocalBank.ts`（注意 mode 参数要传 getter）；界面在 `LocalBankCard.vue`、`LocalBankModal.vue` |
 | `/quiz/local`、`/recite/local` 打开是空白 | 对应 `[subject].vue` 里 `bankId` 的初始值必须是 `'local'` |
-| 知识点在页面上看不到 | PDF 必须在 `data/knowledge/{科目}/` 下**并且** `knowledge_items` 表里有记录：跑 `scripts/migrate.ts`（会把根目录的 PDF 归位）或在后台上传 |
+| 知识点在页面上看不到 | PDF 必须在 `data/knowledge/{科目}/` 下**并且** `knowledge_items` 表里有记录：跑 `scripts/migrate.ts`（会把根目录的 PDF 归位；已经放在科目目录下但没入索引的也会补进去）或在后台上传 |
 | 文件下载失败 / 很慢 | `server/api/knowledge/download/[id].get.ts`、`server/api/releases/download/[...path].get.ts`；线上还要看 nginx 的缓冲配置 |
 | 后台「同步索引」没效果 | `server/utils/sync.ts`；看返回的 `errors` 列表（科目识别不出、不是合法 JSON） |
 
@@ -188,13 +194,13 @@
 | 某个页签不显示 | `app/components/admin/AdminShell.vue`（发布、用户两个页签仅超管可见） |
 | 审计里少了记录 | `server/utils/audit.ts` 的 `writeAudit()`；对应写接口有没有调用它 |
 | 密钥页只看到自己创建的密钥，看不到别人的 | **本来就该这样**：`server/api/keys/index.get.ts` 按创建者过滤（普通管理员只拿自己的，超管拿全部）；超管列表的「所属」列在 `app/components/admin/KeyManager.vue` |
-| 吊销 / 启用密钥返回 403 | 动的不是自己创建的密钥（超管不受限），归属校验在 `server/api/keys/[id].put.ts` |
+| 删除密钥返回 403 | 动的不是自己创建的密钥（超管不受限），归属校验在 `server/api/keys/delete/[id].delete.ts` |
 | 删除管理员报错 / 删不掉 | 删除是软删除：`server/api/admins/[id].delete.ts`。若改回硬删除，登录过的管理员会因审计记录的外键被数据库拒绝（500） |
 | 删除过的管理员还能登录 / 还在列表里 | `server/utils/auth.ts`：登录用 `getAdminByName()`、每次请求用 `requireAuth()`，都只认 `status = 'active'`；列表 `listAdmins()` 排除 `deleted` |
-| 删除过的管理员，他的密钥还能用 | 删除接口在同一个事务里把名下密钥全部置为 `revoked`，检查 `server/api/admins/[id].delete.ts` 里那条 UPDATE |
-| **AI 代理看不到工具 / 工具少了** | 先对照挂载规则（公开全站；管理类凭本浏览器记住的 AI 密钥，超管工具还要求密钥创建者是超管，见 `app/composables/useWebMcp.ts` 头注释）：`getTools()` 返回空多半是浏览器不支持 WebMCP（`typeof document.modelContext`）；只有公开工具 = 本浏览器没记住密钥或密钥已被吊销；工具内容不对看 `shared/utils/webmcp-tools.ts` |
+| 删除过的管理员，他的密钥还能用 | 删除接口在同一个事务里把名下密钥全部删掉（密钥没有吊销态，不要了就删行），检查 `server/api/admins/[id].delete.ts` 里那条 `DELETE FROM ai_keys` |
+| **AI 代理看不到工具 / 工具少了** | 先对照挂载规则（公开全站；管理类凭本浏览器记住的 AI 密钥，超管工具还要求密钥创建者是超管，见 `app/composables/useWebMcp.ts` 头注释）：`getTools()` 返回空多半是浏览器不支持 WebMCP（`typeof document.modelContext`）；只有公开工具 = 本浏览器没记住密钥或密钥已被删除；工具内容不对看 `shared/utils/webmcp-tools.ts` |
 | 工具调了报 `UNAUTHORIZED` / `FORBIDDEN` | 工具本身不做权限判断，看后端：`server/utils/auth.ts` 的 `requireAuth()` / `requireSuperAdmin()`；返回的 `AuthError.statusCode` 是 401 还是 403 |
-| 带 AI 密钥调接口 401 / 403 | `server/utils/auth.ts` 的 `requireApiKey()`：401 = 密钥无效 / 已吊销 / 创建者已停用；403 = 只读密钥发了写请求。密钥在后台「密钥」页签生成，只存 sha256 |
+| 带 AI 密钥调接口 401 / 403 | `server/utils/auth.ts` 的 `requireApiKey()`：401 = 密钥无效 / 已删除 / 创建者已停用；403 = 以前生成的旧只读密钥发了写请求（历史兼容，现在生成的都是读写）。密钥在后台「密钥」页签生成，只存 sha256 |
 | 改了工具定义，说明书 / 清单没变 | 清单是实时生成的会自动变；`public/.well-known/webmcp.md` 要手动同步。跑 `npm run check:webmcp`（`scripts/check-webmcp.ts`）会指出哪里不一致 |
 | `/.well-known/webmcp` 打不开 | `server/routes/.well-known/webmcp.get.ts`；内容来自 `server/utils/webmcp-manifest.ts`。说明书是静态文件 `public/.well-known/webmcp.md` |
 | 老库升级后接口报「no such column」 | 给老表加了列但没写补列迁移：`server/utils/db.ts` 的 `COLUMN_MIGRATIONS`（`CREATE TABLE IF NOT EXISTS` 对已建好的表不起作用） |
@@ -208,7 +214,7 @@
 5. **服务端渲染阶段发内部请求要带 cookie，只能用 `useRequestFetch()`**。
 6. **错误不 throw，返回 `Error` 实例**：`server/utils/*` 失败时返回 `Error`，`server/api/*` 用 `instanceof Error` 判断后转成 `createError({ statusCode })`；题库校验返回 `{ ok, errors[] }`。
 7. **文件是唯一真源，SQLite 只是索引**：列表接口只查库；正文只在 `GET /api/banks/{id}` 读一次文件。绕过后台直接往 `data/` 放文件后，要同步索引（题库）或跑建库脚本（知识点）。
-8. **题库文件名前缀决定科目**（`发电厂电气…` / `电力法律…`·`电力法规…` / `线性代数…` / `热电…`），改科目只改 `server/utils/subjects.ts`。目前四个科目里「热电转换」只有知识点资料、没有题库。
+8. **科目入库，题库文件名前缀决定归属**：科目存在 `subjects` 表里，在后台「题库管理 → 科目」增删改（`server/api/subjects/`，数据层在 `server/utils/db.ts`）；种子只在表为空时灌一次（`server/utils/subjects.ts` 的 `SUBJECT_SEEDS`）。题库文件名以某科目的「科目名称」或它的识别关键字开头就归这个科目（`matchSubjectByFileName(fileName, db)`）；改了关键字要再点一次「同步索引」。科目码创建后不可改；**删除科目是级联的**（连同题库、知识点与它们的文件一起删，`deleteSubjectCascade()`）。
 9. **页面 SEO 一律走 `usePageSeo`**，title / description 用函数式写法 `() => …`（科目名是异步取回的）。它一次配齐标题、描述、canonical、分享卡片、robots、结构化数据；域名不在页面里写，取 `nuxt.config.ts` 的 `site.url`。后台、本地题库页、错误页传 `noindex: true`。改完跑 `npm run check:seo`。
 10. **本地超管 `admin / admin123` 只用于开发**，上线前必须改。
 11. **PC 与手机是同一套功能的两副形态，改一端必须同步另一端**（用户明确要求）。去掉一个按钮、改文案、加入口之前先看另一端的对应物（`QuizSidebar` ↔ `QuizSettings`、后台左侧导航 ↔ 手机页签栏、页头 / 首页的两套 DOM）。
@@ -221,7 +227,7 @@
 ```bash
 npm install                                      # 安装依赖
 npm run dev                                      # 开发服务器（默认 http://localhost:3000）
-npm run migrate                                  # 建库：建表 + 种子科目 + 扫 data/ 灌索引（+ data/release/releases.json 存在时导入旧站发布记录）
+npm run migrate                                  # 建库：建表 + 种子科目（只在科目表为空时灌）+ 扫 data/ 灌索引（+ data/release/releases.json 存在时导入旧站发布记录）
 npm run migrate -- --from <旧站data目录> --knowledge-subject falv   # 从旧站导入
 npm run build && node .output/server/index.mjs   # 生产构建并启动
 node scripts/gen-design-css.mjs                  # 设计稿改了之后重新生成 design.css 与图标组件

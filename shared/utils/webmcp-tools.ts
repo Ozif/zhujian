@@ -224,7 +224,8 @@ function defineTool(def: {
 // ---- 几个工具共用的参数定义 ----
 const SUBJECT_PARAM = {
   type: 'string',
-  description: '科目代码：dianqi 发电厂电气部分 / falv 电力法律法规 / xiandai 线性代数 / redian 热电转换 / sixiu 思想道德与法治 / wulianwang 物联网 / shengwuzhi 生物质 / dianlidianzi 电力电子。以 list_subjects 返回的 code 为准',
+  // 科目已入库、可在后台增删，所以这里不再把 8 个代码写死，以 list_subjects 的实时返回为准
+  description: '科目代码（小写字母或数字，如 dianqi、falv）。科目可在后台增删，完整清单以 list_subjects 返回的 code 为准',
 }
 const MODE_PARAM = {
   type: 'string',

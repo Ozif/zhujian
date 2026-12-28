@@ -5,11 +5,14 @@
 //   第一份完全滑出左缘时，第二份正好走到第一份开始的位置——此刻把位移加上一份文字的宽度，肉眼无缝、循环往复。
 //   速度固定（像素 / 秒），所以公告长短不同滚得一样快。首帧从窗口右缘外进入（「从右边往左边滚」）
 // 不滚动的情况：系统开了「减弱动态效果」、或者页面没有 JS 时，文字静止显示
+// 整个胶囊是一个按钮：点一下弹出公告弹窗，按顺序列出全部（启用中的）公告（2026-12-28 用户要求）
 // @see ../../../quiz-v2-目录树.md；样式在 app/assets/css/app.css 的「首页公告」一节
 const { data } = await useFetch<{ id: string; content: string }[]>('/api/notices', { key: 'notices' })
+const notices = computed(() => data.value ?? [])
 // 多条公告连成一条，中间用「 ✦ 」隔开；末尾也带一个，循环时首尾之间才有同样的间隔
-const items = computed(() => (data.value ?? []).map(n => n.content))
+const items = computed(() => notices.value.map(n => n.content))
 const text = computed(() => items.value.join('　✦　') + '　✦　')
+const modalOpen = ref(false)
 
 const windowEl = ref<HTMLElement | null>(null)
 const trackEl = ref<HTMLElement | null>(null)
@@ -59,15 +62,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <div v-if="items.length" class="home-notice" role="status" :aria-label="`公告：${items.join('；')}`">
-    <span class="home-notice-tag">
-      <svg class="c-icon" aria-hidden="true"><use href="#i-bell" /></svg>公告
-    </span>
-    <div ref="windowEl" class="home-notice-window" aria-hidden="true">
-      <div ref="trackEl" class="home-notice-track">
-        <span class="home-notice-text">{{ text }}</span>
-        <span class="home-notice-text">{{ text }}</span>
+  <template v-if="items.length">
+    <button type="button" class="home-notice" aria-haspopup="dialog" :aria-label="`公告：${items.join('；')}（点击查看全部公告）`" @click="modalOpen = true">
+      <span class="home-notice-tag">
+        <svg class="c-icon" aria-hidden="true"><use href="#i-bell" /></svg>公告
+      </span>
+      <div ref="windowEl" class="home-notice-window" aria-hidden="true">
+        <div ref="trackEl" class="home-notice-track">
+          <span class="home-notice-text">{{ text }}</span>
+          <span class="home-notice-text">{{ text }}</span>
+        </div>
       </div>
-    </div>
-  </div>
+    </button>
+
+    <!-- 全部公告（按后台的排序） -->
+    <UiModal v-model:open="modalOpen" title="公告" width="520px">
+      <ol class="home-notice-list">
+        <li v-for="n in notices" :key="n.id">{{ n.content }}</li>
+      </ol>
+      <template #footer>
+        <button type="button" class="c-btn c-btn-primary" @click="modalOpen = false">知道了</button>
+      </template>
+    </UiModal>
+  </template>
 </template>

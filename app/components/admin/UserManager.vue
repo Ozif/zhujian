@@ -14,8 +14,8 @@ const roleLabel = (r: string) => r === 'super_admin' ? '超级管理员' : '管�
 const fmt = (ts: number | null) => ts ? new Date(ts).toLocaleString('zh-CN', { hour12: false }) : '从未'
 
 async function remove(a: any) {
-  // 删除是不可恢复的，而且会把该管理员名下的密钥全部吊销（接口是软删除，见 server/api/admins/[id].delete.ts），确认框里要说清楚
-  if (!confirm(`删除管理员「${a.name}」？\n删除后该账号无法登录，名下密钥全部吊销，且无法恢复。`)) return
+  // 删除是不可恢复的，而且会把该管理员名下的密钥全部删除（接口是软删除，见 server/api/admins/[id].delete.ts），确认框里要说清楚
+  if (!confirm(`删除管理员「${a.name}」？\n删除后该账号无法登录，名下密钥全部删除，且无法恢复。`)) return
   await $fetch(`/api/admins/${encodeURIComponent(a.id)}`, { method: 'DELETE' })
   toast.push('已删除', 'ok')
   await load()
@@ -41,9 +41,9 @@ async function toggleStatus(a: any) {
       </div>
     </div>
 
-    <!-- 管理员列表（仅超管） -->
+    <!-- 管理员列表（仅超管）：标题和「添加管理员」同一行 -->
     <template v-if="isSuper">
-      <div class="c-page-head" style="margin-top:32px;margin-bottom:var(--gap)">
+      <div class="adm-list-head">
         <h2 class="c-h3">管理员列表</h2>
         <button type="button" class="c-btn c-btn-primary c-btn-sm" @click="editing = null; editorOpen = true">
           <svg class="c-icon" aria-hidden="true"><use href="#i-plus" /></svg>添加管理员

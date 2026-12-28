@@ -1,0 +1,5410 @@
+{
+  "llm_prompt": "题库格式：{ \"llm_prompt\": \"...\", \"meta\": { \"title\": \"\", \"source\": \"\", \"note\": \"\" }, \"questions\": [ { \"title\": \"题干\", \"type\": \"single\", \"options\": [ { \"key\": \"A\", \"text\": \"...\" } ], \"answer\": \"A\", \"analysis\": \"无\", \"titleImg\": [], \"answerImg\": [], \"analysisImg\": [], \"titleCode\": \"\", \"answerCode\": \"\", \"analysisCode\": \"\" } ] }。单选题 type=single，answer 为单个字母；多选题 type=multiple，answer 为字母串；填空题 type=gap，answer 为字符串数组；简答题 type=short，answer 为长文本。",
+  "meta": {
+    "title": "思想道德与法治_单选题180道",
+    "source": "学习通作业详情（workId=59841465）",
+    "note": "2025-12-22 作答，满分100分，全部为单选题，每题0.5-0.6分"
+  },
+  "questions": [
+    {
+      "title": "“学如弓弩，才如箭镞，识以领之，方能中鹄。”这句话告诉我们要(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "有本领"
+        },
+        {
+          "key": "B",
+          "text": "有担当"
+        },
+        {
+          "key": "C",
+          "text": "有责任"
+        },
+        {
+          "key": "D",
+          "text": "有理想"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "实现中华民族伟大复兴，是近代以来中国人民最伟大的（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "梦想"
+        },
+        {
+          "key": "B",
+          "text": "游戏"
+        },
+        {
+          "key": "C",
+          "text": "娱乐"
+        },
+        {
+          "key": "D",
+          "text": "偶然事件"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "党的十八大以来，在奋进新时代的伟大实践中，以习近平同志为核心的党中央团结带领全国各族人民，实现了第一个百年奋斗目标，在中华大地上(        )，历史性地解决了绝对贫困问题。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "全面建成小康社会"
+        },
+        {
+          "key": "B",
+          "text": "全面建成现代化国家"
+        },
+        {
+          "key": "C",
+          "text": "全面实现共同富裕"
+        },
+        {
+          "key": "D",
+          "text": "全面完成脱贫攻坚"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "在德智体美劳全面发展中，起定向和引领作用的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "智育"
+        },
+        {
+          "key": "B",
+          "text": "体育"
+        },
+        {
+          "key": "C",
+          "text": "德育"
+        },
+        {
+          "key": "D",
+          "text": "劳育"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )和法治素养，是新时代大学生必须具备的基本素质。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "思想政治素质"
+        },
+        {
+          "key": "B",
+          "text": "思想道德素质"
+        },
+        {
+          "key": "C",
+          "text": "道德素质"
+        },
+        {
+          "key": "D",
+          "text": "个人修养"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是我们理解当前所处历史方位的关键词。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "新思想"
+        },
+        {
+          "key": "B",
+          "text": "新举措"
+        },
+        {
+          "key": "C",
+          "text": "新格局"
+        },
+        {
+          "key": "D",
+          "text": "新时代"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "法律和道德是维护社会秩序的两种基本手段,下列关于二者关系的说法中,正确的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "法律是道德形成的基础,能够为道德规范的制定提供依据"
+        },
+        {
+          "key": "B",
+          "text": "凡是道德所反对和谴责的行为,必定是法律所制裁的行为"
+        },
+        {
+          "key": "C",
+          "text": "法律的调节更具有广泛性,能够渗透到道德不能调节的领域"
+        },
+        {
+          "key": "D",
+          "text": "凡是法律所禁止和制裁的行为,通常也是道德所反对和谴责的行为"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "新时代十年的伟大变革，在党史、新中国史、改革开放史、社会主义发展史和（        ）上具有里程碑意义。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "世界史"
+        },
+        {
+          "key": "B",
+          "text": "中华民族发展史"
+        },
+        {
+          "key": "C",
+          "text": "科技史"
+        },
+        {
+          "key": "D",
+          "text": "文化史"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "成为时代新人要“成大才”，就是要（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "有理想"
+        },
+        {
+          "key": "B",
+          "text": "有过硬本领"
+        },
+        {
+          "key": "C",
+          "text": "有道德"
+        },
+        {
+          "key": "D",
+          "text": "有担当"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "法律是成文的道德,道德是内心的法律。这句话是要强调（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "法律和道德两种规范调节的领域相同"
+        },
+        {
+          "key": "B",
+          "text": "法律和道德两种规范的实现方式相同"
+        },
+        {
+          "key": "C",
+          "text": "法律和道德两种规范的实施载体相同"
+        },
+        {
+          "key": "D",
+          "text": "法律和道德都具有规范社会行为,维护社会秩序的作用"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "新时代大学生应当不断增强做中国人的志气、骨气、底气。其中，将理想信念建立在对科学理论的理性认同上，建立在对历史规律的正确认识上，建立在对基本国情的准确把握上，主要属于增强（        ）的要求。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "志气"
+        },
+        {
+          "key": "B",
+          "text": "骨气"
+        },
+        {
+          "key": "C",
+          "text": "底气"
+        },
+        {
+          "key": "D",
+          "text": "才气"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "党的二十大报告中提出，要“着力培养担当(        )大任的时代新人”的战略要求。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "国家富强"
+        },
+        {
+          "key": "B",
+          "text": "民族复兴"
+        },
+        {
+          "key": "C",
+          "text": "社会和谐"
+        },
+        {
+          "key": "D",
+          "text": "国富民强"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "习近平总书记强调：(        )是推动人类社会进步的根本力量。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "文化"
+        },
+        {
+          "key": "B",
+          "text": "劳动"
+        },
+        {
+          "key": "C",
+          "text": "创新"
+        },
+        {
+          "key": "D",
+          "text": "实践"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "对人的认识,核心在于认识(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人的属性"
+        },
+        {
+          "key": "B",
+          "text": "人的本质"
+        },
+        {
+          "key": "C",
+          "text": "社会关系"
+        },
+        {
+          "key": "D",
+          "text": "自然属性"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生观主要有三方面的内容,其中处于核心地位的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生目的"
+        },
+        {
+          "key": "B",
+          "text": "人生态度"
+        },
+        {
+          "key": "C",
+          "text": "人生价值"
+        },
+        {
+          "key": "D",
+          "text": "人生理想"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生目的是人在人生实践中关于自身行为的根本指向和人生追求,它所认识和回答的根本问题是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人为什么活着"
+        },
+        {
+          "key": "B",
+          "text": "人如何对待生活"
+        },
+        {
+          "key": "C",
+          "text": "怎样对待人生境遇"
+        },
+        {
+          "key": "D",
+          "text": "怎样选择人生道路"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是个体的人生活动对社会、他人所具有的价值。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生的自我价值"
+        },
+        {
+          "key": "B",
+          "text": "人生的社会价值"
+        },
+        {
+          "key": "C",
+          "text": "价值观"
+        },
+        {
+          "key": "D",
+          "text": "价值标准"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "关于正确幸福观的理解，错误的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "幸福是一个总体性的范畴，意味着人总体上生活得美好。"
+        },
+        {
+          "key": "B",
+          "text": "个人的幸福要依靠自己的奋斗，与他人无关。"
+        },
+        {
+          "key": "C",
+          "text": "幸福的实现需要一定的物质条件。"
+        },
+        {
+          "key": "D",
+          "text": "精神生活的充实是幸福更重要的方面。"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生价值评价的根本尺度，是看一个人的人生活动(        )，是否通过实践促进了历史的进步。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "是否促进个人的发展"
+        },
+        {
+          "key": "B",
+          "text": "是否符合社会发展的客观规律"
+        },
+        {
+          "key": "C",
+          "text": "是否促进生产力的发展"
+        },
+        {
+          "key": "D",
+          "text": "是否促进生产关系的改善"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "爱因斯坦说：“一个人对社会的价值，首先取决于他的感情、思想和行动对增进人类利益有多大作用，而不应看他取得什么。”这句话的意思是说，人生的价值首先在于(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "奉献"
+        },
+        {
+          "key": "B",
+          "text": "索取"
+        },
+        {
+          "key": "C",
+          "text": "存在"
+        },
+        {
+          "key": "D",
+          "text": "享用"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生价值是自我价值和社会价值的统一。人生的自我价值主要表现为(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "社会对个人的尊重和满足"
+        },
+        {
+          "key": "B",
+          "text": "个体的人生活动对自己的生存和发展所具有的价值"
+        },
+        {
+          "key": "C",
+          "text": "国家对个人的积极评价"
+        },
+        {
+          "key": "D",
+          "text": "个人通过劳动、创造为社会和人民所做的贡献"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )对个人的思想行动具有鲜明的导向和调节作用。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "荣辱观"
+        },
+        {
+          "key": "B",
+          "text": "生死观"
+        },
+        {
+          "key": "C",
+          "text": "顺逆观"
+        },
+        {
+          "key": "D",
+          "text": "苦乐观"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "实现人生价值的根本途径是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "树立服务人民、奉献社会的人生观"
+        },
+        {
+          "key": "B",
+          "text": "自觉提高自我的主体意识"
+        },
+        {
+          "key": "C",
+          "text": "选择正确的人生价值目标"
+        },
+        {
+          "key": "D",
+          "text": "进行积极的创造性的实践活动"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生态度属于人生观的范畴,是指(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生实践活动的总目标"
+        },
+        {
+          "key": "B",
+          "text": "人的实践对于社会、他人和自身所具有的意义"
+        },
+        {
+          "key": "C",
+          "text": "人们在实践中形成的对人生目的和意义的根本看法和态度"
+        },
+        {
+          "key": "D",
+          "text": "人们通过生活实践所形成的对人生问题的一种相对稳定的心理倾向和精神状态"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "认识和处理人生问题的重要着眼点和出发点是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人与群众的关系问题"
+        },
+        {
+          "key": "B",
+          "text": "个人与社会的关系问题"
+        },
+        {
+          "key": "C",
+          "text": "个人与国家的关系问题"
+        },
+        {
+          "key": "D",
+          "text": "个人与集体的关系问题"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生观人人都有。在现实生活中,由于人们的立场和观点不同,对人活着的意义的理解不同,存在着各种不同的人生观。其中,我们倡导的科学的人生观是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "自私自利的人生观"
+        },
+        {
+          "key": "B",
+          "text": "及时享乐的人生观"
+        },
+        {
+          "key": "C",
+          "text": "服务人民、奉献社会的人生观"
+        },
+        {
+          "key": "D",
+          "text": "合理利己主义的人生观"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "俗话说:“三百六十行,行行出状元”。上述俗话主要说明(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生的价值终究要通过自己所从事的事业展现出来"
+        },
+        {
+          "key": "B",
+          "text": "人的创造力的形成和培养需要一定的社会条件"
+        },
+        {
+          "key": "C",
+          "text": "要正确对待学习和工作中的成功和失败"
+        },
+        {
+          "key": "D",
+          "text": "要正确处理个人活动和社会发展的关系"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "一位哲学家说,青春是一种时限货币。当一个人尽情享受这种货币带来的欢乐时,就意味着青春逝去之时,他就沦为了乞丐。这句话蕴涵的哲理是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "享乐主义人生观是社会存在的反映"
+        },
+        {
+          "key": "B",
+          "text": "及时享乐是享乐主义人生价值观的本质"
+        },
+        {
+          "key": "C",
+          "text": "享乐主义人生价值观把追求享受当成人生最大乐趣,对人们具有极大危害"
+        },
+        {
+          "key": "D",
+          "text": "享乐主义人生价值观把个人欢乐建立在别人的痛苦之上"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "21世纪，科技问题将越来越突出。核心问题是科学技术进步应服务于全人类、服务于世界和平、发展与进步的崇高事业，而不能危害人类自身。这就要求广大科技工作者(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "要从实际出发，实事求是"
+        },
+        {
+          "key": "B",
+          "text": "要注意培养科学思维方法"
+        },
+        {
+          "key": "C",
+          "text": "要树立和坚持符合人类根本利益的价值观"
+        },
+        {
+          "key": "D",
+          "text": "要坚持理论与实践的有机统一"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "大学生要学会对自己负责，对亲人负责，对周围的人和更多的人负责，进而对民族、国家、社会负责，做一个有价值、负责任的人。这里说的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生当务实"
+        },
+        {
+          "key": "B",
+          "text": "人生须认真"
+        },
+        {
+          "key": "C",
+          "text": "人生应乐观"
+        },
+        {
+          "key": "D",
+          "text": "人生要进取"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "有的人身处逆境而百折不挠，有的人在顺境中却长吁短叹，有的人笑对人生，有的人看破红尘，这些都是(        )的表现。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生目的"
+        },
+        {
+          "key": "B",
+          "text": "人生态度"
+        },
+        {
+          "key": "C",
+          "text": "人生理想"
+        },
+        {
+          "key": "D",
+          "text": "人生信念"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "个人与社会的关系中，最根本的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人权利与社会权力的关系"
+        },
+        {
+          "key": "B",
+          "text": "个人利益与社会利益的关系"
+        },
+        {
+          "key": "C",
+          "text": "个人自由与社会秩序的关系"
+        },
+        {
+          "key": "D",
+          "text": "个人发展与社会进步的关系"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）是社会历史的主体，是社会物质财富和精神财富的创造者。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人民群众"
+        },
+        {
+          "key": "B",
+          "text": "哲学家"
+        },
+        {
+          "key": "C",
+          "text": "历史英雄"
+        },
+        {
+          "key": "D",
+          "text": "工人"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "新时代大学生“与历史同向”的含义是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人的选择完全由历史决定"
+        },
+        {
+          "key": "B",
+          "text": "正确认识世界和中国发展大势，使个人追求顺应历史进步方向"
+        },
+        {
+          "key": "C",
+          "text": "只需要关注历史，不需要关注现实"
+        },
+        {
+          "key": "D",
+          "text": "放弃个人选择，等待历史安排"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "毛泽东在《纪念白求恩》一文指出:我们大家要学习他毫无自私自利之心的精神。一个人能力有大小，但只要有这点精神，就是一个高尚的人，一个纯粹的人，一个有道德的人。这说明毛泽东要求我们评价一个人的人生价值要（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "既要尊重物质贡献，也要尊重精神贡献"
+        },
+        {
+          "key": "B",
+          "text": "既要注重社会贡献，也要注重自身完善"
+        },
+        {
+          "key": "C",
+          "text": "既要看贡献的大小，也要看尽力的程度"
+        },
+        {
+          "key": "D",
+          "text": "坚持动机与效果相统一"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "在人生旅途中，有的人旗开得胜，有的人屡屡败北;有的人顺顺当当有的人一波三折;即使同一个人，在一生中也往往有顺境和逆境的交替。对于逆境，正确的人生态度是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "躺平佛系，顺其自然"
+        },
+        {
+          "key": "B",
+          "text": "大胆正视，积极应对"
+        },
+        {
+          "key": "C",
+          "text": "怨天尤人，自暴自弃"
+        },
+        {
+          "key": "D",
+          "text": "玩世不恭，虚度光阴"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列选项中，不属于正确人生观基本要求的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "服务人民、奉献社会的人生追求"
+        },
+        {
+          "key": "B",
+          "text": "积极进取的人生态度"
+        },
+        {
+          "key": "C",
+          "text": "以个人感官快乐为最高准则"
+        },
+        {
+          "key": "D",
+          "text": "在实践中创造有价值的人生"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "任何人都是处在一定的社会关系中从事社会实践活动的人，（        ）是人的本质属性。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "自然属性"
+        },
+        {
+          "key": "B",
+          "text": "生物属性"
+        },
+        {
+          "key": "C",
+          "text": "社会属性"
+        },
+        {
+          "key": "D",
+          "text": "利他属性"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "正是在一定的社会历史条件下，人们面对各种各样的境遇，在客观的不断变化的社会关系中实践人生，通过现实的生活逐渐地感悟人生，形成了相应的（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生观"
+        },
+        {
+          "key": "B",
+          "text": "价值观"
+        },
+        {
+          "key": "C",
+          "text": "世界观"
+        },
+        {
+          "key": "D",
+          "text": "金钱观"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生的（        ）是个体生存和发展的必要条件。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "自我价值"
+        },
+        {
+          "key": "B",
+          "text": "社会价值"
+        },
+        {
+          "key": "C",
+          "text": "自我利益"
+        },
+        {
+          "key": "D",
+          "text": "社会利益"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）决定着人们对待实际生活的态度和对人生价值的评判。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生态度"
+        },
+        {
+          "key": "B",
+          "text": "人生价值"
+        },
+        {
+          "key": "C",
+          "text": "人生目的"
+        },
+        {
+          "key": "D",
+          "text": "人生作用"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "在人生目的、人生态度、人生价值三者关系中，起着决定作用的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生态度"
+        },
+        {
+          "key": "B",
+          "text": "人生价值"
+        },
+        {
+          "key": "C",
+          "text": "人生目的"
+        },
+        {
+          "key": "D",
+          "text": "人生环境"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）是人生观的表现和反映。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人生目的"
+        },
+        {
+          "key": "B",
+          "text": "人生态度"
+        },
+        {
+          "key": "C",
+          "text": "人生价值"
+        },
+        {
+          "key": "D",
+          "text": "人生理想"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人生价值评价应坚持的基本原则之一是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "只重能力大小"
+        },
+        {
+          "key": "B",
+          "text": "只重物质贡献"
+        },
+        {
+          "key": "C",
+          "text": "坚持能力有大小与贡献须尽力相统一"
+        },
+        {
+          "key": "D",
+          "text": "只重精神贡献"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "辩证对待人生矛盾，需要正确看待得与失、苦与乐、顺与逆、生与死以及（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "荣与辱"
+        },
+        {
+          "key": "B",
+          "text": "贫与富"
+        },
+        {
+          "key": "C",
+          "text": "高与低"
+        },
+        {
+          "key": "D",
+          "text": "快与慢"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“人生须认真、人生当务实、人生应乐观、人生要进取”体现的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "错误人生态度"
+        },
+        {
+          "key": "B",
+          "text": "积极进取的人生态度"
+        },
+        {
+          "key": "C",
+          "text": "消极人生态度"
+        },
+        {
+          "key": "D",
+          "text": "虚无人生态度"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "反对错误人生观，要抵制拜金主义、享乐主义和（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "集体主义"
+        },
+        {
+          "key": "B",
+          "text": "极端个人主义"
+        },
+        {
+          "key": "C",
+          "text": "为人民服务"
+        },
+        {
+          "key": "D",
+          "text": "奉献精神"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“服务人民、奉献社会”的人生追求之所以没有过时，是因为它（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "符合社会发展规律和人民根本利益"
+        },
+        {
+          "key": "B",
+          "text": "能赚更多钱"
+        },
+        {
+          "key": "C",
+          "text": "是个人私利"
+        },
+        {
+          "key": "D",
+          "text": "已经陈旧"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "一个人如果没有树立正确的人生观，就像失去了方向和动力的小舟，会在生活的波浪中随处飘泊，其至会沉没于急流之中。这说明，人生观对人生具有重要作用，它能够（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "满足人生的全部愿望"
+        },
+        {
+          "key": "B",
+          "text": "指引人生的奋斗目标"
+        },
+        {
+          "key": "C",
+          "text": "成为人生的精神负担"
+        },
+        {
+          "key": "D",
+          "text": "替代人生的艰苦奋斗"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列属于科学信念的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "金钱万能,有钱就有一切"
+        },
+        {
+          "key": "B",
+          "text": "个人本身就是目的,社会只是达到个人目的的一种手段"
+        },
+        {
+          "key": "C",
+          "text": "生死有命,富贵在天"
+        },
+        {
+          "key": "D",
+          "text": "社会主义必然代替资本主义,全世界最终必然实现共产主义"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "个人理想要符合社会理想,下列选项中,表达准确的有(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人理想是无关紧要的"
+        },
+        {
+          "key": "B",
+          "text": "个人理想与社会理想是完全一致的"
+        },
+        {
+          "key": "C",
+          "text": "当两者有冲突时,个人理想要服从于全社会的共同理想"
+        },
+        {
+          "key": "D",
+          "text": "个人理想的总和就是社会理想,各人追求个人理想就可以实现社会理想"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“千里之行，始于足下。”理想的实现，需要每个人从我做起，从现在做起，从平凡的工作做起。这是因为(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "理想是人们的主观意志和想象"
+        },
+        {
+          "key": "B",
+          "text": "社会实践是科学知识产生的源泉"
+        },
+        {
+          "key": "C",
+          "text": "把理想变为现实，要靠实实在在的实践"
+        },
+        {
+          "key": "D",
+          "text": "有了坚定的信念，理想就会自动变为现实"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "信念是实现理想的(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "重要基础"
+        },
+        {
+          "key": "B",
+          "text": "重要根据"
+        },
+        {
+          "key": "C",
+          "text": "重要保障"
+        },
+        {
+          "key": "D",
+          "text": "重要条件"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "邓小平在总结中国历史经验时曾深刻地指出：“我们过去几十年艰苦奋斗，就是靠用坚定的信念把人民团结起来，为人民自己的利益而奋斗。没有这样的信念，就没有凝聚力。没有这样的信念，就没有一切。”这里强调说明的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人与人之间必须团结互助"
+        },
+        {
+          "key": "B",
+          "text": "人与人之间必须竞争合作"
+        },
+        {
+          "key": "C",
+          "text": "集体利益和个人利益是对立统一的"
+        },
+        {
+          "key": "D",
+          "text": "人们追求理想目标的强大动力"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列有关人们对未来的向往和追求中，属于社会理想的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "“三十亩地一头牛，老婆孩子热炕头”"
+        },
+        {
+          "key": "B",
+          "text": "“富贵不能淫，贫贱不能移，威武不能屈”"
+        },
+        {
+          "key": "C",
+          "text": "谋一个适合自己的职位，干一番益于人民的事业"
+        },
+        {
+          "key": "D",
+          "text": "把我国建设成为富强、民主、文明的社会主义现代化国家"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "以下关于理想、幻想、空想的表述正确的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "理想是个人对幻想空想的改进"
+        },
+        {
+          "key": "B",
+          "text": "理想源于实践具有实现可能是对未来的向往和追求"
+        },
+        {
+          "key": "C",
+          "text": "理想是永恒的，幻想和空想可以随时间的变化而变化"
+        },
+        {
+          "key": "D",
+          "text": "知识渊博的人具有崇高的理想，而空想幻想则源于无知"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是中国特色社会主义最本质的特征。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "改革开放"
+        },
+        {
+          "key": "B",
+          "text": "依法治国"
+        },
+        {
+          "key": "C",
+          "text": "中国共产党的领导"
+        },
+        {
+          "key": "D",
+          "text": "人民当家作主"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是改革开放以来党的全部理论和实践的主题，是党和人民历尽千辛万苦、付出巨大代价取得的根本成就。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "科学社会主义"
+        },
+        {
+          "key": "B",
+          "text": "马克思主义"
+        },
+        {
+          "key": "C",
+          "text": "中国特色社会主义"
+        },
+        {
+          "key": "D",
+          "text": "共产主义"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )具有与时俱进的理论品格和持久生命力。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "社会主义"
+        },
+        {
+          "key": "B",
+          "text": "马克思主义"
+        },
+        {
+          "key": "C",
+          "text": "共产主义"
+        },
+        {
+          "key": "D",
+          "text": "中国特色社会主义"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "理想按其内容划分，人们对未来职业的选择、职业发展以及职业成就的向往与追求，属于(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "社会政治理想"
+        },
+        {
+          "key": "B",
+          "text": "职业理想"
+        },
+        {
+          "key": "C",
+          "text": "道德理想"
+        },
+        {
+          "key": "D",
+          "text": "生活理想"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "理想与信念相互依存，理想是信念所指的(        )，信念是理想实现的保障。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "对象"
+        },
+        {
+          "key": "B",
+          "text": "前提"
+        },
+        {
+          "key": "C",
+          "text": "结果"
+        },
+        {
+          "key": "D",
+          "text": "标准"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "方志敏在狱中写下“敌人只能砍下我们的头颅，决不能动摇我们的信仰”。这句话生动地表明(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "理想信念可以脱离现实条件而存在"
+        },
+        {
+          "key": "B",
+          "text": "信仰只属于革命战争年代"
+        },
+        {
+          "key": "C",
+          "text": "理想信念是人的精神支柱，能支撑人在逆境中坚贞不屈、坚守追求"
+        },
+        {
+          "key": "D",
+          "text": "信仰是纯粹的个人私事"
+        }
+      ],
+      "answer": "C",
+      "analysis": "C\nD、来自领袖人物的个人预言B",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "大学生坚定理想信念，最根本的是要（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "多参加社交活动，扩大人际交往"
+        },
+        {
+          "key": "B",
+          "text": "追求物质生活的富足"
+        },
+        {
+          "key": "C",
+          "text": "用科学理论武装头脑，坚定马克思主义信仰"
+        },
+        {
+          "key": "D",
+          "text": "随大流，跟随多数人的选择"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "信念一旦形成，就不会轻易改变。这说明信念具有（        ）。（0.5）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "时代性"
+        },
+        {
+          "key": "B",
+          "text": "支撑性"
+        },
+        {
+          "key": "C",
+          "text": "多样性"
+        },
+        {
+          "key": "D",
+          "text": "执着性"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "理想是（        ）的产物。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "纯粹主观"
+        },
+        {
+          "key": "B",
+          "text": "一定社会关系的"
+        },
+        {
+          "key": "C",
+          "text": "神创"
+        },
+        {
+          "key": "D",
+          "text": "天生"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "中国特色社会主义是（        ）而不是其他什么主义。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "科学社会主义"
+        },
+        {
+          "key": "B",
+          "text": "民主社会主义"
+        },
+        {
+          "key": "C",
+          "text": "资本主义"
+        },
+        {
+          "key": "D",
+          "text": "空想社会主义"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "共产主义是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "遥不可及的空想"
+        },
+        {
+          "key": "B",
+          "text": "马克思主义预测的人类社会理想状态、长远奋斗目标"
+        },
+        {
+          "key": "C",
+          "text": "已经实现的社会"
+        },
+        {
+          "key": "D",
+          "text": "一种宗教"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "青年一代树立共同理想和远大理想，是因为这关系到（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人前途与国家民族命运"
+        },
+        {
+          "key": "B",
+          "text": "无关紧要"
+        },
+        {
+          "key": "C",
+          "text": "仅个人收入"
+        },
+        {
+          "key": "D",
+          "text": "仅考试分数"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "在个人理想与社会理想关系中，当代青年应当（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "把个人理想融入社会理想"
+        },
+        {
+          "key": "B",
+          "text": "只追求个人理想"
+        },
+        {
+          "key": "C",
+          "text": "否定社会理想"
+        },
+        {
+          "key": "D",
+          "text": "二者对立"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "爱国主义是调节个人和祖国之间关系的道德要求、政治原则和(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "内心信念"
+        },
+        {
+          "key": "B",
+          "text": "法律规范"
+        },
+        {
+          "key": "C",
+          "text": "自觉行为"
+        },
+        {
+          "key": "D",
+          "text": "传统美德"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "十八大以来，习近平总书记多次在不同场合强调“爱国”的重要性，并勉励中国留学生坚守爱国主义精神,继承和发扬留学报国的光荣传统,做爱国主义的坚守者和传播者,自觉使个人成功的果实结在爱国主义这棵常青树上。检验一个人对祖国忠诚程度的试金石是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "对人民群众感情的深浅程度"
+        },
+        {
+          "key": "B",
+          "text": "对祖国灿烂文化的热爱程度"
+        },
+        {
+          "key": "C",
+          "text": "对祖国大好河山的依赖程度"
+        },
+        {
+          "key": "D",
+          "text": "对整个民族利益的认同程度"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "以下选项不属于推进祖国统一的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "坚持一个中国原则"
+        },
+        {
+          "key": "B",
+          "text": "促进两岸同胞团结奋斗"
+        },
+        {
+          "key": "C",
+          "text": "反对“台独”分裂阴谋"
+        },
+        {
+          "key": "D",
+          "text": "增强大局观"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "旗帜鲜明的反对历史虚无主义必须要做到:(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "“灭人之国,必先去其历史”"
+        },
+        {
+          "key": "B",
+          "text": "“重评历史”"
+        },
+        {
+          "key": "C",
+          "text": "“数典忘祖、妄自菲薄”"
+        },
+        {
+          "key": "D",
+          "text": "“天地英雄气,千秋尚凛然”"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "阿尔伯特.哈伯德曾经说过:“如果说,智慧和勤奋像金子一样珍贵的话,那么还有一种东西更为珍贵,那就是忠诚。”检验一个人对祖国忠诚程度的试金石是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "对祖国大好河山的热爱程度"
+        },
+        {
+          "key": "B",
+          "text": "对人民群众感情的深浅程度"
+        },
+        {
+          "key": "C",
+          "text": "对祖国灿烂文化的热爱程度"
+        },
+        {
+          "key": "D",
+          "text": "对祖国悠久历史的了解程度"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )体现了人们对自己祖国的深厚感情,揭示了个人对祖国的依存关系。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱国主义"
+        },
+        {
+          "key": "B",
+          "text": "民族精神"
+        },
+        {
+          "key": "C",
+          "text": "时代精神"
+        },
+        {
+          "key": "D",
+          "text": "改革创新"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是一个民族在长期共同生活和社会实践中形成的,为本民族大多数所认同的价值取向、思维方式、道德规范、精神气质的总和。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱国主义"
+        },
+        {
+          "key": "B",
+          "text": "集体主义"
+        },
+        {
+          "key": "C",
+          "text": "文化传统"
+        },
+        {
+          "key": "D",
+          "text": "民族精神"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "毛泽东高度赞扬鲁迅先生所提倡的“横眉冷对千夫指,俯首甘为孺子牛”精神,以鲁迅为榜样,做无产阶级和人民大众的“牛”,鞠躬尽瘁,死而后已,体现了(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱祖国的大好河山"
+        },
+        {
+          "key": "B",
+          "text": "爱自己的骨肉同胞"
+        },
+        {
+          "key": "C",
+          "text": "爱祖国的灿烂文化"
+        },
+        {
+          "key": "D",
+          "text": "爱自己的国家"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "爱国主义是人们自己故土家园、种族和文化的归属感、(        )、尊严感与荣誉感的统一。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "自豪感"
+        },
+        {
+          "key": "B",
+          "text": "认同感"
+        },
+        {
+          "key": "C",
+          "text": "自信心"
+        },
+        {
+          "key": "D",
+          "text": "自尊心"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "爱国主义与(        )具有一致性,这是每一个中国公民必须坚持的立场和态度。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱社会主义"
+        },
+        {
+          "key": "B",
+          "text": "爱中国共产党"
+        },
+        {
+          "key": "C",
+          "text": "爱人民政府"
+        },
+        {
+          "key": "D",
+          "text": "爱广大人民"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）是当今国际竞争新优势的集中体现。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "民族复兴"
+        },
+        {
+          "key": "B",
+          "text": "创新能力"
+        },
+        {
+          "key": "C",
+          "text": "社会变革"
+        },
+        {
+          "key": "D",
+          "text": "经济发展"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "国家安全的基础是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "政治安全"
+        },
+        {
+          "key": "B",
+          "text": "国防安全"
+        },
+        {
+          "key": "C",
+          "text": "经济安全"
+        },
+        {
+          "key": "D",
+          "text": "科技安全"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）是中国共产党的精神之源。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "伟大建党精神"
+        },
+        {
+          "key": "B",
+          "text": "伟大拼搏精神"
+        },
+        {
+          "key": "C",
+          "text": "伟大创新精神"
+        },
+        {
+          "key": "D",
+          "text": "伟大斗争建设"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "两岸关系的政治基础是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "“和平统一、一国两制”方针"
+        },
+        {
+          "key": "B",
+          "text": "坚持一个中国原则和“九二共识”"
+        },
+        {
+          "key": "C",
+          "text": "推进两岸交流合作"
+        },
+        {
+          "key": "D",
+          "text": "秉持“两岸一家亲”理念"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "新时代大学生要像爱护自己的眼睛一样维护民族团结，像爱护自己的生命一样维护（        ），自觉做民族团结进步事业的建设者、维护者、促进者。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "祖国统一"
+        },
+        {
+          "key": "B",
+          "text": "社会稳定"
+        },
+        {
+          "key": "C",
+          "text": "边疆巩固"
+        },
+        {
+          "key": "D",
+          "text": "民族平等"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "党的十八大以来，为更好地适应我国面临的新形势新任务，实现国家长治久安，我们党明确提出了总体国家安全观，国家安全观的宗旨是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "政治安全"
+        },
+        {
+          "key": "B",
+          "text": "经济安全"
+        },
+        {
+          "key": "C",
+          "text": "人民安全"
+        },
+        {
+          "key": "D",
+          "text": "军事、文化、社会安全"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "爱国主义在不同的历史和文化背景下有着不同的内涵和特点。在新民主主义革命时期，爱国主义主要表现为致力于推翻帝国主义封建主义和官僚资本主义的反动统治，把黑暗的旧中国改造成光明的新中国。在现阶段，爱国主义主要表现为心系国家的前途和命运，献身于社会主义现代化事业献身于祖国统一大业。这表明（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱国主义是主观的、现实的"
+        },
+        {
+          "key": "B",
+          "text": "爱国主义是历史的、具体的"
+        },
+        {
+          "key": "C",
+          "text": "爱国主义是客观的、抽象的"
+        },
+        {
+          "key": "D",
+          "text": "爱国主义是客观的、具体的"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "习近平在庆祝中国共产党成立100周年大会上指出，一百年前，中国共产党的先驱们创建了中国共产党，形成了伟大建党精神。中国共产党一经成立，就把马克思主义写在自己的旗帜上，一以贯之、坚定不移地坚持它、发展它、维护它，从来没有动摇过、改变过、放弃过。这一事实集中体现的伟大建党精神内涵是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "践行初心、担当使命"
+        },
+        {
+          "key": "B",
+          "text": "坚持真理、坚守理想"
+        },
+        {
+          "key": "C",
+          "text": "不怕牺牲、英勇斗争"
+        },
+        {
+          "key": "D",
+          "text": "对党忠诚、不负人民"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "民族精神和时代精神的关系是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "民族精神是时代精神的重要基础和依托，时代精神是民族精神的时代性体现"
+        },
+        {
+          "key": "B",
+          "text": "二者相互排斥"
+        },
+        {
+          "key": "C",
+          "text": "时代精神决定民族精神"
+        },
+        {
+          "key": "D",
+          "text": "民族精神等同于时代精神"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "坚持总体国家安全观，必须统筹（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "发展和安全"
+        },
+        {
+          "key": "B",
+          "text": "改革和稳定"
+        },
+        {
+          "key": "C",
+          "text": "效率和公平"
+        },
+        {
+          "key": "D",
+          "text": "国内和国际"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "19世纪70年代，左宗棠力主收复新疆，率军西征，挫败外来侵略势力，维护了祖国领土的完整和统一。左宗棠的这一壮举主要体现了爱国主义基本内涵中的（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱祖国的大好河山"
+        },
+        {
+          "key": "B",
+          "text": "爱自己的骨肉同胞"
+        },
+        {
+          "key": "C",
+          "text": "爱祖国的灿烂文化"
+        },
+        {
+          "key": "D",
+          "text": "爱自己的国家"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "为了大力弘扬爱国主义精神，中共中央、国务院印发了《新时代爱国主义教育实施纲要》，明确对新时代爱国主义教育的着力点是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "坚持维护祖国统一和民族团结"
+        },
+        {
+          "key": "B",
+          "text": "坚持依法治国和以德治国相结合"
+        },
+        {
+          "key": "C",
+          "text": "坚持实现中华民族伟大复兴的中国梦"
+        },
+        {
+          "key": "D",
+          "text": "坚持立足中国又面向世界"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "中华民族崇尚精神的优秀传统，首先表现为对（        ）的独到理解。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "物质生活与精神生活相互关系"
+        },
+        {
+          "key": "B",
+          "text": "物质生活重要于精神生活"
+        },
+        {
+          "key": "C",
+          "text": "物质欲望可以超越精神追求"
+        },
+        {
+          "key": "D",
+          "text": "道德理性与精神品格的关系"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "中国共产党一经诞生，就把（        ）确立为自己的初心使命。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "为中国人民谋幸福、为中华民族谋复兴"
+        },
+        {
+          "key": "B",
+          "text": "实现共产主义"
+        },
+        {
+          "key": "C",
+          "text": "为人民服务"
+        },
+        {
+          "key": "D",
+          "text": "信仰马克思主义"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "实现中国梦必须弘扬中国精神，也就是弘扬以爱国主义为核心的民族精神和（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "以改革创新为核心的时代精神"
+        },
+        {
+          "key": "B",
+          "text": "以个人主义为核心的精神"
+        },
+        {
+          "key": "C",
+          "text": "以享乐为核心的精神"
+        },
+        {
+          "key": "D",
+          "text": "以封闭为核心的精神"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "在社会主义核心价值观中，最深层、最根本、最永恒的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱国主义"
+        },
+        {
+          "key": "B",
+          "text": "富强"
+        },
+        {
+          "key": "C",
+          "text": "自由"
+        },
+        {
+          "key": "D",
+          "text": "平等"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "新时代爱国主义教育要坚持以（        ）为根本。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "维护祖国统一和民族团结"
+        },
+        {
+          "key": "B",
+          "text": "否定历史"
+        },
+        {
+          "key": "C",
+          "text": "文化虚无"
+        },
+        {
+          "key": "D",
+          "text": "排外"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "社会主义核心价值观“三个倡导”中从社会层面对社会主义核心价值观基本理念的凝练是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "倡导富强、民主、文明、和谐"
+        },
+        {
+          "key": "B",
+          "text": "倡导自由、平等、公正、法治"
+        },
+        {
+          "key": "C",
+          "text": "倡导民主、人权、自由、法治"
+        },
+        {
+          "key": "D",
+          "text": "倡导爱国、敬业、诚信、友善"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "社会主义核心价值观把涉及国家、社会、公民的价值要求融为一体,是对我们要建设什么样的国家、建设什么样的社会、培育什么样的公民等重大问题的深刻解答。其中,回答了我们要建设什么样的社会的重大问题价值追求的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "改革、创新、和谐、美丽"
+        },
+        {
+          "key": "B",
+          "text": "富强、民主、文明、和谐"
+        },
+        {
+          "key": "C",
+          "text": "自由、平等、公正、法治"
+        },
+        {
+          "key": "D",
+          "text": "爱国、敬业、诚信、友善"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "它是涵养社会主义核心价值观的重要源泉,中华民族的精神命脉。社会主义核心价值观历史底蕴的集中体现就是深深根植于(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "中华传统文化"
+        },
+        {
+          "key": "B",
+          "text": "中国传统道德"
+        },
+        {
+          "key": "C",
+          "text": "中国革命道德"
+        },
+        {
+          "key": "D",
+          "text": "中华优秀传统文化"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "进入改革开放历史新时期以后,我们党对效率和公平关系的认知发生了根本的变化,认识到在中国这样经济文化落后的社会主义国家,平均主义式的“公平”必然使社会陷入普通贫穷的状态。在此基础上,1992年召开的党的十四大进一步提出要“(        )”的原则。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "按需分配"
+        },
+        {
+          "key": "B",
+          "text": "按劳分配"
+        },
+        {
+          "key": "C",
+          "text": "兼顾效率与公平"
+        },
+        {
+          "key": "D",
+          "text": "坚持社会主义道路"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是马克思主义的终极追求,也是中国特色社会主义的内在逻辑。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "法治"
+        },
+        {
+          "key": "B",
+          "text": "平等"
+        },
+        {
+          "key": "C",
+          "text": "自由"
+        },
+        {
+          "key": "D",
+          "text": "公正"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )作为一种社会价值,是指一个社会在处理各种利益关系时,体现自由、平等、正义的原则和精神,使权利和义务相统一,付出成本和分享利益相一致。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "平等"
+        },
+        {
+          "key": "B",
+          "text": "公正"
+        },
+        {
+          "key": "C",
+          "text": "自由"
+        },
+        {
+          "key": "D",
+          "text": "法治"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "科学发展观的核心是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "发展"
+        },
+        {
+          "key": "B",
+          "text": "以人为本"
+        },
+        {
+          "key": "C",
+          "text": "全面协调可持续"
+        },
+        {
+          "key": "D",
+          "text": "统筹兼顾"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是中国特色社会主义的根本任务。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "让一部分人先富起来"
+        },
+        {
+          "key": "B",
+          "text": "实现全体人民的共同富裕"
+        },
+        {
+          "key": "C",
+          "text": "人民当家作主"
+        },
+        {
+          "key": "D",
+          "text": "解放和发展社会生产力"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "社会主义民主的本质是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人民当家作主"
+        },
+        {
+          "key": "B",
+          "text": "和平统一"
+        },
+        {
+          "key": "C",
+          "text": "坚持人民代表大会制度"
+        },
+        {
+          "key": "D",
+          "text": "解放和发展社会生产力"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是人类发展的终极诉求。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "民主法治"
+        },
+        {
+          "key": "B",
+          "text": "公平正义"
+        },
+        {
+          "key": "C",
+          "text": "诚信友爱"
+        },
+        {
+          "key": "D",
+          "text": "人与自然和谐相处"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "推进人的自由全面发展的根本途径是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "完善市场经济体制"
+        },
+        {
+          "key": "B",
+          "text": "文化建设"
+        },
+        {
+          "key": "C",
+          "text": "发展生产力"
+        },
+        {
+          "key": "D",
+          "text": "制度创新"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "美国“宪法之父”麦迪逊指出:既然人民和政府都不是天使,那么人民就需要政府管束,政府就需要人民监督。这说明我们要树立的新的法制观念是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "权利义务观念"
+        },
+        {
+          "key": "B",
+          "text": "自由平等的观念"
+        },
+        {
+          "key": "C",
+          "text": "监督制约的观念"
+        },
+        {
+          "key": "D",
+          "text": "法律至上的观念"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "以下哪个选项(        )不是我国社会主义现代化国家的建设目标,这是在党的十八大做出社会主义核心价值观基本理念凝练的基础上,对于国家层面价值目标进行的新的发展和完善,是与中国特色社会主义事业“五位一体”总体布局相一致的。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "富强"
+        },
+        {
+          "key": "B",
+          "text": "民族"
+        },
+        {
+          "key": "C",
+          "text": "文明"
+        },
+        {
+          "key": "D",
+          "text": "和谐"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是社会主义核心价值观的根本特性。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "先进性"
+        },
+        {
+          "key": "B",
+          "text": "人民性"
+        },
+        {
+          "key": "C",
+          "text": "真实性"
+        },
+        {
+          "key": "D",
+          "text": "实践性"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )反映了人们对美好社会的期望和憧憬,是衡量现代社会是否高度发展、充满活力、和谐有序的重要标志。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "富强、民主、文明、和谐"
+        },
+        {
+          "key": "B",
+          "text": "爱国、敬业、诚信、友善"
+        },
+        {
+          "key": "C",
+          "text": "爱岗、敬业、公平、正义"
+        },
+        {
+          "key": "D",
+          "text": "自由、平等、公正、法治"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是我们党执政的最深厚的基础和最大底气。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "发展"
+        },
+        {
+          "key": "B",
+          "text": "制度"
+        },
+        {
+          "key": "C",
+          "text": "人民"
+        },
+        {
+          "key": "D",
+          "text": "共同富裕"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "随着社会历史条件的变化，人们的价值观念也会发生变化。这说明价值观（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "体现着鲜明的民族特色"
+        },
+        {
+          "key": "B",
+          "text": "蕴含着特定的阶级立场"
+        },
+        {
+          "key": "C",
+          "text": "反映着特定的时代精神"
+        },
+        {
+          "key": "D",
+          "text": "具有超历史的永恒性"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "习近平指出：“核心价值观，其实就是一种德，既是个人的德，也是一种大德，就是国家的德、社会的德。”对这句话理解正确的是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "核心价值观既是个人品德要求，也是国家和社会层面的价值规范"
+        },
+        {
+          "key": "B",
+          "text": "核心价值观只约束个人私生活"
+        },
+        {
+          "key": "C",
+          "text": "核心价值观与道德建设无关"
+        },
+        {
+          "key": "D",
+          "text": "核心价值观只对国家提出要求"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "习近平总书记指出，全过程人民民主是（        ）的社会主义民主。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "最广泛、最真实、最管用"
+        },
+        {
+          "key": "B",
+          "text": "最直接、最普遍、最有效"
+        },
+        {
+          "key": "C",
+          "text": "最自由、最平等、最公正"
+        },
+        {
+          "key": "D",
+          "text": "最先进、最纯洁、最可靠"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "关于社会主义核心价值观倡导的自由，下列理解正确的是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "自由就是摆脱一切法律和道德约束"
+        },
+        {
+          "key": "B",
+          "text": "自由是绝大多数人的、实质上的、真实的自由，是受法律和规范制约、权利和义务对等的自由"
+        },
+        {
+          "key": "C",
+          "text": "自由可以超越经济社会发展条件"
+        },
+        {
+          "key": "D",
+          "text": "自由只意味着享有权利，不承担义务"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "社会主义核心价值观倡导的爱国，要求我们（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "只在口头上表达爱国情感"
+        },
+        {
+          "key": "B",
+          "text": "不断加深对祖国悠久历史、灿烂文化的认同，把个人梦想与国家梦想紧密结合"
+        },
+        {
+          "key": "C",
+          "text": "排斥一切外来文化"
+        },
+        {
+          "key": "D",
+          "text": "只在国家遇到危难时才有所行动"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "价值观不同的人，面对同一事物往往作出不同的甚至截然相反的行为选择。这说明价值观（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "决定社会形态的更替"
+        },
+        {
+          "key": "B",
+          "text": "是人与生俱来的本能"
+        },
+        {
+          "key": "C",
+          "text": "对人的具体行为起着规范和导向作用"
+        },
+        {
+          "key": "D",
+          "text": "只影响思想认识，不涉及实际行动"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）是个人立身处世的基本价值规范，是社会存续发展的重要价值基石。(0.5)",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "友善"
+        },
+        {
+          "key": "B",
+          "text": "自由"
+        },
+        {
+          "key": "C",
+          "text": "敬业"
+        },
+        {
+          "key": "D",
+          "text": "诚信"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "人民性是社会主义核心价值观的（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "根本特性"
+        },
+        {
+          "key": "B",
+          "text": "无关特性"
+        },
+        {
+          "key": "C",
+          "text": "虚假特性"
+        },
+        {
+          "key": "D",
+          "text": "次要特性"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）是当代中国发展进步的精神指引。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "社会主义核心价值观"
+        },
+        {
+          "key": "B",
+          "text": "个人主义"
+        },
+        {
+          "key": "C",
+          "text": "享乐主义"
+        },
+        {
+          "key": "D",
+          "text": "消费主义"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "价值准则是（        ）的基本遵循。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "一言一行"
+        },
+        {
+          "key": "B",
+          "text": "无关内容"
+        },
+        {
+          "key": "C",
+          "text": "穿衣打扮"
+        },
+        {
+          "key": "D",
+          "text": "饮食口味"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“爱国、敬业、诚信、友善”回答的是（        ）层面的问题。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "国家"
+        },
+        {
+          "key": "B",
+          "text": "社会"
+        },
+        {
+          "key": "C",
+          "text": "公民"
+        },
+        {
+          "key": "D",
+          "text": "国际"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "道德产生的主观条件是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人利益与集体利益矛盾"
+        },
+        {
+          "key": "B",
+          "text": "人的自我意识"
+        },
+        {
+          "key": "C",
+          "text": "社会分工的不同"
+        },
+        {
+          "key": "D",
+          "text": "社会关系"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "在道德的历史发展中出现了多种历史类型,其中出现最早的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "原始社会的道德"
+        },
+        {
+          "key": "B",
+          "text": "奴隶社会的道德"
+        },
+        {
+          "key": "C",
+          "text": "封建社会的道德"
+        },
+        {
+          "key": "D",
+          "text": "资本主义的道德"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "《诗经》提出“夙夜在公”的道德要求,《尚书》也有“以公灭私,民其允怀”的思想,两者都体现了中华传统美德中的(        )的基本精神。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "重视整体利益,强调责任奉献"
+        },
+        {
+          "key": "B",
+          "text": "推崇“仁爱”原则,注重以和为贵"
+        },
+        {
+          "key": "C",
+          "text": "提倡人伦价值,重视道德义务"
+        },
+        {
+          "key": "D",
+          "text": "追求精神境界,向往理想人格"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "社会主义道德的核心是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "集体主义"
+        },
+        {
+          "key": "B",
+          "text": "为人民服务"
+        },
+        {
+          "key": "C",
+          "text": "共产主义"
+        },
+        {
+          "key": "D",
+          "text": "爱国主义"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列不属于公共生活的特征的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "活动范围的广泛性"
+        },
+        {
+          "key": "B",
+          "text": "活动内容的开放性"
+        },
+        {
+          "key": "C",
+          "text": "交往对象的复杂性"
+        },
+        {
+          "key": "D",
+          "text": "活动方式的一致性"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是指人们在社会交往和公共生活中应该遵守的行为准则。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "职业道德"
+        },
+        {
+          "key": "B",
+          "text": "社会公德"
+        },
+        {
+          "key": "C",
+          "text": "家庭美德"
+        },
+        {
+          "key": "D",
+          "text": "个人品德"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "应该遵守公德的场合不包括(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "图书馆"
+        },
+        {
+          "key": "B",
+          "text": "卧室"
+        },
+        {
+          "key": "C",
+          "text": "公交车"
+        },
+        {
+          "key": "D",
+          "text": "电影院"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "我国公民道德建设的重点是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱岗敬业"
+        },
+        {
+          "key": "B",
+          "text": "诚实守信"
+        },
+        {
+          "key": "C",
+          "text": "办事公道"
+        },
+        {
+          "key": "D",
+          "text": "奉献社会"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "青年马克思在谈到选择职业的理想和价值时曾经写道:“如果我们选择了最能为人类福利而劳动的职业,那么,重担就不能把我们压倒,因为这是为大家而献身;那时我们所感到的就不是可怜的、有限的、自私的乐趣,我们的幸福将属于千百万人,我们的事业将默默地、但是永恒发挥作用地存在下去,面对我们的骨灰,高尚的人们将洒下热泪。”这体现了正确的择业观中(        )的要求。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "树立崇高的职业理想"
+        },
+        {
+          "key": "B",
+          "text": "服从社会发展的需要"
+        },
+        {
+          "key": "C",
+          "text": "做好充分的择业准备"
+        },
+        {
+          "key": "D",
+          "text": "培养创业的勇气和能力"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列不属于正确的创业观的内容是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "积极创业的思想准备"
+        },
+        {
+          "key": "B",
+          "text": "敢于创业的勇气"
+        },
+        {
+          "key": "C",
+          "text": "创业的能力"
+        },
+        {
+          "key": "D",
+          "text": "“学历本位”的观念"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是家庭关系的核心。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "亲子关系"
+        },
+        {
+          "key": "B",
+          "text": "婆媳关系"
+        },
+        {
+          "key": "C",
+          "text": "夫妻关系"
+        },
+        {
+          "key": "D",
+          "text": "父子关系"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是个体人格完善的重要标志。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "社会公德"
+        },
+        {
+          "key": "B",
+          "text": "职业道德"
+        },
+        {
+          "key": "C",
+          "text": "家庭美德"
+        },
+        {
+          "key": "D",
+          "text": "个人品德"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "道德提倡（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "必须怎样"
+        },
+        {
+          "key": "B",
+          "text": "可以怎样"
+        },
+        {
+          "key": "C",
+          "text": "不准怎样"
+        },
+        {
+          "key": "D",
+          "text": "应当怎样"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "从个人方面看,正确处理国家、集体和个人三者利益关系关键在于（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "兼顾三者利益,做好统筹兼顾"
+        },
+        {
+          "key": "B",
+          "text": "发扬爱国主义"
+        },
+        {
+          "key": "C",
+          "text": "反对人利益"
+        },
+        {
+          "key": "D",
+          "text": "同等看待"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "全面提高公民道德素质,要坚持依法治国和以德治国相结合,加强社会公德、职业道德、家庭美德、个人品德教育,弘扬中华传统美德,弘扬时代新风。下列选项中,既是道德规范又是法律原则的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "爱岗敬业"
+        },
+        {
+          "key": "B",
+          "text": "诚实守信"
+        },
+        {
+          "key": "C",
+          "text": "助人为乐"
+        },
+        {
+          "key": "D",
+          "text": "勤俭持家"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "家庭美德涵盖的三种关系是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "夫妻、长幼、邻里"
+        },
+        {
+          "key": "B",
+          "text": "父母、兄弟、子女"
+        },
+        {
+          "key": "C",
+          "text": "夫妻、父母、婆媳"
+        },
+        {
+          "key": "D",
+          "text": "夫妻、子女、兄妹"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "男女双方的恋爱行为,客观上是对社会负有相应的道德责任的行为。下列选项中,违背男女恋爱中基本道德要求的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "尊重对方的情感和人格"
+        },
+        {
+          "key": "B",
+          "text": "以寻找爱情、培养爱情为目的"
+        },
+        {
+          "key": "C",
+          "text": "有高尚的情趣和健康的交往方式"
+        },
+        {
+          "key": "D",
+          "text": "一方强迫或诱骗另一方接受自己的爱"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "古希腊哲学家柏拉图早就认识到：“为着品德而去眷恋一个情人，总是一件很美的事。”近代法国启蒙思想家卢梭也曾强调：“我们之所以爱一个人，是由于我们认为那个人具有我们所尊重的品质。”他们的意思是说，在爱情中起主导作用的应该是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "个人的相貌和气度"
+        },
+        {
+          "key": "B",
+          "text": "人的纵欲目的和生理要求"
+        },
+        {
+          "key": "C",
+          "text": "个人所拥有的金钱和权势"
+        },
+        {
+          "key": "D",
+          "text": "人的精神世界和道德面貌"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“君子成人之美”“为善最乐”“博施济众”表现的是社会公德内容中的（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "文明礼貌"
+        },
+        {
+          "key": "B",
+          "text": "助人为乐"
+        },
+        {
+          "key": "C",
+          "text": "爱护公物"
+        },
+        {
+          "key": "D",
+          "text": "保护环境"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "自古以来，人们在探讨道德起源并提出了种种见解和理论，其中，马克思主义道德起源观是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "天意神启论"
+        },
+        {
+          "key": "B",
+          "text": "先天人神论"
+        },
+        {
+          "key": "C",
+          "text": "情感欲望论"
+        },
+        {
+          "key": "D",
+          "text": "生产方式论"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "关于集体主义，下列说法正确的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "集体主义强调国家利益、社会整体利益和个人利益的辩证统一"
+        },
+        {
+          "key": "B",
+          "text": "集体主义强调国家利益、社会整体利益与个人利益同等重要"
+        },
+        {
+          "key": "C",
+          "text": "集体主义重视和保障个人利益"
+        },
+        {
+          "key": "D",
+          "text": "集体主义就是团体主义或本位主义"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "关于择业与创业观，下列说法错误的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "职业活动是人们谋生的手段，从理想的角度谈不上崇高与否"
+        },
+        {
+          "key": "B",
+          "text": "择业和创业既要考虑个人的兴趣和意愿，也要充分考虑社会的需要"
+        },
+        {
+          "key": "C",
+          "text": "大学生树立正确的择业观和创业观，要培养敢于创业的勇气和能力"
+        },
+        {
+          "key": "D",
+          "text": "任何一名劳动者，只要兢兢业业、精益求精，就一定能够造就闪光的人生"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "有人认为“道德管不了现实问题，社会风气全靠法律和制度约束，道德可有可无”。这种“道德无用论”的根本错误在于（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "片面夸大道德对社会发展的决定作用"
+        },
+        {
+          "key": "B",
+          "text": "承认物质资料生产方式在社会发展中的决定作用"
+        },
+        {
+          "key": "C",
+          "text": "认为道德具有历史继承性"
+        },
+        {
+          "key": "D",
+          "text": "忽视了道德对社会发展具有能动的反作用"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“道德的发展道路从来不是一帆风顺的，但总体上向前向上。”下列对道德发展总趋势的概括，符合教材观点的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "停滞不前甚至不断倒退"
+        },
+        {
+          "key": "B",
+          "text": "螺旋式上升、波浪式前进"
+        },
+        {
+          "key": "C",
+          "text": "完全取决于个人的道德觉悟"
+        },
+        {
+          "key": "D",
+          "text": "与社会生产方式互不相干"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "判断一种道德体系的性质和方向，归根到底要看它服务于谁、为谁谋利。决定并体现道德建设根本性质和发展方向的核心问题是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "依据何种法律条文"
+        },
+        {
+          "key": "B",
+          "text": "沿袭何种地方习俗"
+        },
+        {
+          "key": "C",
+          "text": "追求何种个人利益"
+        },
+        {
+          "key": "D",
+          "text": "为什么人服务"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "诸葛亮《诫子书》、《颜氏家训》、《朱子家训》等之所以流传至今，是因为它们承载着世代相传的家庭风尚。家风是（        ）的重要组成部分。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "社会风气"
+        },
+        {
+          "key": "B",
+          "text": "个人私事"
+        },
+        {
+          "key": "C",
+          "text": "经济制度"
+        },
+        {
+          "key": "D",
+          "text": "法律体系"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列选项中，属于个人品德主要要求的是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "文明礼貌、助人为乐、爱护公物"
+        },
+        {
+          "key": "B",
+          "text": "尊老爱幼、男女平等、夫妻和睦"
+        },
+        {
+          "key": "C",
+          "text": "爱国奉献、明礼遵规、勤劳善良、宽厚正直、自强自律"
+        },
+        {
+          "key": "D",
+          "text": "爱岗敬业、诚实守信、办事公道"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "道德的（        ）功能是指道德反映社会关系特别是经济关系的功效与能力。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "认识"
+        },
+        {
+          "key": "B",
+          "text": "调节"
+        },
+        {
+          "key": "C",
+          "text": "教育"
+        },
+        {
+          "key": "D",
+          "text": "激励"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "社会主义道德是人类道德发展史上（        ）类型的道德。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "崭新"
+        },
+        {
+          "key": "B",
+          "text": "最落后"
+        },
+        {
+          "key": "C",
+          "text": "最虚伪"
+        },
+        {
+          "key": "D",
+          "text": "无关紧要"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "志愿服务精神是（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "奉献、友爱、互助、进步"
+        },
+        {
+          "key": "B",
+          "text": "索取、自私、孤立、落后"
+        },
+        {
+          "key": "C",
+          "text": "利己、排他"
+        },
+        {
+          "key": "D",
+          "text": "冷漠、无视"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是全面依法治国的重点。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "科学立法"
+        },
+        {
+          "key": "B",
+          "text": "严格执法"
+        },
+        {
+          "key": "C",
+          "text": "公正司法"
+        },
+        {
+          "key": "D",
+          "text": "全民守法"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "根据宪法规定,(        )行使国家立法权,负责修改宪法、制定法律。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "全国人大及其常委会"
+        },
+        {
+          "key": "B",
+          "text": "全国人大"
+        },
+        {
+          "key": "C",
+          "text": "国务院"
+        },
+        {
+          "key": "D",
+          "text": "人民政治协商会议"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "(        )是社会主义法律的基本属性,是社会主义法治的基本要求。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "公正"
+        },
+        {
+          "key": "B",
+          "text": "平等"
+        },
+        {
+          "key": "C",
+          "text": "正义"
+        },
+        {
+          "key": "D",
+          "text": "守法"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "近年来，一系列“让座纠纷”引起舆论热议。因为不让座，就挨打、遭骂，甚至上演“今天谁也别想走”这样的拦车闹剧。让不让座，本身属于道德层面、道德问题。但是不让座却遭遇拦车、辱骂以及打人等行为，却让让座纠纷上升到了侵权和违法层面。其中，动手打人侵犯的公民权利是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "生命健康权"
+        },
+        {
+          "key": "B",
+          "text": "人身自由权"
+        },
+        {
+          "key": "C",
+          "text": "人格尊严权"
+        },
+        {
+          "key": "D",
+          "text": "社会保障权"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "我国公民的权利和义务具有一致性，这决定了(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "公民的权利就是义务，义务就是权利"
+        },
+        {
+          "key": "B",
+          "text": "权利和义务可以互相代替"
+        },
+        {
+          "key": "C",
+          "text": "公民只须树立权利观念"
+        },
+        {
+          "key": "D",
+          "text": "公民在享有权利时必须履行义务"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "小强过去常以上学时间紧为由闯红灯，学习法律知识后，他开始自觉遵守交通规则，不再闯红灯了。对小强转变起作用的法律知识是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "我国公民的权利是法律赋予的"
+        },
+        {
+          "key": "B",
+          "text": "公民要依法行使权利自觉履行义务"
+        },
+        {
+          "key": "C",
+          "text": "我国法律规定公民有人身自由"
+        },
+        {
+          "key": "D",
+          "text": "我国公民有行使自己权利的自由"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列有关法律知识的观点错误的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "一个对法律知识一无所知的人，不可能形成法律思维方式"
+        },
+        {
+          "key": "B",
+          "text": "法律知识通常包括法律、法规方面的知识和法律原理方面的知识"
+        },
+        {
+          "key": "C",
+          "text": "学习和掌握基本的法律知识，是培养法律思维方式的前提"
+        },
+        {
+          "key": "D",
+          "text": "只要了解法律、法规在某个问题上的具体规定，就能领会法律精神"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列观点不正确的的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "法律是一种复杂的社会历史现象"
+        },
+        {
+          "key": "B",
+          "text": "国家强制力是保证法律实施的唯一力量"
+        },
+        {
+          "key": "C",
+          "text": "法律产生于特定的物质生活条件基础之上"
+        },
+        {
+          "key": "D",
+          "text": "在阶级社会中，法律是统治阶级意志的体现"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“中华人民共和国实行依法治国，建设社会主义法治国家。”是(        )年通过的宪法修正案规定的。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "1988"
+        },
+        {
+          "key": "B",
+          "text": "1993"
+        },
+        {
+          "key": "C",
+          "text": "1999"
+        },
+        {
+          "key": "D",
+          "text": "2004"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "封建制法律的基本特征表述不准确的是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "确立农民对封建地主的人身依附关系"
+        },
+        {
+          "key": "B",
+          "text": "实行封建等级制度"
+        },
+        {
+          "key": "C",
+          "text": "维护专制皇权"
+        },
+        {
+          "key": "D",
+          "text": "是刑罚宽严相济"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "以下表述不准确的是:我国社会主义法律(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "是党的主张和人民意志的共同体现"
+        },
+        {
+          "key": "B",
+          "text": "是维护人民利益和公民权利的有力武器"
+        },
+        {
+          "key": "C",
+          "text": "是国家机关、社会组织和全体公民的活动规则和行为准绳"
+        },
+        {
+          "key": "D",
+          "text": "是约束人的行为规范"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "迄今我国现行宪法历经(        )次修订。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "2"
+        },
+        {
+          "key": "B",
+          "text": "3"
+        },
+        {
+          "key": "C",
+          "text": "4"
+        },
+        {
+          "key": "D",
+          "text": "5"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "法律不但由国家制定和认可，而且由（        ）保证实施。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "国家强制力"
+        },
+        {
+          "key": "B",
+          "text": "公安机关"
+        },
+        {
+          "key": "C",
+          "text": "人民法院"
+        },
+        {
+          "key": "D",
+          "text": "人民检察院"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "关于党的领导与全面依法治国的关系，下列表述正确的是（        ） ①坚持党的领导是依法治国的根本保证②坚持党的领导是依法治国的根本目的③依法治国是党领导人民治理国家的基本方略④依法治国要求党必须坚持依法行政",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "①②"
+        },
+        {
+          "key": "B",
+          "text": "③④"
+        },
+        {
+          "key": "C",
+          "text": "①③"
+        },
+        {
+          "key": "D",
+          "text": "②④"
+        }
+      ],
+      "answer": "C",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“完备的法律规范体系，是中国特色社会主义法治体系的前提，是法治国家、法治政府、法治社会的制度基础。”对这句话理解最准确的是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "法律规范体系是法治体系的唯一内容，建成它即实现全面依法治国"
+        },
+        {
+          "key": "B",
+          "text": "法律规范体系为执法、司法、守法提供规则依据，是法治运行的基础性条件"
+        },
+        {
+          "key": "C",
+          "text": "法律规范体系与法治实施、监督、保障体系地位相同，无先后之分"
+        },
+        {
+          "key": "D",
+          "text": "只要法律条文数量足够多，法治国家、法治政府、法治社会即可建成"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "下列各项中，不属于完善党内法规体系重点内容的是（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "党的组织法规制度"
+        },
+        {
+          "key": "B",
+          "text": "党的领导法规制度"
+        },
+        {
+          "key": "C",
+          "text": "党的自身建设法规制度"
+        },
+        {
+          "key": "D",
+          "text": "党的纪律检查法规制度"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "卢梭说：“一切法律中最重要的法律，既不是刻在大理石上，也不是刻在铜表上，而是铭刻在公民的内心里。”这句话启示我们（        ）",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "法律只要制定出来就自然具有权威"
+        },
+        {
+          "key": "B",
+          "text": "法律的权威根本上取决于人民的内心认同和信仰"
+        },
+        {
+          "key": "C",
+          "text": "法律的作用主要靠道德教化来实现"
+        },
+        {
+          "key": "D",
+          "text": "民守法完全出于对惩罚的畏惧"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "（        ）年9月20日，中华人民共和国第一届全国人民代表大会第一次会议通过新中国第一部宪法。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "1931"
+        },
+        {
+          "key": "B",
+          "text": "1946"
+        },
+        {
+          "key": "C",
+          "text": "1949"
+        },
+        {
+          "key": "D",
+          "text": "1954"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "张三喝了五斤茅台，在封闭的居民小区内醉酒驾驶，拐弯时因采取措施不当将人行道上正在谈恋爱的小美和老王撞成重伤，该如何定性?（        ）。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "危险驾驶罪"
+        },
+        {
+          "key": "B",
+          "text": "交通肇事罪"
+        },
+        {
+          "key": "C",
+          "text": "故意伤害罪"
+        },
+        {
+          "key": "D",
+          "text": "过失致人重伤罪"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "我国宪法由序言、总纲、（        ）、国家机构，以及国旗、国歌、国徽、首都五部分构成。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人民代表大会制度"
+        },
+        {
+          "key": "B",
+          "text": "公民的基本权利和义务"
+        },
+        {
+          "key": "C",
+          "text": "人民民主专政的国体"
+        },
+        {
+          "key": "D",
+          "text": "社会主义制度这一根本制度"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "日常表现正常的小明今年8岁属于(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "无民事行为能力人"
+        },
+        {
+          "key": "B",
+          "text": "限制民事行为能力人"
+        },
+        {
+          "key": "C",
+          "text": "完成民事行为能力人"
+        },
+        {
+          "key": "D",
+          "text": "视情况而定"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "我国的根本政治制度是(        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "人民代表大会制度"
+        },
+        {
+          "key": "B",
+          "text": "多党合作和政治协商制度"
+        },
+        {
+          "key": "C",
+          "text": "民族区域自治制度"
+        },
+        {
+          "key": "D",
+          "text": "基础群众自治制度"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "2020年11月中央全面依法治国工作会议正式提出并确立为全面依法治国指导思想的是 (        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "习近平法治思想"
+        },
+        {
+          "key": "B",
+          "text": "西方宪政思想"
+        },
+        {
+          "key": "C",
+          "text": "人治思想"
+        },
+        {
+          "key": "D",
+          "text": "空想社会主义"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "中国特色社会主义法治道路最本质的特征、社会主义法治最根本的保证是 (        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "党的领导"
+        },
+        {
+          "key": "B",
+          "text": "人民当家作主"
+        },
+        {
+          "key": "C",
+          "text": "依法治国"
+        },
+        {
+          "key": "D",
+          "text": "司法独立"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "我国宪法的基本原则不包括 (        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "党的领导原则"
+        },
+        {
+          "key": "B",
+          "text": "人民当家作主原则"
+        },
+        {
+          "key": "C",
+          "text": "尊重和保障人权原则"
+        },
+        {
+          "key": "D",
+          "text": "三权分立原则"
+        }
+      ],
+      "answer": "D",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "权利保障的重点是 (        )。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "宪法保障"
+        },
+        {
+          "key": "B",
+          "text": "立法保障"
+        },
+        {
+          "key": "C",
+          "text": "行政保障"
+        },
+        {
+          "key": "D",
+          "text": "司法保障"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "“科学立法、严格执法、公正司法、全民守法”是全面依法治国（        ）的基本要求。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "十六字方针"
+        },
+        {
+          "key": "B",
+          "text": "六字方针"
+        },
+        {
+          "key": "C",
+          "text": "四字方针"
+        },
+        {
+          "key": "D",
+          "text": "八字方针"
+        }
+      ],
+      "answer": "A",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    }
+  ]
+}

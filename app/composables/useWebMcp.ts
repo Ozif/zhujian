@@ -4,11 +4,11 @@
 //   密钥怎么来（用户要求「密钥只在创建的时候可见，弹窗里给一个复制按钮，点完复制就关、不再显示，不需要验证」）：
 //   管理员在后台生成密钥后点「复制」的那一下，页面顺手把这把密钥记到本浏览器的 localStorage（连同创建者的姓名与角色——
 //   生成的那一刻页面就知道是谁），之后 WebMCP 的管理类工具就凭它，不再做任何验证步骤。
-//   密钥若日后被吊销：工具调用会拿到未授权，本文件随即清掉本地记录、注销管理类工具（被动失效，不主动去问服务器）
+//   密钥若日后被删除：工具调用会拿到未授权，本文件随即清掉本地记录、注销管理类工具（被动失效，不主动去问服务器）
 // 挂载与卸载：
 //   全部工具都在 app.vue 的 setup 里同步注册。Nuxt 是单页应用，路由切换不会卸载根组件，所以整站只需注册一次；
 //   关掉页面后文档销毁，工具随之消失。管理类工具靠 enabled 控制：本浏览器没有密钥 → 一个都不挂；
-//   有 → 按密钥创建者的角色挂；清除密钥或密钥被吊销 → 立即注销
+//   有 → 按密钥创建者的角色挂；清除密钥或密钥被删除 → 立即注销
 // 两个注意点：
 //   - 必须在 setup 顶层同步调用。useWebMCP 靠「当前作用域」登记清理函数，放进 onMounted 里会拿不到作用域，卸载时就不注销了
 //   - 浏览器不支持 WebMCP（document.modelContext 不存在）时 useWebMCP 自动空转；服务端渲染阶段同样空转（那时也没有 localStorage）
@@ -106,7 +106,7 @@ export function useWebMcpTools(): void {
       enabled: () => state.value.role !== null && (tool.auth === 'super' ? state.value.role === 'super_admin' : true),
       execute: async (args: Record<string, unknown>) => {
         const res = await tool.execute(args)
-        // 服务器说这把密钥已不可用（被吊销、创建者被停用）：立刻忘掉它，管理类工具随之注销
+        // 服务器说这把密钥已不可用（被删除、创建者被停用）：立刻忘掉它，管理类工具随之注销
         if (state.value.key && isUnauthorized(res)) clear()
         return res
       },

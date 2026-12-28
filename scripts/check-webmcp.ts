@@ -10,7 +10,8 @@
 //      （2026-12-28 起管理类工具一律凭 AI 密钥，不再看登录态）
 //   ④ 接口绑定：先验「没配密钥时管理工具被入口拦下」，再把一把临时读写密钥注入给工具，逐个真调。写操作只对临时数据做，结束即删
 //      （一份临时题库、一条临时知识点链接、一个临时 PDF）；不可逆的删除都落在这些临时数据上
-//   ⑤ 密钥鉴权与清单：临时生成只读、读写各一把 AI 密钥验证 Bearer 鉴权（结束即删），再核对 /.well-known 三个地址
+//   ⑤ 密钥鉴权与清单：临时生成两把 AI 密钥（现在生成的都是读写密钥，不再有只读密钥）验证 Bearer 鉴权，并验证密钥只能由登录会话
+//      生成 / 删除、删掉的密钥立即失效（其中一把经删除接口删掉，剩下的脚本结束时直接删库行），再核对 /.well-known 三个地址
 // @see ../quiz-v2-目录树.md；工具定义在 shared/utils/webmcp-tools.ts
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -95,7 +96,7 @@ const { WEBMCP_TOOLS, WEBMCP_PUBLIC_TOOLS, WEBMCP_ADMIN_TOOLS, setWebMcpApiKeyPr
 
 // ---------- 让工具里的相对路径请求打到目标站点 ----------
 // 不再给工具的请求塞登录 cookie：管理类工具只凭 AI 密钥（由 ③ 里注入的 provider 提供），这正是要验证的行为。
-// 登录态只给脚本自己的 request() 用（生成临时密钥、吊销临时密钥）
+// 登录态只给脚本自己的 request() 用（生成临时密钥、删除临时密钥）
 const realFetch = globalThis.fetch
 let cookie = ''
 globalThis.fetch = (async (input: any, init?: any) => {
@@ -212,15 +213,17 @@ check(liveNames().length === 0, '根组件销毁：公开工具也全部注销',
 
 // ===================== ④ 接口绑定：逐个真调 =====================
 console.log('\n【④ 接口绑定（管理类工具凭一把临时 AI 密钥，真调每个工具）】')
-/** 本脚本生成的临时密钥 id。没有删除密钥的接口，⑤ 结束时直接删库里的这几行 */
+/** 本脚本生成的临时密钥 id。脚本结束时直接删掉库里自己刚建的这几行；其中经删除接口删掉的那把那时已经不在库里了，见下面的 deletedViaApi */
 const createdKeys: string[] = []
+/** 已经在 ⑤ 里经删除接口删掉的临时密钥把数（0 或 1）。末尾清库时期望删掉的行数要减掉它，否则数量对不上 */
+let deletedViaApi = 0
 /**
- * @description 用登录态生成一把临时密钥
- * @param scopes webmcp:read 或 webmcp:rw
+ * @description 用登录态生成一把临时密钥（接口已不再区分范围，生成的都是读写密钥）
+ * @param label 用在密钥名称里，区分这几把临时密钥各是干什么用的
  * @returns 明文与 id
  */
-async function createTempKey(scopes: string): Promise<{ key: string; id: string }> {
-  const res = await request('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ name: `WebMCP 自检 ${scopes}`, scopes }) })
+async function createTempKey(label: string): Promise<{ key: string; id: string }> {
+  const res = await request('/api/keys', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ name: `WebMCP 自检 ${label}` }) })
   createdKeys.push(res.data?.id)
   return { key: res.data?.key, id: res.data?.id }
 }
@@ -228,9 +231,11 @@ async function createTempKey(scopes: string): Promise<{ key: string; id: string 
 async function withKey(key: string, path: string, init: { method?: string; body?: string } = {}) {
   return request(path, { ...init, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' } })
 }
-const readKey = await createTempKey('webmcp:read')
-const rwKey = await createTempKey('webmcp:rw')
-check(!!readKey.key && !!rwKey.key, '生成只读、读写两把临时密钥')
+// 两把临时密钥都是读写的：rwKey 给 ④ 的工具调用和 ⑤ 的鉴权测试用；
+// spareKey 专门用来被删——先试「用密钥删别的密钥」应被拒绝，再用登录会话把它删掉，验证删掉的密钥立即失效
+const rwKey = await createTempKey('A')
+const spareKey = await createTempKey('B')
+check(!!rwKey.key && !!spareKey.key, '生成两把临时密钥')
 
 // 还没给工具配置密钥：管理类工具在发请求之前就被入口拦下（此时脚本手里其实有登录 cookie，但工具不带它）
 keyState.value = { key: null, name: null, role: null, error: '', checking: false }
@@ -257,14 +262,7 @@ check(knowledge.ok && knowledge.data.length > 0, 'list_knowledge', knowledge)
 const releases = await call('list_releases', {})
 check(releases.ok && Array.isArray(releases.data), 'list_releases', releases)
 
-// ---- 管理类：先配只读密钥 ——
-keyState.value = { key: readKey.key, name: ADMIN, role: 'super_admin', error: '', checking: false }
-const readOnlyAudit = await call('list_audit', {})
-check(readOnlyAudit.ok && Array.isArray(readOnlyAudit.data), '只读密钥：只读的管理工具可用（list_audit）', readOnlyAudit)
-const readOnlyWrite = await call('add_knowledge_link', { subject: 'xiandai', title: 'x', url: 'https://example.com' })
-check(readOnlyWrite.ok === false && readOnlyWrite.error?.code === 'FORBIDDEN', '只读密钥调写工具：FORBIDDEN（后端 403，没有写入）', readOnlyWrite)
-
-// ---- 换成读写密钥（创建者是超管），后面逐个真调 ----
+// ---- 配上临时密钥（创建者是超管），后面逐个真调 ----
 keyState.value = { key: rwKey.key, name: ADMIN, role: 'super_admin', error: '', checking: false }
 
 // ---- 管理类：只读 ----
@@ -337,13 +335,10 @@ for (const t of WEBMCP_TOOLS) {
 
 // ===================== ⑤ 密钥鉴权与 /.well-known =====================
 console.log('\n【⑤ AI 密钥鉴权 + /.well-known】')
-// 只读、读写两把临时密钥与 withKey() 已在 ④ 里生成 / 定义，这里接着用
+// 两把临时密钥（都是读写的）与 withKey() 已在 ④ 里生成 / 定义，这里接着用
 
 const meByKey = await withKey(rwKey.key, '/api/admin/me')
 check(meByKey.status === 200 && meByKey.data?.name === ADMIN, '带密钥 GET /api/admin/me：以密钥创建者身份生效', meByKey)
-check((await withKey(readKey.key, '/api/keys')).status === 200, '只读密钥可以 GET')
-const readWriteAttempt = await withKey(readKey.key, '/api/knowledge/link', { method: 'POST', body: JSON.stringify({ subject: 'xiandai', title: 'x', url: 'https://example.com' }) })
-check(readWriteAttempt.status === 403, '只读密钥发写请求：403', readWriteAttempt)
 const rwCreated = await withKey(rwKey.key, '/api/knowledge/link', { method: 'POST', body: JSON.stringify({ subject: 'xiandai', title: 'WebMCP 自检临时链接（密钥）', url: 'https://example.com/webmcp-check-key' }) })
 check(rwCreated.status === 200 && typeof rwCreated.data?.id === 'string', '读写密钥发写请求：200', rwCreated)
 if (rwCreated.data?.id) {
@@ -351,20 +346,23 @@ if (rwCreated.data?.id) {
   check(rwDeleted.status === 200, '读写密钥删除刚才那条临时链接', rwDeleted)
 }
 check((await withKey(rwKey.key, '/api/admins')).status === 200, '超级管理员的密钥可以 GET /api/admins')
-check((await withKey(rwKey.key, '/api/keys', { method: 'POST', body: JSON.stringify({ name: 'x', scopes: 'webmcp:rw' }) })).status === 401, '用密钥再生成密钥：401（只认登录会话）')
-check((await withKey(rwKey.key, `/api/keys/${readKey.id}`, { method: 'PUT', body: JSON.stringify({ status: 'revoked' }) })).status === 401, '用密钥吊销别的密钥：401（只认登录会话）')
+check((await withKey(rwKey.key, '/api/keys', { method: 'POST', body: JSON.stringify({ name: 'x' }) })).status === 401, '用密钥再生成密钥：401（只认登录会话）')
+check((await withKey(rwKey.key, `/api/keys/delete/${encodeURIComponent(spareKey.id)}`, { method: 'DELETE' })).status === 401, '用密钥删除别的密钥：401（只认登录会话）')
 // 注意不能用 /api/admin/me 测：它对任何「没有可用身份」的请求都回 204（前端拿 undefined 当未登录）
 check((await withKey('sk-not-a-real-key', '/api/keys')).status === 401, '无效密钥：401')
-// 吊销只读密钥后应立即失效
-await request(`/api/keys/${readKey.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify({ status: 'revoked' }) })
-check((await withKey(readKey.key, '/api/keys')).status === 401, '吊销后的密钥：401')
+// 用登录会话删掉另一把临时密钥（spareKey），删掉的密钥应立即失效
+const deleteByCookie = await request(`/api/keys/delete/${encodeURIComponent(spareKey.id)}`, { method: 'DELETE', headers: { cookie } })
+check(deleteByCookie.status === 200, '用登录会话删除临时密钥：200', deleteByCookie)
+if (deleteByCookie.status === 200) deletedViaApi = 1
+check((await withKey(spareKey.key, '/api/keys')).status === 401, '删除后的密钥：401')
 
-// 清掉两把临时密钥（没有删除密钥的接口，直接删索引库里自己刚建的两行）
+// 清掉临时密钥：spareKey 已经经删除接口删掉了，库里只剩 rwKey 这一把，直接删索引库里自己刚建的行。
+// 仍按完整的 createdKeys 去删（多删一个已不存在的 id 没有影响），这样即使上面的删除接口没成功也不会在这里留下临时密钥
 try {
   const db = new Database(join(process.cwd(), 'data', 'index.db'), { timeout: 5000 })
   const removed = db.prepare(`DELETE FROM ai_keys WHERE id IN (${createdKeys.map(() => '?').join(',')}) AND name LIKE 'WebMCP 自检%'`).run(...createdKeys)
   db.close()
-  check(removed.changes === createdKeys.length, `清掉 ${removed.changes} 把临时密钥`)
+  check(removed.changes === createdKeys.length - deletedViaApi, `清掉 ${removed.changes} 把临时密钥`)
 } catch (e) {
   check(false, '清掉临时密钥', String(e))
 }

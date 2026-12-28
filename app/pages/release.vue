@@ -1,8 +1,10 @@
 <script setup lang="ts">
-// @description 版本发布页（公开）：横幅（当前网页 / 客户端版本）+ 最新版本卡（打开网页版 / 下载 / 系统要求 / SHA-256）+ 历史版本列表
+// @description 版本发布页（公开）：横幅（当前网页 / 客户端版本）+ 最新版本面板（网页版 / Android / Windows 各一块）+ 历史版本列表
 // @see ../../quiz-v2-目录树.md；DOM 平移自 PC 稿 page-publish（pub-banner / pub-grid / pub-specs / pub-history）
 // 2026-12-28 用户要求：发布的不一定是安卓 / Windows 程序，还有网页版本。所以每条发布带平台标签；
 //   「当前网页版本」= 最新一条含网页版本的发布，对齐旧站发布页顶部的 webVersion
+// 2026-12-28 用户要求：左侧面板不只显示一个最新版本，而是网页版、APK、EXE 三类各显示自己最新的那条 + 安装入口；
+//   哪一类还没有发布过（比如现在没有 EXE），整块不显示
 interface Release {
   id: string
   version: string
@@ -32,6 +34,40 @@ const latest = computed(() => list.value[0])
 // 列表是新→旧，所以第一条符合条件的即「当前」
 const webVersion = computed(() => list.value.find(r => r.has_web)?.version ?? '')
 const clientVersion = computed(() => list.value.find(r => r.apk_file || r.exe_file)?.version ?? '')
+
+/** 左侧「最新版本」面板里的一个板块：网页版 / Android / Windows 各取最新的一条发布 */
+interface ReleaseBlock {
+  key: 'web' | 'apk' | 'exe'
+  /** 板块标题 */
+  label: string
+  release: Release
+  /** 更新说明是否写在这个板块：一条发布同时带网页版和安装包时，说明只在先出现的那个板块写一次 */
+  withNotes: boolean
+  /** withNotes 为 false 时，说明写在哪个板块里 */
+  notesIn: string | null
+}
+const blocks = computed<ReleaseBlock[]>(() => {
+  const result: ReleaseBlock[] = []
+  const candidates: Array<Pick<ReleaseBlock, 'key' | 'label'> & { release?: Release }> = [
+    { key: 'web', label: '网页版', release: list.value.find(r => r.has_web) },
+    { key: 'apk', label: 'Android APK', release: list.value.find(r => r.apk_file) },
+    { key: 'exe', label: 'Windows', release: list.value.find(r => r.exe_file) },
+  ]
+  for (const c of candidates) {
+    // 这一平台还没有发布过：整个板块不显示
+    if (!c.release) continue
+    const owner = result.find(b => b.release.id === c.release.id)
+    result.push({ key: c.key, label: c.label, release: c.release, withNotes: !owner, notesIn: owner?.label ?? null })
+  }
+  return result
+})
+const platformSummary = computed(() => blocks.value.map(b => b.label).join(' / '))
+/** 有没有任何安装包板块：「安装包经管理员签名发布」那句只在有安装包时显示 */
+const hasAnyPackage = computed(() => blocks.value.some(b => b.key !== 'web'))
+/** 安装包板块对应的 SHA-256 */
+function shaOf(b: ReleaseBlock): string | null {
+  return b.key === 'apk' ? b.release.apk_sha256 : b.release.exe_sha256
+}
 
 /** 这条发布有没有安装包（APK 或 EXE 任一） */
 function hasPackage(r: Release): boolean {
@@ -99,34 +135,43 @@ usePageSeo({
 
       <p v-if="!latest" class="c-body c-muted">还没有发布版本</p>
       <div v-else class="pub-grid">
-        <!-- 最新版本卡 -->
+        <!-- 最新版本面板：网页版 / Android / Windows 各一块，各取该平台最新的一条发布 -->
         <div class="c-card c-reveal">
-          <p class="c-micro">最新版本 · 稳定版 · {{ platformLabel(latest) }}</p>
-          <h2 class="c-h2">v{{ latest.version }}<template v-if="latest.version_name"> · 「{{ latest.version_name }}」</template></h2>
-          <p class="c-body c-muted">
-            发布于 {{ fmtDate(latest.published_at) }}
-            <template v-if="latest.apk_size"> · APK 约 {{ fmtSize(latest.apk_size) }}</template>
-            <template v-if="latest.exe_size"> · Windows 包约 {{ fmtSize(latest.exe_size) }}</template>
-          </p>
-          <div class="c-row" style="margin-top:var(--gap)">
-            <!-- 网页版本就是本站：有安装包时它是次按钮，没有安装包时它是主按钮 -->
-            <a v-if="latest.has_web" class="c-btn" :class="hasPackage(latest) ? 'c-btn-line' : 'c-btn-primary'" href="/">
-              <svg class="c-icon" aria-hidden="true"><use href="#i-link" /></svg>打开网页版
-            </a>
-            <a v-if="latest.apk_file" class="c-btn c-btn-primary" :href="`/api/releases/download/apk/${latest.apk_file}`">
-              <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>Android APK
-            </a>
-            <a v-if="latest.exe_file" class="c-btn c-btn-line" :href="`/api/releases/download/exe/${latest.exe_file}`">
-              <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>Windows 安装包
-            </a>
-          </div>
-          <div v-if="latest.notes_md" class="pub-notes c-body" style="margin-top:var(--gap)" v-html="renderMarkdown(latest.notes_md)" />
-          <dl v-if="latest.requirements || latest.apk_sha256 || latest.exe_sha256" class="pub-specs">
-            <div v-if="latest.requirements"><dt>系统要求</dt><dd>{{ latest.requirements }}</dd></div>
-            <div v-if="latest.apk_sha256"><dt>SHA-256（APK）</dt><dd><code>{{ shortSha(latest.apk_sha256) }}</code></dd></div>
-            <div v-if="latest.exe_sha256"><dt>SHA-256（EXE）</dt><dd><code>{{ shortSha(latest.exe_sha256) }}</code></dd></div>
-          </dl>
-          <div v-if="hasPackage(latest)" class="pub-verify c-micro c-muted">
+          <p class="c-micro">最新版本 · 稳定版 · {{ platformSummary || '暂无可下载的版本' }}</p>
+          <p v-if="!blocks.length" class="c-body c-muted" style="margin-top:var(--gap)">目前只有热更新包，没有网页版本或安装包可下载。</p>
+          <section v-for="b in blocks" :key="b.key" class="pub-latest-block" :aria-label="`${b.label} 最新版本`">
+            <h2 class="c-h2 pub-latest-title">
+              <span class="pub-latest-kind">{{ b.label }}</span>
+              <span>v{{ b.release.version }}<template v-if="b.release.version_name"> · 「{{ b.release.version_name }}」</template></span>
+            </h2>
+            <p class="c-body c-muted">
+              发布于 {{ fmtDate(b.release.published_at) }}
+              <template v-if="b.key === 'apk'">
+                · APK 约 {{ fmtSize(b.release.apk_size) }}<template v-if="b.release.app_version_code"> · 版本号 {{ b.release.app_version_code }}</template>
+              </template>
+              <template v-else-if="b.key === 'exe'"> · Windows 包约 {{ fmtSize(b.release.exe_size) }}</template>
+            </p>
+            <div class="c-row" style="margin-top:var(--gap)">
+              <!-- 网页版本就是本站；安装包走下载接口 -->
+              <a v-if="b.key === 'web'" class="c-btn c-btn-primary" href="/">
+                <svg class="c-icon" aria-hidden="true"><use href="#i-link" /></svg>打开网页版
+              </a>
+              <a v-else-if="b.key === 'apk'" class="c-btn c-btn-primary" :href="`/api/releases/download/apk/${b.release.apk_file}`">
+                <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>下载 Android 安装包
+              </a>
+              <a v-else class="c-btn c-btn-primary" :href="`/api/releases/download/exe/${b.release.exe_file}`">
+                <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>下载 Windows 安装包
+              </a>
+            </div>
+            <!-- 同一条发布同时带网页版和安装包时，更新说明只在先出现的板块写一次 -->
+            <div v-if="b.withNotes && b.release.notes_md" class="pub-notes c-body" style="margin-top:var(--gap)" v-html="renderMarkdown(b.release.notes_md)" />
+            <p v-else-if="b.notesIn" class="c-micro c-muted" style="margin-top:var(--gap)">更新说明与上方「{{ b.notesIn }}」相同（同一条发布）。</p>
+            <dl v-if="b.key !== 'web' && (b.release.requirements || shaOf(b))" class="pub-specs">
+              <div v-if="b.release.requirements"><dt>系统要求</dt><dd>{{ b.release.requirements }}</dd></div>
+              <div v-if="shaOf(b)"><dt>SHA-256</dt><dd><code>{{ shortSha(shaOf(b)) }}</code></dd></div>
+            </dl>
+          </section>
+          <div v-if="hasAnyPackage" class="pub-verify c-micro c-muted">
             <svg class="c-icon" aria-hidden="true"><use href="#i-check" /></svg>
             安装包经管理员签名发布，下载后可比对 SHA-256 校验完整性；应用不上传任何练习数据。
           </div>

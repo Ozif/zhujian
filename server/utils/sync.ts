@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import type Database from 'better-sqlite3'
-import { matchSubjectByFileName, SUBJECT_SEEDS } from './subjects'
+import { matchSubjectByFileName } from './subjects'
 
 export interface SyncReport {
   /** 新建索引的题库（id + 标题） */
@@ -81,11 +81,11 @@ export function syncIndexFromDataDir(db: Database.Database, dataDir: string, rem
         continue
       }
 
-      // 科目靠文件名前缀识别（旧站题库平铺，没有科目目录）
-      const subject = matchSubjectByFileName(fileName)
+      // 科目靠文件名前缀识别（旧站题库平铺，没有科目目录）。关键字从 subjects 表读，后台改了科目这里跟着变
+      const subject = matchSubjectByFileName(fileName, db)
       if (!subject) {
-        // 提示里的科目关键字从种子数据里取，新增科目后不用回来改这句话
-        const hints = SUBJECT_SEEDS.map(s => s.keywords[0]).join(' / ')
+        // 提示里列出各科目名称，新增科目后不用回来改这句话
+        const hints = (db.prepare('SELECT name FROM subjects ORDER BY sort').all() as Array<{ name: string }>).map(s => s.name).join(' / ')
         report.errors.push(`${filePath}：文件名无法识别科目（需以 ${hints} 等开头）`)
         continue
       }
@@ -118,9 +118,15 @@ export function syncIndexFromDataDir(db: Database.Database, dataDir: string, rem
       .map(r => [r.id, r.file_mtime]),
   )
 
+  // 用 UPSERT 而不是 INSERT OR REPLACE：REPLACE 是整行替换，会把这次没列出的列（上传人 uploaded_by）冲成空；
+  // ON CONFLICT 只改列出来的这几列，经后台上传的题库同步后仍记着是谁传的
   const upsert = db.prepare(`
-    INSERT OR REPLACE INTO banks(id, subject_code, mode, title, source, note, question_count, file_path, file_name, file_mtime, updated_at)
+    INSERT INTO banks(id, subject_code, mode, title, source, note, question_count, file_path, file_name, file_mtime, updated_at)
     VALUES(@id, @subject, @mode, @title, @source, @note, @count, @filePath, @fileName, @mtime, @mtime)
+    ON CONFLICT(id) DO UPDATE SET
+      subject_code = excluded.subject_code, mode = excluded.mode, title = excluded.title, source = excluded.source,
+      note = excluded.note, question_count = excluded.question_count, file_path = excluded.file_path,
+      file_name = excluded.file_name, file_mtime = excluded.file_mtime, updated_at = excluded.updated_at
   `)
 
   const runAll = db.transaction(() => {
