@@ -1,0 +1,46 @@
+{
+  "llm_prompt": "你需要把题目整理成严格合法的 JSON。要求：1. llm_prompt不能删除，必须保留，以便下次直接复制使用。2. 只输出 JSON，不要输出 Markdown。3. 竹简背诵仅使用 \"short\"（简答背诵）题型，所有题目的 type 必须为 \"short\"。4. title 为题目标题，保持简洁。5. answer 为背诵正文，段落之间用 \\n 换行。6. analysis 有就写，没有就写\"无\"。7. 图片路径用 titleImg / answerImg / analysisImg 数组，代码用 titleCode / answerCode / analysisCode 字符串。",
+  "meta": {
+    "title": "示例题库（背诵）",
+    "source": "",
+    "note": "竹简背诵的题库模板。仅使用 short 题型。复制本文件后按相同结构填入你的背诵内容即可。"
+  },
+  "questions": [
+    {
+      "title": "1、题目示例一",
+      "type": "short",
+      "answer": "这是第一道背诵题的答案正文。\n可以分段，每段之间用换行分隔。",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "2、题目示例二",
+      "type": "short",
+      "answer": "这是第二道背诵题。\n第二段内容。",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "3、题目示例三",
+      "type": "short",
+      "answer": "这是第三道背诵题。",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    }
+  ]
+}

@@ -27,14 +27,14 @@
 | 文件 | 职责 | 要点 |
 |---|---|---|
 | `SiteHeader.vue` | 页头 | **双形态，CSS 控制**：PC 稿的 `.c-nav`（横向导航 + 明暗切换）与移动稿的 `.topbar`（品牌 + 页名 + 明暗切换）**两套 DOM 同时渲染**，`app.css` 按 768px 二选一显示。中间的页名由当前路径推算 |
-| `SiteFooter.vue` | 页脚 | 品牌栏 + 导航 + 关于 + 落款印章；PC 多列、手机单列（`app.css`）。「关于」栏：**WebMCP 支持**（新开页打开 `/.well-known/webmcp.md` 说明书）、**学生项目**（地址待定，`#` 占位 + `@click.prevent`，定下来换 `href` 即可）、**喜欢的可以赞赏一下**（写共享状态打开 `RewardModal`） |
-| `TabBar.vue` | 手机底部导航 | 主页 / 学习 / 发布 / 后台；≤768px 由 `design.css` 显示 |
+| `SiteFooter.vue` | 页脚 | 品牌栏 + 导航 + 关于 + 落款印章；PC 多列、手机单列（`app.css`）。导航最后一项是 **GitHub**（外部地址，新开页的 `<a>`；地址取自 `utils/site-links.ts` 的 `REPO_URL`，2026-12-30 用户要求加的）。「关于」栏：**WebMCP 支持**（新开页打开 `/.well-known/webmcp.md` 说明书）、**学生项目**（地址待定，`#` 占位 + `@click.prevent`，定下来换 `href` 即可）、**喜欢的可以赞赏一下**（写共享状态打开 `RewardModal`） |
+| `TabBar.vue` | 手机底部导航 | 主页 / 学习 / 发布 / 后台 / GitHub（2026-12-30 加的 GitHub 是外部地址，渲染成 `target="_blank"` 的 `<a>`，不走站内路由、不参与高亮）；≤768px 由 `design.css` 显示。项数不再写死：`design.css` 的 4 等分被 `app.css` 的 `.tabbar-in` 覆盖成按项数自动等分 |
 | `UiModal.vue` | 弹窗骨架 | props `title`、`width?`；emit `close`。PC 居中卡，手机底部浮层；Esc 与点遮罩关闭。样式在 `app.css`「弹窗」一节。往正文里直接放多个字段（`label.c-field`）即可，相邻两块的 14px 间距由骨架统一给，不用自己包一层表单容器 |
 | `RewardModal.vue` | 赞赏弹窗 | 挂在 `app.vue`（与 `UiToast` 并排，全站一个）。开关是共享状态：`useState('reward-open')`，页脚与首页 hero 的「喜欢的可以赞赏一下」按钮都写它。内容平移自旧站：感谢支持 + 赞赏码 `public/img/zs1.png` |
 | `UiToast.vue` | 轻提示渲染器 | 读 `useToast()` 的队列；挂在 `app.vue` |
 | `IconSprite.vue` | 图标 svg sprite | **自动生成，勿手改**（`node scripts/gen-design-css.mjs`）。用法：`<svg class="c-icon" aria-hidden="true"><use href="#i-book" /></svg>` |
 
-**指向 `/admin` 的链接一律带 `rel="nofollow"`**（页头「后台」、页脚「后台」、手机底部导航「后台」、首页的「进入后台」「管理后台」）：后台不对外收录，不让搜索引擎顺着链接把权重传过去。`npm run check:seo` 会逐页核对。
+**指向 `/admin` 的链接一律带 `rel="nofollow"`**（页头「后台」、页脚「后台」、手机底部导航「后台」、首页「更多」的「管理后台」）：后台不对外收录，不让搜索引擎顺着链接把权重传过去。`npm run check:seo` 会逐页核对。（首页 hero 原来的「进入后台」2026-12-30 换成了 GitHub 外链，用 `rel="noopener"` 新开页。）
 
 ## `hub/`（3 个）
 
@@ -80,7 +80,7 @@
 | 文件 | 职责 | 调的接口 |
 |---|---|---|
 | `AdminShell.vue` | 后台壳：PC 左侧图标导航 / 手机顶部页签。props `tab`；emit `change(tab)`。发布页签仅超管可见。**退出入口两种形态都有**：PC 在左侧导航末尾；手机在页签条右端固定一个「退出」按钮，页签排在它左侧的内层滚动区 `.adm-tabs-scroll` 里横向滚动——页签再多也只滚页签栏、不撑宽页面，退出按钮始终可见、不遮页签 | — |
-| `BankManager.vue` | 题库页签：答题 / 背诵 / 知识点 / **科目**四个子页签 + 上传 / 编辑 / 删除 + **同步索引**（带同步报告）+ 知识点上传 PDF / 添加 / 删除；「科目」子页签的工具栏多一个「新建科目」按钮（通过 ref 调 `SubjectManager.openCreate()`）。题库卡片的元信息里显示**上传人**（`uploader_name`，经后台上传的才有；直接放文件同步来的显示「—」）。2026-12-28 用户要求去掉了**搜索框、「导出全部」按钮，以及子页签上方「某科 · N 套 · N 题」那句说明**。知识点行的结构是 `.kn-row` > 图标 + `.kn-row-main`（标题 + 元信息）+ **直接放着的「删除」按钮**（按设计稿，不套 `.adm-row-actions`，原因见 `assets/README.md`）；工具栏的科目下拉在答题 / 背诵 / 知识点三个子页签里是**同一个** `select`（宽屏限宽 200px、窄屏占满一行，`.adm-subject`；2026-12-28 用户反馈知识点那边多了一个「科目」文字标签，已统一去掉）；科目增删改后刷新下拉，当前选中的科目被删了就切到第一个 | `GET/POST /api/banks`、`PUT /api/banks/put/{id}`、`DELETE /api/banks/delete/{id}`、`POST /api/banks/resync`、`/api/knowledge/*`、`GET /api/subjects` |
+| `BankManager.vue` | 题库页签：答题 / 背诵 / 知识点 / **科目**四个子页签 + 上传 / 编辑 / 删除 + **同步索引**（带同步报告）+ 知识点上传 PDF / 添加 / 删除；「科目」子页签的工具栏多一个「新建科目」按钮（通过 ref 调 `SubjectManager.openCreate()`）。题库卡片的元信息里显示**上传人**（`uploader_name`，经后台上传的才有；直接放文件同步来的显示「—」）。2026-12-28 用户要求去掉了**搜索框、「导出全部」按钮，以及子页签上方「某科 · N 套 · N 题」那句说明**。知识点行的结构是 `.kn-row` > 图标 + `.kn-row-main`（标题 + 元信息）+ **直接放着的「删除」按钮**（按设计稿，不套 `.adm-row-actions`，原因见 `assets/README.md`）；工具栏的科目下拉在答题 / 背诵 / 知识点三个子页签里是**同一个** `select`（宽屏限宽 200px、窄屏占满一行，`.adm-subject`；2026-12-28 用户反馈知识点那边多了一个「科目」文字标签，已统一去掉）；科目增删改后刷新下拉，当前选中的科目被删了就切到第一个。**标题正下方显示 App 密钥**（2026-12-30 用户要求：所有管理员都能看到、点一下复制，方便填进 App 的「服务器」页）：数据来自 `GET /api/app-key`，服务器没配 `NUXT_APP_KEY` 时显示「还没有配置」，接口取不到就整块不显示；样式在 `app.css` 的 `.adm-appkey-value`（与答题页公式 `.qz-math` 同一组底色 / 圆角 / 等宽字体） | `GET/POST /api/banks`、`PUT /api/banks/put/{id}`、`DELETE /api/banks/delete/{id}`、`POST /api/banks/resync`、`/api/knowledge/*`、`GET /api/subjects`、`GET /api/app-key` |
 | `AdminBankEditor.vue` | 题库上传 / 编辑弹窗：粘贴 JSON 或选文件 → 服务端校验 → 逐条错误 → 提交。props `bank`、`mode`、`subject`、`title`；emit `saved` | `GET /api/banks/{id}`、`POST /api/banks`、`PUT /api/banks/put/{id}` |
 | `SubjectManager.vue` | 题库管理的「科目」子页签：科目表格（序号 / 科目名称 / 文件夹名称（科目码）/ 题库数（答题 + 背诵，带明细）/ 创建人 + 编辑 / 删除）+ **新建 / 编辑弹窗**（科目码、名称、印章字、排序、识别关键字、一句话简介；编辑时科目码不可改）。页面只留表格，「新建科目」按钮在父组件的工具栏里，通过 `defineExpose({ openCreate })` 打开弹窗。**删除是级联的**（2026-12-28 用户要求）：确认框写明「科目下的 N 套题库、M 份资料也会被一并删除，此操作不可逆」，确认后接口连同题库（含 JSON 文件）、知识点（含 PDF）一起删。任何增删改 emit `changed` | `GET /api/subjects/list`、`POST /api/subjects`、`PUT /api/subjects/put/{code}`、`DELETE /api/subjects/delete/{code}` |
 | `ReleaseManager.vue` | 发布页签：新建发布表单（**发布类型三选一**：网页版本 / 客户端 / 网页 + 客户端 → 版本号 / 版本名 / 更新日志；客户端类型另有系统要求、apk / exe 拖拽区，以及手机 APP 更新要用的三项——**APP 版本号**（打包时 manifest.json 的 versionCode，传了 apk 或热更新包必填）、**热更新包 WGT**、**热更新最低兼容的 APP 版本号**）+ 历史版本（带平台标签、APP 版本号，下载链接有 APK / Windows / 热更新包三个）。**纯网页版本不要求传安装包**；客户端类型什么都不传、或该填的版本号没填，会被前端拦下 | `GET/POST /api/releases` |
@@ -94,6 +94,6 @@
 
 | 文件 | 职责 | props |
 |---|---|---|
-| `LocalBankModal.vue` | 本地题库导入弹窗：示例 JSON（可折叠 / 复制）→ 选文件或粘贴 → 校验错误逐条 → 已有题库时覆盖确认 → 写入 | `mode`（答题 / 背诵各存一份） |
+| `LocalBankModal.vue` | 本地题库导入弹窗：示例 JSON（可折叠 / 复制，来自 `shared/samples/`，按 `mode` 给答题版或背诵版——2026-12-30 换成旧站的「示例题库」）→ 选文件或粘贴 → 校验错误逐条 → 已有题库时覆盖确认 → 写入 | `mode`（答题 / 背诵各存一份） |
 
 校验走 `POST /api/local-bank/validate`（只发文本、不落盘），写入走 `useLocalBank().importBank()`。

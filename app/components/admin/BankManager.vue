@@ -12,6 +12,28 @@ const knowledge = ref<any[]>([])
 const busy = ref(false)
 const resyncReport = ref<any | null>(null)
 
+// App 跨域访问密钥（2026-12-30 用户要求：所有管理员都能看到，方便填进 App 的「服务器」页）。
+// 它是服务器环境变量 NUXT_APP_KEY，由 /api/app-key 给已登录的管理员；没配置时是空字符串，取不到（会话过期等）时是 null
+const appKey = ref<string | null>(null)
+async function loadAppKey() {
+  try {
+    const res = await $fetch<{ key: string }>('/api/app-key')
+    appKey.value = res.key
+  } catch {
+    // 取不到就整块不显示，也不弹错误：这一块只是个辅助入口，页签里的其它功能照常
+    appKey.value = null
+  }
+}
+onMounted(loadAppKey)
+
+/** 点一下密钥就复制。复制失败时提示手动选中复制（与密钥页同一个做法） */
+async function copyAppKey() {
+  if (!appKey.value) return
+  const copied = await navigator.clipboard.writeText(appKey.value).then(() => true).catch(() => false)
+  if (!copied) { toast.push('复制失败：请手动选中密钥复制', 'err'); return }
+  toast.push('App 密钥已复制', 'ok')
+}
+
 const editorOpen = ref(false)
 const editorBank = ref<any | null>(null)
 const editorTitle = ref('')
@@ -114,6 +136,16 @@ const fmtDate = (ts: number) => new Date(ts).toLocaleDateString('zh-CN')
   <section class="adm-pane">
     <div class="c-page-head" style="margin-bottom:var(--gap)">
       <h1 class="c-h1">题库管理</h1>
+    </div>
+
+    <!-- App 密钥：标题正下方。底色沿用答题页公式的样式（app.css 的 .adm-appkey-value），整段是个按钮，点一下复制 -->
+    <div v-if="appKey !== null" class="adm-appkey">
+      <span class="c-micro c-muted">App 密钥</span>
+      <template v-if="appKey">
+        <button type="button" class="adm-appkey-value" title="点击复制" @click="copyAppKey">{{ appKey }}</button>
+        <span class="c-micro c-muted">点击复制</span>
+      </template>
+      <span v-else class="c-micro c-muted">服务器还没有配置（环境变量 NUXT_APP_KEY）</span>
     </div>
 
     <!-- 同步报告 -->

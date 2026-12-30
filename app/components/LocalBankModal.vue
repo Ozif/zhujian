@@ -1,7 +1,11 @@
 <script setup lang="ts">
 // @description 本地题库导入弹窗：示例 JSON（可折叠 + 复制）→ 选文件/粘贴 → 校验错误逐条 → 已有则覆盖确认
 // @see ../quiz-v2-目录树.md；PRD FR-2
+// 示例格式与 App 导入弹窗（app/ImportBanksModal.vue）用的是同一份：shared/samples 下的「示例题库」，按题库类型给答题版或背诵版
+//   （普通的 JSON 导入再格式化成文本；不用 Vite 的 ?raw，它在 Nitro 的服务端打包里不被识别）
 import type { LocalMode } from '~/composables/useLocalBank'
+import quizSample from '../../shared/samples/bank-quiz.json'
+import reciteSample from '../../shared/samples/bank-recite.json'
 const props = defineProps<{ mode: LocalMode }>()
 const open = defineModel<boolean>('open', { default: false })
 
@@ -16,18 +20,8 @@ const step = ref<'input' | 'confirm'>('input')
 /** 已选文件名（只为显示） */
 const fileName = ref('')
 
-const SAMPLE = `{
-  "llm_prompt": "（可选）给 AI 看的整理说明",
-  "meta": { "title": "我的题库", "source": "", "note": "" },
-  "questions": [
-    { "title": "题干", "type": "single",
-      "options": [{ "key": "A", "text": "选项A" }, { "key": "B", "text": "选项B" }],
-      "answer": "A", "analysis": "解析",
-      "titleImg": [], "answerImg": [], "analysisImg": [],
-      "titleCode": "", "answerCode": "", "analysisCode": "" },
-    { "title": "填空/简答", "type": "gap", "answer": "答案文本", "analysis": "" }
-  ]
-}`
+/** 当前类型对应的示例题库文本（答题版含单选 / 多选 / 填空 / 简答、图片、代码、公式；背诵版只有简答题） */
+const sampleText = computed(() => JSON.stringify(props.mode === 'recite' ? reciteSample : quizSample, null, 2))
 
 async function onFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
@@ -73,7 +67,7 @@ async function doImport() {
 }
 
 async function copySample() {
-  await navigator.clipboard.writeText(SAMPLE).catch(() => null)
+  await navigator.clipboard.writeText(sampleText.value).catch(() => null)
   toast.push('示例已复制', 'ok')
 }
 </script>
@@ -95,7 +89,7 @@ async function copySample() {
       <textarea v-model="rawText" class="local-import-textarea" rows="8" placeholder='{"meta":{"title":"…"},"questions":[…]}' />
       <button type="button" class="c-btn c-btn-line c-btn-sm" @click="showSample = !showSample">{{ showSample ? '收起' : '查看' }}示例格式</button>
       <div v-if="showSample" class="local-sample">
-        <pre>{{ SAMPLE }}</pre>
+        <pre>{{ sampleText }}</pre>
         <button type="button" class="c-btn c-btn-line c-btn-sm" @click="copySample">复制</button>
       </div>
       <ul v-if="errors.length" class="local-errors">

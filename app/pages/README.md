@@ -6,7 +6,7 @@
 
 | 网址 | 文件 | 布局 | 守卫 | 一句话 |
 |---|---|---|---|---|
-| `/` | `index.vue` | default | — | 首页：水墨首屏 + 三个入口 |
+| `/` | `index.vue` | default | — | 首页：水墨首屏 + 三个入口。PC hero 的第二个按钮是 **GitHub**（外链新开页；2026-12-30 用户要求把「进入后台」换掉，后台入口保留在「更多」的「管理后台」、页头、页脚与底部导航里） |
 | `/hub?mode=quiz` / `recite` / `knowledge` | `hub.vue` | default | — | 学习页：先选功能，再选科目 |
 | `/quiz/:subject` | `quiz/[subject].vue` | default | — | 答题页（`/quiz/local` = 本地题库） |
 | `/recite/:subject` | `recite/[subject].vue` | default | — | 背诵页（`/recite/local` = 本地题库） |

@@ -4,6 +4,8 @@
 // 「关于」栏（2026-12-28 用户要求把说明文字换成入口）：WebMCP 支持 → 说明书；学生项目 → 地址待定先用 # 占位；
 // 赞赏 → 打开共享的赞赏弹窗（RewardModal，挂在 app.vue，首页 hero 里也有一个入口）
 const rewardOpen = useState('reward-open', () => false)
+// 「GitHub」入口指向的仓库地址（见 utils/site-links.ts）
+const repoUrl = REPO_URL
 </script>
 
 <template>
@@ -20,6 +22,8 @@ const rewardOpen = useState('reward-open', () => false)
             <li><NuxtLink to="/hub">学习</NuxtLink></li>
             <li><NuxtLink to="/admin" rel="nofollow">后台</NuxtLink></li>
             <li><NuxtLink to="/release">发布</NuxtLink></li>
+            <!-- GitHub 是外部地址（2026-12-30 用户要求加的，地址见 utils/site-links.ts）：新开页打开 -->
+            <li><a :href="repoUrl" target="_blank" rel="noopener">GitHub</a></li>
           </ul>
         </div>
         <div>

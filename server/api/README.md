@@ -33,11 +33,12 @@
 | `POST /api/admin/login` | `admin/login.post.ts` | 登录：姓名 + 密码 → 签发 cookie `zj_admin`。账号不存在与密码错误返回同一句提示（防枚举）；账号停用返回 403；**已删除的账号等同不存在**（软删除，见下方「仅超管」） |
 | `POST /api/admin/logout` | `admin/logout.post.ts` | 退出：清 cookie |
 
-## 需登录（22 个）
+## 需登录（23 个）
 
 | 方法与网址 | 文件 | 做什么 | 审计动作 |
 |---|---|---|---|
 | `GET /api/admin/me` | `admin/me.get.ts` | 当前登录者。**未登录返回 204**（前端拿到 `undefined`）；带 AI 密钥时返回密钥的创建者 | — |
+| `GET /api/app-key` | `app-key.get.ts` | App 跨域访问密钥的明文（后台「题库管理」页标题下显示、点击复制，2026-12-30 用户要求所有管理员都能看）。值就是环境变量 `NUXT_APP_KEY`，服务器没配时 `key` 为空字符串。**只认登录会话，不接受 AI 密钥**（一把 AI 密钥不该能读出另一把密钥）；响应带 `Cache-Control: no-store` | — |
 | `POST /api/banks` | `banks/index.post.ts` | 上传题库：校验 → 写文件 → 写索引（记下上传人 `uploaded_by` = 当前管理员）；入库失败删文件补偿。文件名 `{科目名}_{标题}.json` | `upload_bank` |
 | `PUT /api/banks/put/{id}` | `banks/put/[id].put.ts` | 编辑题库：校验 → 覆写文件 → 刷新索引（题数 / 修改时间） | `edit_bank` |
 | `DELETE /api/banks/delete/{id}` | `banks/delete/[id].delete.ts` | 删除题库：先删索引行 → 再删文件 | `delete_bank` |

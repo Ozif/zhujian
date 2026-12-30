@@ -59,10 +59,10 @@
 | `app/composables/` | 10 个可组合函数（页面的逻辑都在这） | [app/composables/README.md](app/composables/README.md) |
 | `app/layouts/` | 2 个布局 | [app/layouts/README.md](app/layouts/README.md) |
 | `app/assets/css/` | 4 个样式文件 | [app/assets/README.md](app/assets/README.md) |
-| `app/middleware/`、`app/utils/`、`app/app.vue` | 路由守卫、文本处理、根组件 | [app/README.md](app/README.md) |
-| `server/api/` | 30 个接口 | [server/api/README.md](server/api/README.md) |
+| `app/middleware/`、`app/utils/`、`app/app.vue` | 路由守卫、文本处理、对外链接（`site-links.ts` 的 `REPO_URL`）、根组件 | [app/README.md](app/README.md) |
+| `server/api/` | 42 个接口 | [server/api/README.md](server/api/README.md) |
 | `server/routes/`、`server/utils/` | 2 个 `.well-known` 路由、10 个数据层文件 | [server/README.md](server/README.md)、[server/utils/README.md](server/utils/README.md) |
-| `shared/` | 前后端共用：WebMCP 工具定义 + 题库校验器（`utils/bank-validate.ts`） | [shared/README.md](shared/README.md) |
+| `shared/` | 前后端共用：WebMCP 工具定义 + 题库校验器（`utils/bank-validate.ts`）+ 题库格式示例（`samples/`，「查看示例格式」显示的就是它） | [shared/README.md](shared/README.md) |
 | `scripts/` | 3 个脚本 | [scripts/README.md](scripts/README.md) |
 | `data/` | 运行时数据与目录约定、题库 JSON 格式 | [data/README.md](data/README.md) |
 | `public/` | 静态资源、`.well-known/webmcp.md` 说明书 | [public/README.md](public/README.md) |
@@ -132,6 +132,8 @@
 | 发布页是空的，可 `data/release/` 里明明有文件 | 新版不读文件、读 `releases` 表。旧站的 `releases.json` 与 apk / wgt 拷进 `data/release/` 后还要跑一次 `npm run migrate`（只拷 JSON 没拷安装包的记录会被跳过并在输出里报告） |
 | 发布页左侧面板少了某一平台 / 三块顺序不对 / 版本不是最新 | `app/pages/release.vue` 的 `blocks`：依次取最新一条含网页版本的（「网页版」）、最新一条带 apk 的（「Android APK」）、最新一条带 exe 的（「Windows」）；哪一类一条都没有就不出那一块。同一条发布同时带网页版和安装包时，更新说明只写在先出现的那块。样式在 `app.css`「发布页：左侧面板」一节 |
 | 首页不显示公告 / 公告内容、顺序不对 / 不滚动 | 公告存 `notices` 表：后台「公告」页签（`app/components/admin/NoticeManager.vue`）看是否启用、排序；首页跑马灯是 `app/components/home/HomeNotice.vue`（只显示启用中的，多条按排序用「✦」连成一条；**整个胶囊是按钮，点开弹窗列出全部公告**）；样式在 `app.css`「首页公告」一节（PC 宽 25dvw）；接口 `server/api/notices*` |
+| 手机底部导航多了一项之后被挤到第二行 / 各项宽度不一 | 设计稿把 `.tabbar-in` 写死成 4 等分（`design.css` 的 `repeat(4,1fr)`）；`app.css`「布局骨架」一节末尾改成了按实际项数自动等分一行（2026-12-30 加「GitHub」后是 5 项）。导航项在 `app/components/global/TabBar.vue` 的 `items`，外部地址（以 http 开头）渲染成新开页的 `<a>` |
+| 首页 hero 的第二个按钮要改 / GitHub 地址要换 | `app/pages/index.vue` PC hero 的 `<a :href="repoUrl">`（原来是「进入后台」，2026-12-30 用户要求换成 GitHub；后台入口保留在「更多」、页头、页脚、底部导航）。地址只有一处：`app/utils/site-links.ts` 的 `REPO_URL`（页脚的 GitHub 也用它） |
 | 图标显示成太阳（设置按钮、底部导航「后台」） | 设计稿图标库里的 `i-gear` 原本画成了太阳，2026-12-28 已换成真正的齿轮：源在 `设计稿/003-PC/003-水墨竹简/index.html` 的图标 sprite（`设计稿/004-移动端` 与 `public/img/icons.svg` 同步改），`node scripts/gen-design-css.mjs` 重新生成 `app/components/global/IconSprite.vue` |
 | 答题页「全局」模式下左侧栏跟着页面滚走了 | `.qz-side-quiz` 是粘性定位（`app.css` 末尾「滚动吸附全部去掉」一节里紧跟的那条）：`position: sticky; top: 16px`，并限高 `100dvh` 内部滚动。背诵 / 知识点页的侧栏仍随页面滚 |
 | 浏览器里 AI 代理看不到 WebMCP 管理类工具 | 管理类工具一律凭本浏览器记住的 AI 密钥（不再看登录态）：让管理员在后台「密钥」页生成一把密钥并点「复制」（`KeyManager.vue` 弹窗，明文只显示这一次）。状态与清除在 `app/composables/useWebMcp.ts` 的 `useWebMcpKey()`（`localStorage` 的 `zhujian.webmcp.key`）；请求只带 `Authorization: Bearer`（`shared/utils/webmcp-tools.ts` 的 `apiFetch`）；密钥被删除后第一次调用会自动忘掉 |
@@ -179,6 +181,7 @@
 | 题目图片不显示 | `server/api/media/[id]/[...path].get.ts`；图片要放在 `data/quiz/img/` 或 `data/recite/img/` 下 |
 | 答题进度 / 错题本丢了 | `app/composables/useQuizSession.ts`；存储键 `zhujian.serverProgress.quiz`、`zhujian.lastBank.quiz.{科目}` |
 | 本地题库串到另一个模式 / 丢失 | `app/composables/useLocalBank.ts`（注意 mode 参数要传 getter）；界面在 `LocalBankCard.vue`、`LocalBankModal.vue` |
+| 「查看示例格式」里的示例要改 | `shared/samples/` 的两份 JSON（答题版 `bank-quiz.json`、背诵版 `bank-recite.json`），本地题库弹窗从这里读、按 `mode` 切换。改完要能通过 `shared/utils/bank-validate.ts`；**不要用 Vite 的 `?raw` 导入**（Nitro 服务端打包不认，网站构建会报错），普通 `import` 后 `JSON.stringify(…, null, 2)` |
 | `/quiz/local`、`/recite/local` 打开是空白 | 对应 `[subject].vue` 里 `bankId` 的初始值必须是 `'local'` |
 | 知识点在页面上看不到 | PDF 必须在 `data/knowledge/{科目}/` 下**并且** `knowledge_items` 表里有记录：跑 `scripts/migrate.ts`（会把根目录的 PDF 归位；已经放在科目目录下但没入索引的也会补进去）或在后台上传 |
 | 文件下载失败 / 很慢 | `server/api/knowledge/download/[id].get.ts`、`server/api/releases/download/[...path].get.ts`；线上还要看 nginx 的缓冲配置 |
@@ -195,6 +198,7 @@
 | 某个页签不显示 | `app/components/admin/AdminShell.vue`（发布、用户两个页签仅超管可见） |
 | 审计里少了记录 | `server/utils/audit.ts` 的 `writeAudit()`；对应写接口有没有调用它 |
 | 密钥页只看到自己创建的密钥，看不到别人的 | **本来就该这样**：`server/api/keys/index.get.ts` 按创建者过滤（普通管理员只拿自己的，超管拿全部）；超管列表的「所属」列在 `app/components/admin/KeyManager.vue` |
+| 题库管理页标题下的 App 密钥不显示 / 点了没反应 | 那一块在 `app/components/admin/BankManager.vue`（`.adm-appkey`）：数据来自 `GET /api/app-key`（`server/api/app-key.get.ts`，只认登录会话、不接受 AI 密钥；服务器没配 `NUXT_APP_KEY` 时显示「还没有配置」；接口取不到就整块不显示）。点击复制走 `navigator.clipboard`，失败会提示手动选中。样式在 `app.css`「后台补充」的 `.adm-appkey-value`（与答题页公式 `.qz-math` 同一组底色 / 圆角 / 等宽字体） |
 | 删除密钥返回 403 | 动的不是自己创建的密钥（超管不受限），归属校验在 `server/api/keys/delete/[id].delete.ts` |
 | 删除管理员报错 / 删不掉 | 删除是软删除：`server/api/admins/[id].delete.ts`。若改回硬删除，登录过的管理员会因审计记录的外键被数据库拒绝（500） |
 | 删除过的管理员还能登录 / 还在列表里 | `server/utils/auth.ts`：登录用 `getAdminByName()`、每次请求用 `requireAuth()`，都只认 `status = 'active'`；列表 `listAdmins()` 排除 `deleted` |

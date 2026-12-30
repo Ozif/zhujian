@@ -45,6 +45,7 @@ Nuxt 自动导入 `utils/` 下的导出，页面里直接写函数名。
 |---|---|---|
 | `text.ts` | `withMath(text)` | 题干 / 选项 / 解析 / 答案的必经之路：保留换行、转义 HTML（防 XSS）、把 `$…$` 与 `$$…$$` 换成 `<span class="qz-math" data-tex="…">` 节点，之后由 KaTeX 渲染 |
 | | `renderMarkdown(md)` | 更新日志用（内容来自管理员，视为可信）；外链统一新开页；渲染失败退化为 `<pre>` |
+| `site-links.ts` | `REPO_URL` | GitHub 仓库地址，全站只有这一处定义：首页 hero 的「GitHub」、底部导航与页脚的「GitHub」都指向它（2026-12-30 用户要求）。App 分支（`main-app`）里替代版本发布页的入口也用它，两个分支共用同一个文件，换地址只改这里 |
 
 ## 改前端前要知道的几件事
 

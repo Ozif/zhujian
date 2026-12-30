@@ -54,6 +54,13 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 @media (max-width: 768px) {
   .qz-side, .adm-side { display: none; }
 }
+/* 底部导航（手机）的项数不再固定：设计稿写死了 4 等分（repeat(4,1fr)），2026-12-30 加了「GitHub」后是 5 项，
+   第 5 项会被挤到第二行。改成按实际项数自动等分一行，以后增减导航项也不用再改这里 */
+.tabbar-in {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
 
 /* ===================== 弹窗（UiModal） ===================== */
 .ui-modal-root {
@@ -252,6 +259,9 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
   font-size: 12px;
   white-space: pre-wrap;
   word-break: break-all;
+  /* 示例换成完整题库之后很长（答题版 4 道题一百多行），在弹窗里限高滚动，不把「导入」按钮顶出屏幕 */
+  max-height: 320px;
+  overflow: auto;
 }
 .local-errors,
 .adm-errors {
@@ -500,6 +510,32 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 12px;
   word-break: break-all;
+}
+/* 题库管理页标题下的 App 密钥（2026-12-30 用户要求：所有管理员都能看到，点一下复制）。
+   底色沿用答题页公式的样式（design.css 的 .qz-math：等宽字体 + surface-2 底 + 小圆角），
+   区别是密钥可能很长、手机上要允许换行（公式那条是 nowrap） */
+.adm-appkey {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: var(--gap);
+}
+.adm-appkey-value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-1);
+  background: var(--surface-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0.15em 0.5em;
+  word-break: break-all;
+  text-align: left;
+  cursor: pointer;
+}
+.adm-appkey-value:hover {
+  color: var(--accent);
 }
 /* 版本卡 */
 .adm-release {

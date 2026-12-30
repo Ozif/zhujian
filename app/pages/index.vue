@@ -13,6 +13,9 @@ usePageSeo({
 
 // 赞赏弹窗是共享状态（RewardModal 挂在 app.vue），页脚与两套 hero 里的入口打开的都是它
 const rewardOpen = useState('reward-open', () => false)
+// 「GitHub」入口指向的仓库地址（见 utils/site-links.ts）：hero 的第二个按钮。
+//   2026-12-30 用户要求把这里的「进入后台」换成 GitHub；后台入口保留在「更多」的「管理后台」、页头导航、页脚与底部导航里
+const repoUrl = REPO_URL
 </script>
 
 <template>
@@ -32,7 +35,8 @@ const rewardOpen = useState('reward-open', () => false)
             <button class="reward-link" type="button" @click="rewardOpen = true">喜欢的可以赞赏一下</button>
             <div class="c-row" style="margin-top:var(--gap)">
               <NuxtLink class="c-btn c-btn-primary" to="/hub?mode=quiz">开始答题</NuxtLink>
-              <NuxtLink class="c-btn c-btn-line" to="/admin" rel="nofollow">进入后台</NuxtLink>
+              <!-- 指向 GitHub（新开页）。后台入口在下面「更多」的「管理后台」、页头导航、页脚与底部导航里 -->
+              <a class="c-btn c-btn-line" :href="repoUrl" target="_blank" rel="noopener">GitHub</a>
             </div>
           </div>
           <div class="hero-side">
