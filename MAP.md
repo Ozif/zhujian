@@ -61,9 +61,9 @@
 | `app/layouts/` | 2 个布局 | [app/layouts/README.md](app/layouts/README.md) |
 | `app/assets/css/` | 4 个样式文件 | [app/assets/README.md](app/assets/README.md) |
 | `app/middleware/`、`app/plugins/`、`app/utils/`、`app/app.vue` | 路由守卫、App 启动、文本处理 + App 的导航配置与本地存储、根组件 | [app/README.md](app/README.md) |
-| `server/api/` | 41 个接口 | [server/api/README.md](server/api/README.md) |
+| `server/api/` | 42 个接口 | [server/api/README.md](server/api/README.md) |
 | `server/routes/`、`server/middleware/`、`server/utils/` | 2 个 `.well-known` 路由、App 跨域密钥、11 个数据层文件 | [server/README.md](server/README.md)、[server/utils/README.md](server/utils/README.md) |
-| `shared/` | 前后端共用的 WebMCP 工具定义与题库结构校验器（`validateBankPayload`） | [shared/README.md](shared/README.md) |
+| `shared/` | 前后端共用的 WebMCP 工具定义、题库结构校验器（`validateBankPayload`）、题库格式示例（`samples/`，「查看示例格式」显示的就是它） | [shared/README.md](shared/README.md) |
 | `scripts/` | 5 个脚本 + `brand/` | [scripts/README.md](scripts/README.md) |
 | `data/` | 运行时数据与目录约定、题库 JSON 格式 | [data/README.md](data/README.md) |
 | `public/` | 静态资源、`.well-known/webmcp.md` 说明书 | [public/README.md](public/README.md) |
@@ -137,6 +137,8 @@
 | 发布页是空的，可 `data/release/` 里明明有文件 | 新版不读文件、读 `releases` 表。旧站的 `releases.json` 与 apk / wgt 拷进 `data/release/` 后还要跑一次 `npm run migrate`（只拷 JSON 没拷安装包的记录会被跳过并在输出里报告） |
 | 发布页左侧面板少了某一平台 / 三块顺序不对 / 版本不是最新 | `app/pages/release.vue` 的 `blocks`：依次取最新一条含网页版本的（「网页版」）、最新一条带 apk 的（「Android APK」）、最新一条带 exe 的（「Windows」）；哪一类一条都没有就不出那一块。同一条发布同时带网页版和安装包时，更新说明只写在先出现的那块。样式在 `app.css`「发布页：左侧面板」一节 |
 | 首页不显示公告 / 公告内容、顺序不对 / 不滚动 | 公告存 `notices` 表：后台「公告」页签（`app/components/admin/NoticeManager.vue`）看是否启用、排序；首页跑马灯是 `app/components/home/HomeNotice.vue`（只显示启用中的，多条按排序用「✦」连成一条；**整个胶囊是按钮，点开弹窗列出全部公告**）；样式在 `app.css`「首页公告」一节（PC 宽 25dvw）；接口 `server/api/notices*` |
+| 手机底部导航多了一项之后被挤到第二行 / 各项宽度不一 | 设计稿把 `.tabbar-in` 写死成 4 等分（`design.css` 的 `repeat(4,1fr)`）；`app.css`「布局骨架」一节末尾改成了按实际项数自动等分一行（2026-12-30 加「GitHub」后是 5 项）。导航项本身在 `app/utils/app-nav.ts` 的 `tabItems`，外部地址（以 http 开头）由 `TabBar.vue` 渲染成新开页的 `<a>` |
+| 首页 hero 的第二个按钮要改 / GitHub 地址要换 | 网页是 `app/pages/index.vue` PC hero 的 `<a :href="repoUrl">`（原来是「进入后台」，2026-12-30 用户要求换成 GitHub；后台入口保留在「更多」、页头、页脚、底部导航）。地址只有一处：`app/utils/site-links.ts` 的 `REPO_URL` |
 | 图标显示成太阳（设置按钮、底部导航「后台」） | 设计稿图标库里的 `i-gear` 原本画成了太阳，2026-12-28 已换成真正的齿轮：源在 `设计稿/003-PC/003-水墨竹简/index.html` 的图标 sprite（`设计稿/004-移动端` 与 `public/img/icons.svg` 同步改），`node scripts/gen-design-css.mjs` 重新生成 `app/components/global/IconSprite.vue` |
 | 答题页「全局」模式下左侧栏跟着页面滚走了 | `.qz-side-quiz` 是粘性定位（`app.css` 末尾「滚动吸附全部去掉」一节里紧跟的那条）：`position: sticky; top: 16px`，并限高 `100dvh` 内部滚动。背诵 / 知识点页的侧栏仍随页面滚 |
 | 浏览器里 AI 代理看不到 WebMCP 管理类工具 | 管理类工具一律凭本浏览器记住的 AI 密钥（不再看登录态）：让管理员在后台「密钥」页生成一把密钥并点「复制」（`KeyManager.vue` 弹窗，明文只显示这一次）。状态与清除在 `app/composables/useWebMcp.ts` 的 `useWebMcpKey()`（`localStorage` 的 `zhujian.webmcp.key`）；请求只带 `Authorization: Bearer`（`shared/utils/webmcp-tools.ts` 的 `apiFetch`）；密钥被删除后第一次调用会自动忘掉 |
@@ -202,7 +204,7 @@
 | 导入后学习页没有这个科目 | App 的学习页科目 = 本机科目列表（`useSubjects.ts` 的 App 分支读 `useAppLibrary` 的 `library.folders`），且只显示当前类型下有题库的科目；刚导入完就该出现，没有的话先看是不是切在另一个 Tab（答题 / 背诵），再看 `banks/index.json` 里这条题库的 `subjectId` 对不对得上科目 |
 | 答题页提示「题库文件不存在」 | 界面的列表来自索引、正文来自 `banks/<题库id>` 文件：索引有、文件没有就会这样。`deleteBank` / `deleteSubject` 都是「先把索引写成功、再删文件」，正常不会留下这种半截状态，出现了一致性问题多半是文件被外部动过 |
 | 公告是空的 / 少了某台服务器的 | `useNotices.ts` 的 App 分支：每台服务器各拉各的，连不上的那台这次就不出现；一台服务器都没添加时自然是空的 |
-| 点 GitHub 外链没反应 / 在 App 里跳走了 | App 里外链必须带 `target="_blank"`（或 `rel="external"`），由 `app/plugins/app-init.client.ts` 拦截后交给系统浏览器。App 没有版本发布页，入口在页脚与首页「更多」（`app/utils/app-nav.ts` 的 `APP_REPO_URL`） |
+| 点 GitHub 外链没反应 / 在 App 里跳走了 | App 里外链必须带 `target="_blank"`（或 `rel="external"`），由 `app/plugins/app-init.client.ts` 拦截后交给系统浏览器。指向 GitHub 的入口：页脚、首页「更多」、底部导航的最后一项（App 里没有版本发布页，原发布入口也指向它）；地址只在 `app/utils/site-links.ts` 的 `REPO_URL` 定义一次，导航项在 `app/utils/app-nav.ts` |
 | 题库里带图片的题不显示图 | 导入时题图写进了 `banks/<题库id>-assets/`，正文里的路径是 `Capacitor.convertFileSrc()` 换过的地址（`app/utils/app-storage.ts` 的 `writeBinary`）；第三方图床的完整 `http(s)://` 地址原样保留，要联网才看得到 |
 | 网站里打开 `/app/banks` 被送回首页 | 本来就该这样：网站构建不带这两页（`nuxt.config.ts` 的 `pages:extend` 把 `/app/*` 从路由表里摘掉了，`routeRules` 再 302 回首页）。只有 `npm run build:app` 的产物里有这两个页面 |
 
@@ -217,6 +219,8 @@
 | 某个页签不显示 | `app/components/admin/AdminShell.vue`（发布、用户两个页签仅超管可见） |
 | 审计里少了记录 | `server/utils/audit.ts` 的 `writeAudit()`；对应写接口有没有调用它 |
 | 密钥页只看到自己创建的密钥，看不到别人的 | **本来就该这样**：`server/api/keys/index.get.ts` 按创建者过滤（普通管理员只拿自己的，超管拿全部）；超管列表的「所属」列在 `app/components/admin/KeyManager.vue` |
+| 题库管理页标题下的 App 密钥不显示 / 点了没反应 | 那一块在 `app/components/admin/BankManager.vue`（`.adm-appkey`）：数据来自 `GET /api/app-key`（`server/api/app-key.get.ts`，只认登录会话、不接受 AI 密钥；服务器没配 `NUXT_APP_KEY` 时显示「还没有配置」；接口取不到就整块不显示）。点击复制走 `navigator.clipboard`，失败会提示手动选中。样式在 `app.css`「后台补充」的 `.adm-appkey-value`（与答题页公式 `.qz-math` 同一组底色 / 圆角 / 等宽字体） |
+| 「查看示例格式」里的示例要改 | `shared/samples/` 的两份 JSON（答题版 `bank-quiz.json`、背诵版 `bank-recite.json`），App 导入弹窗与网页本地题库弹窗都从这里读，按「题库类型」切换。改完要能通过 `shared/utils/bank-validate.ts`；**不要用 Vite 的 `?raw` 导入**（Nitro 服务端打包不认，网站构建会报错），普通 `import` 后 `JSON.stringify(…, null, 2)` |
 | 删除密钥返回 403 | 动的不是自己创建的密钥（超管不受限），归属校验在 `server/api/keys/delete/[id].delete.ts` |
 | 删除管理员报错 / 删不掉 | 删除是软删除：`server/api/admins/[id].delete.ts`。若改回硬删除，登录过的管理员会因审计记录的外键被数据库拒绝（500） |
 | 删除过的管理员还能登录 / 还在列表里 | `server/utils/auth.ts`：登录用 `getAdminByName()`、每次请求用 `requireAuth()`，都只认 `status = 'active'`；列表 `listAdmins()` 排除 `deleted` |

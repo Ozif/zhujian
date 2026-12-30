@@ -2,9 +2,8 @@
 // @see ../components/global/SiteHeader.vue、TabBar.vue、SiteFooter.vue
 // 2026-12-30 用户定的 App 导航：主页 / 学习 / 题库 / 服务器（知识点与网页后台不进 App）。
 // App 里没有「版本发布页」：原来的发布入口直接指向 GitHub 仓库（用户 2026-12-30 定，仓库之后要开源）。
-
-/** App 的「版本发布」入口指向的 GitHub 仓库 */
-export const APP_REPO_URL = 'https://github.com/Ozif/quiz-v2'
+// 2026-12-30 用户又要求网页底部导航加一个「GitHub」：网页与 App 的底部导航都是 5 项，最后一项是 GitHub（外部地址，TabBar / 页脚按外链新开页渲染）。
+import { REPO_URL } from './site-links'
 
 export interface NavItem {
   label: string
@@ -32,13 +31,15 @@ export function getNav(): { navItems: NavItem[]; tabItems: TabItem[]; footerItem
         { label: '主页', to: '/', tab: 'home', icon: 'i-home' },
         { label: '学习', to: '/hub', tab: 'hub', icon: 'i-book' },
         { label: '题库', to: '/app/banks', tab: 'banks', icon: 'i-upload' },
-        { label: '服务器', to: '/app/servers', tab: 'servers', icon: 'i-globe' },
+        // 服务器用 i-code（与首页「更多」里的「服务器管理」同一个图标）；i-globe 留给 GitHub
+        { label: '服务器', to: '/app/servers', tab: 'servers', icon: 'i-code' },
+        { label: 'GitHub', to: REPO_URL, tab: 'github', icon: 'i-globe' },
       ],
       footerItems: [
         { label: '学习', to: '/hub' },
         { label: '题库', to: '/app/banks' },
         { label: '服务器', to: '/app/servers' },
-        { label: 'GitHub', to: APP_REPO_URL },
+        { label: 'GitHub', to: REPO_URL },
       ],
     }
   }
@@ -54,11 +55,13 @@ export function getNav(): { navItems: NavItem[]; tabItems: TabItem[]; footerItem
       { label: '学习', to: '/hub', tab: 'hub', icon: 'i-book' },
       { label: '发布', to: '/release', tab: 'publish', icon: 'i-download' },
       { label: '后台', to: '/admin', tab: 'admin', icon: 'i-gear' },
+      { label: 'GitHub', to: REPO_URL, tab: 'github', icon: 'i-globe' },
     ],
     footerItems: [
       { label: '学习', to: '/hub' },
       { label: '后台', to: '/admin' },
       { label: '发布', to: '/release' },
+      { label: 'GitHub', to: REPO_URL },
     ],
   }
 }

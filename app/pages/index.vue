@@ -14,10 +14,11 @@ usePageSeo({
 // 赞赏弹窗是共享状态（RewardModal 挂在 app.vue），页脚与两套 hero 里的入口打开的都是它
 const rewardOpen = useState('reward-open', () => false)
 // App 形态（编译期常量）：知识点与网页后台不进 App，入口换成「题库」（按科目管理本机题库、从服务器 / 本地文件 / 粘贴 JSON 导入）与「服务器」；
-//   版本发布页也不进 App（用户 2026-12-30 定），原入口直接指向 GitHub 仓库（APP_REPO_URL）；见 utils/app-nav.ts
+//   版本发布页也不进 App（用户 2026-12-30 定），原入口直接指向 GitHub 仓库（REPO_URL）；见 utils/site-links.ts
 const isApp = __APP_BUILD__
-// App 「GitHub」入口指向的仓库地址（见 utils/app-nav.ts）
-const repoUrl = APP_REPO_URL
+// 「GitHub」入口指向的仓库地址（见 utils/site-links.ts）：App 里替代版本发布页；网页首页 hero 的第二个按钮
+//   （2026-12-30 用户要求把网页的「进入后台」换成 GitHub，后台入口保留在「更多」、页头导航、页脚与底部导航里）
+const repoUrl = REPO_URL
 </script>
 
 <template>
@@ -38,7 +39,8 @@ const repoUrl = APP_REPO_URL
             <div class="c-row" style="margin-top:var(--gap)">
               <NuxtLink class="c-btn c-btn-primary" to="/hub?mode=quiz">开始答题</NuxtLink>
               <NuxtLink v-if="isApp" class="c-btn c-btn-line" to="/app/banks">题库管理</NuxtLink>
-              <NuxtLink v-else class="c-btn c-btn-line" to="/admin" rel="nofollow">进入后台</NuxtLink>
+              <!-- 网页：第二个按钮指向 GitHub（新开页）。后台入口在下面「更多」的「管理后台」、页头导航、页脚与底部导航里 -->
+              <a v-else class="c-btn c-btn-line" :href="repoUrl" target="_blank" rel="noopener">GitHub</a>
             </div>
           </div>
           <div class="hero-side">

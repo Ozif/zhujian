@@ -1,0 +1,106 @@
+{
+  "llm_prompt": "你需要把题目整理成严格合法的 JSON。要求：1. llm_prompt不能删除，必须保留，以便下次直接复制使用。2. 只输出 JSON，不要输出 Markdown3. type 只能是 single、multiple、gap、short，分别对应单选、多选、填空、简答。4. 选择题必须提供 options（选项） 和 answer（答案）。5. 其他题必须提供 answer（答案）。6. analysis 有就写，没有就写无。7. 每道题都要有 title。8. 如果题干、答案、解析里有公式，必须使用 LaTeX 格式。行内公式用 $...$，独立公式用 $$...$$，不要把公式写成普通文本描述。9. 如果有图片，则要有titleImg（题目图片）、answerImg（答案图片）、analysisImg（解析图片）字段来写路径，必须为数组，可存放多张图片，图片路径要写对。10. 如果有代码块，则要有titleCode（题目代码块）、answerCode（答案代码块）、analysisCode（解析代码块）字段来写代码，有换行用\n来代替。",
+  "meta": {
+    "title": "示例题库",
+    "source": "示例题库",
+    "note": "这是样例结构，包含单选、多选、填空、简答，并涵盖图片、代码、公式等要素。"
+  },
+  "questions": [
+    {
+      "title": "1-1、单片机一般起（　）作用。",
+      "type": "single",
+      "options": [
+        {
+          "key": "A",
+          "text": "光能转电能"
+        },
+        {
+          "key": "B",
+          "text": "控制"
+        },
+        {
+          "key": "C",
+          "text": "带动机械运转"
+        },
+        {
+          "key": "D",
+          "text": "显示"
+        }
+      ],
+      "answer": "B",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "1-17、以下关于单片机的描述，正确的是",
+      "type": "multiple",
+      "options": [
+        {
+          "key": "A",
+          "text": "体积小、可靠性高，性能价格比高。"
+        },
+        {
+          "key": "B",
+          "text": "适用于工业控制、仪器仪表、家电自动化、智能化等。"
+        },
+        {
+          "key": "C",
+          "text": "已经停止更新。"
+        },
+        {
+          "key": "D",
+          "text": "单片机选型时，应遵循减少外部接口、\"够用\"、保证系统可靠性的原则。"
+        }
+      ],
+      "answer": "ABD",
+      "analysis": "无",
+      "titleImg": [],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "3-7-1、【演示】按位与、按位或。\n\n$0x3B \\& 0xD2$ 值为 ① 。$0x3B \\&\\& 0xD2$ 值为 ② 。\n\n$0x3B | 0xD2$ 值为 ③ 。$0x3B || 0xD2$ 值为 ④ 。\n\n$\\sim 0x3B$ 值为 ⑤ 。$!0x3B$ 值为 ⑥ 。\n\n（为保证系统判题准确率，请注意：①③⑤用十六进制写答案；②④⑥用十进制写答案）",
+      "type": "gap",
+      "answer": [
+        "0x12（12H）",
+        "1",
+        "0xFB（FBH）",
+        "1",
+        "0xC4（C4H）",
+        "0"
+      ],
+      "analysis": "无",
+      "titleImg": [
+        "img/55.png"
+      ],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "",
+      "analysisCode": ""
+    },
+    {
+      "title": "单片机系统电路图如图a所示，程序关键部分流程图如图b所示。\n\n要求：\n\n⑴ 本题单片机系统实现什么功能？\n\n⑵ 按照流程图，加上必要语句，编写完整的C51程序，可忽略去抖，可不写注释。其中，设置P2端口为准双向口模式可使用以下两个语句。\n\nP2M1=0; P2M0=0;",
+      "type": "short",
+      "answer": "⑴ LED0、LED2、LED3、LED6亮。按键KEY按下时，所有LED闪烁；按键KEY松开时，所有LED保持当前状态。\n\n⑵\n```c\n#include <stc15.h>             //包含STC15系列单片机头文件\nsbit KEY=P1^0;                 //定义KEY为可寻址位，并指定地址为P1.0\nvoid main()                     //主函数\n{\n    unsigned int t;                 //定义无符号整型变量t用作延时\n    P2M1=0; P2M0=0;         //设置P2为准双向口模式\n    P2=0x4D;                       //设置LED初始状态\n    while(1)                         //主循环\n    {\n        if (KEY==0)                //若按键KEY被按下\n        {\n            P2=~P2;                //全部LED状态翻转\n            for(t=0; t<50000; t++); //for循环延时\n        }\n    }\n}\n```",
+      "analysis": "无",
+      "titleImg": [
+        "img/72-1.png",
+        "img/72-2.png"
+      ],
+      "answerImg": [],
+      "analysisImg": [],
+      "titleCode": "",
+      "answerCode": "#include <stc15.h>             //包含STC15系列单片机头文件\nsbit KEY=P1^0;                 //定义KEY为可寻址位，并指定地址为P1.0\nvoid main()                     //主函数\n{\n    unsigned int t;                 //定义无符号整型变量t用作延时\n    P2M1=0; P2M0=0;         //设置P2为准双向口模式\n    P2=0x4D;                       //设置LED初始状态\n    while(1)                         //主循环\n    {\n        if (KEY==0)                //若按键KEY被按下\n        {\n            P2=~P2;                //全部LED状态翻转\n            for(t=0; t<50000; t++); //for循环延时\n        }\n    }\n}",
+      "analysisCode": ""
+    }
+  ]
+}

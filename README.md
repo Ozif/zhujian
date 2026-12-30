@@ -24,9 +24,9 @@ app/composables/README.md   15 个可组合函数（页面逻辑）
 app/layouts/README.md       2 个布局
 app/assets/README.md        4 个样式文件
 server/README.md            接口分层与约定 + middleware（跨域密钥）+ routes/
-server/api/README.md        41 个接口清单（方法 / 网址 / 权限 / 审计）+ AI 密钥
+server/api/README.md        42 个接口清单（方法 / 网址 / 权限 / 审计）+ AI 密钥
 server/utils/README.md      12 个数据层文件
-shared/README.md            前后端共用：WebMCP 工具定义 + 题库校验器
+shared/README.md            前后端共用：WebMCP 工具定义 + 题库校验器 + 题库格式示例（samples/）
 scripts/README.md           建库脚本 + 样式生成脚本 + 自检脚本 + App 预览脚本
 data/README.md              运行时数据 + 题库 JSON 格式
 public/README.md            静态资源 + guofeng.js 说明 + .well-known 说明书
@@ -77,10 +77,12 @@ npm run cap:sync                             # 把 App 构建产物同步进 and
 | 项目 | 网站 | App |
 |---|---|---|
 | 页头 / 底部导航 | 首页 · 学习 · 发布 · 后台 | 首页 · 学习 · 题库 · 服务器 |
+| 手机底部导航与页脚的最后一项 | **GitHub**（外链，新开页） | **GitHub**（外链，App 里交给系统浏览器）。两端都是 5 项，2026-12-30 用户要求加的；地址只在 `app/utils/site-links.ts` 的 `REPO_URL` 定义一次 |
 | 学习页 `/hub` | 答题 / 背诵 / 知识点三个 Tab + 浏览器本地题库卡 | 答题 / 背诵两个 Tab（不放任何题库入口，导入只在「题库」页） |
 | 题库从哪来 | 服务器题库在线读；浏览器本地题库答题 / 背诵各一份 | **本机题库库**（按科目管理，不限份数），从服务器 / 本地文件 / 粘贴的 JSON 导入，离线可用 |
 | 首页公告 | 本站的 `/api/notices` | **所有已添加服务器的公告合在一起**，每条带来源标签 |
-| 发布页 | 本站的 `/api/releases` | **没有**（2026-12-30 用户定）：页脚与首页「更多」里的入口直接指向 GitHub 仓库 `https://github.com/Ozif/quiz-v2`（`app/utils/app-nav.ts` 的 `APP_REPO_URL`，仓库之后要开源） |
+| 首页 PC hero 的第二个按钮 | **GitHub**（2026-12-30 用户要求把「进入后台」换掉；后台入口仍在「更多」的「管理后台」、页头导航、页脚与底部导航里） | 题库管理（`/app/banks`） |
+| 发布页 | 本站的 `/api/releases` | **没有**（2026-12-30 用户定）：页脚与首页「更多」里的入口直接指向 GitHub 仓库 `https://github.com/Ozif/quiz-v2`（`app/utils/site-links.ts` 的 `REPO_URL`，仓库之后要开源） |
 | 题库管理 | 后台「题库」页签（管服务器上的题库） | `/app/banks`：两级——先列科目，点进去才看该科目的题库（答题 / 背诵的 Tab 在点进去之后） |
 | 服务器 | — | `/app/servers`：添加多台（地址 + App 密钥）、测试连接 |
 | 知识点、管理后台、WebMCP、浏览器本地题库、热更新 | 有 | **没有**（2026-12-30 用户定） |
@@ -116,7 +118,7 @@ npm run cap:sync                             # 把 App 构建产物同步进 and
 - **导入有三种来源**（弹窗菜单栏三选一，`app/components/app/ImportBanksModal.vue`）：
   - **从服务器**：先选类型（答题 / 背诵），列服务器的科目。点「整科下载」= 本机建同名科目（已有同名就用它）并把该科当前类型下的所有题库下载进去；点进科目则勾选题库，再选「放到哪个科目」（可选现有科目，也可当场新建）。
   - **本地文件**：选一个或多个题库 JSON（可分几次选，后选的追加），格式与网站「本地题库」相同；结构不对的文件不能勾选并逐条报错。
-  - **粘贴 JSON**：贴文本 →「解析检查」→ 勾选导入。
+  - **粘贴 JSON**：贴文本 →「解析检查」→ 勾选导入。「查看示例格式」给的是 `shared/samples/` 里的旧站「示例题库」（2026-12-30 用户要求）：答题版 4 道题（单选 / 多选 / 填空 / 简答，带图片路径、代码、LaTeX），背诵版 3 道；跟着弹窗里的「题库类型」切换，与网站「本地题库」弹窗用的是同一份，原样贴回去就能通过校验。
   - 本地文件与粘贴这两种在本机用 `shared/utils/bank-validate.ts` 校验（就是网站上传用的那一份），**不需要服务器**。
 - **重复导入**：服务器题库按「服务器 + 题库 id」识别，本地的按「同科目 + 同类型 + 同标题」识别；重复导入 = 覆盖更新，沿用原来的本机 id，**作答进度保留**。单套失败不影响其它套，结束后给成功 / 失败清单。
 - **图片本地化**：题库里的站内图片逐张下载到 `-assets/`；第三方图床的完整 `http(s)://` 地址原样保留（看图仍需联网）。
@@ -146,6 +148,10 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
 
 App 端在「服务器」页添加服务器时填**同一个密钥**。不配的后果：网页一切正常，但 App 连不上。**App 上看到的提示分不出「密钥错了」还是「服务器没配」**——两种都是 401，`appFetch` 统一显示「App 密钥无效，请核对密钥或联系管理员」；要分清得看服务器日志（没配密钥时每拒绝一次会打一行 `[app-key] … NUXT_APP_KEY 没有配置`）。`.env.example` 里有同样的说明。密钥是运行时读的（处理函数里的 `useRuntimeConfig().appKey`），**改了只要重启进程，不用重新构建**。
 
+**管理员去哪里拿密钥**（2026-12-30 用户要求）：网页后台「题库管理」页的标题正下方直接显示这把密钥，点一下就复制，所有已登录的管理员都看得到（不必再去翻服务器配置）。接口是 `GET /api/app-key`（`server/api/app-key.get.ts`）：只认登录会话、不接受 AI 的 `sk-` 密钥（与「生成 / 修改密钥」的接口同一口径），响应带 `Cache-Control: no-store`；服务器没配时页面显示「还没有配置」。样式沿用答题页公式的底色（`app.css` 的 `.adm-appkey-value`，与 `design.css` 的 `.qz-math` 同一组值），长密钥在手机上会换行。
+
+关于这把密钥的几条事实（用户 2026-12-30 问过）：**它不是程序生成的，也不会重启就变**——由运维生成一次（线上是服务器 AI 用 `node -e "…randomBytes…"` 生成），放在 pm2 的 `ecosystem.config.cjs` 的 `env` 里由 pm2 注入进程环境；生产进程（`node .output/server/index.mjs`）不会自动读 `.env`，本地开发才用 `.env`（已 git 忽略）。仓库里只有 `nuxt.config.ts` 的空默认值 `appKey: ''` 和 `.env.example` 的变量名，没有任何真实值。**它不进前端产物**：`runtimeConfig` 的顶层键只在服务端可见（不像 `public` / `app` 会打进前端）——实测带着测试密钥启动后抓了 6 个页面的 HTML 和全部静态资源，都没有它。
+
 **部署时要核对的 nginx 配置**：「同源放行」是拿 `Origin` 的 host 和请求自己的 `Host` 头（或反向代理透传的 `X-Forwarded-Host`）比的。nginx 反代到 Node 时要透传 `Host`（`proxy_set_header Host $host`）——不透传的话 Node 看到的 `Host` 就是 `127.0.0.1:3200`，网页版自己的 POST 会被当成跨域而 401。**两种 401 在 App 上看起来是同一句，排查时先看服务器日志。** 2026-12-30 第一次部署时还踩了一个相关的坑：线上 nginx 是旧站时代的写法 `proxy_set_header Host $host:$server_port`，Node 收到 `quiz.ozif.codes:443` 而浏览器的 Origin 不带默认端口，中间件起初用精确比较 → 网页所有写操作 401（线上先改 nginx 止血，代码随即改成比较前规范化：去默认端口、转小写）。所以现在 nginx 两种写法都能工作，不透传 Host 仍然不行。
 
 ### 出 APK
@@ -166,7 +172,8 @@ gradlew assembleDebug --no-daemon
 
 产物在 `android\app\build\outputs\apk\debug\app-debug.apk`，拷到 `release\zhujian-app-<版本号>-debug.apk`（`release/` 不入库）。
 
-- **版本号**两处一起改：`android/app/build.gradle` 的 `versionCode`（整数，每次发版 +1，系统靠它判断新旧）与 `versionName`（给人看的），以及 `package.json` 的 `version`（网页版版本）。
+- **版本号**两处一起改：`android/app/build.gradle` 的 `versionCode`（整数，每次发版 +1，系统靠它判断新旧）与 `versionName`（给人看的），以及 `package.json` 的 `version`。当前 **`versionCode 201` / `versionName "0.2.1"`**（200 是第一个 Capacitor 包 0.2.0，2026-12-30 13:46）。最新出好的包：`release\zhujian-app-0.2.1-debug.apk`（2026-12-30 19:59，8.81MB，sha256 `9ef7c921429f806a1c9061147a51cbdd8cbb857e11388cb5e4b299eb454c6d0e`），后台发布页的「APP 版本号」填 **201**。
+- 出完包怎么核对：`F:\APPfile\APPfile\Android\SDK\build-tools\37.0.0\aapt.exe dump badging <apk>` 看包名 / versionCode / versionName；`unzip -p <apk> 'assets/public/_nuxt/*.js' | grep -o '<某个新功能的字符串>'` 确认新代码确实打进去了（脚本被压缩成反引号模板字符串，搜 `tab:\`github\`` 这种写法而不是 `tab:"github"`）。
 - **包名** `codes.ozif.quiz`（`capacitor.config.ts` 的 `appId`），安装后不可改。
 - **图标与启动画面**：纸色底 + 朱红圆角方印 + 白色楷体「竹」，风格沿用 uni-app 版的图标（那一版是「简」字，2026-12-30 用户要求换成「竹」）。全套（传统 / 圆形 / 自适应前景各五个密度、横竖屏启动画面、自适应背景色）由 `scripts/make-app-icons.py` 生成，改字改色只动脚本顶部的参数再重跑：
 
@@ -212,6 +219,7 @@ npm run preview:app
 7. **`build:app` 报 EPERM（`better_sqlite3.node` 被占用）**：本地起的网站服务（`node .output/server/index.mjs`）锁住了 `.output` 里的原生模块。要同时开网站服务和改 App，把网站产物拷到别的目录再起服务，别直接在 `.output` 上跑。
 8. **真机「新建科目」报「写入本机文件失败」**（2026-12-30 第一次上真机撞到的）：**不是权限问题**——`Directory.Data` 是 App 自己的文件目录，不需要任何存储权限。真因是 `Filesystem.writeFile` 的 `recursive` **默认是 false**（上一版注释里写成「默认 true」是错的），父目录不存在就直接失败（错误码 `OS-PLUG-FILE-0011 Missing parent directory`）；第一次写 `banks/index.json` 时 `banks/` 还不存在。电脑预览走 localStorage、没有目录的概念，所以在预览里永远发现不了。修法：写文件一律带 `recursive: true`。顺带修了两件事：① 错误提示原来是一句写死的「请检查手机存储空间」，真机上又看不了控制台——现在把插件给的原因和错误码拼进提示里；② 原来是「先改内存、再写盘、失败不回滚」，所以写盘失败了科目却显示出来了——现在所有改索引的操作都走 `commit()`，写失败就回滚。**教训**：降级预览验不到原生存储这一层，涉及原生 API 的默认值要查文档，不能凭印象写注释。
 9. **跨域密钥中间件第一次上线，网页后台所有写操作 401**（2026-12-30，服务器 AI 实证的 P0）：线上 nginx 是 `proxy_set_header Host $host:$server_port`，Node 收到的 `Host` 是 `quiz.ozif.codes:443`，浏览器的 `Origin` 里却是 `quiz.ozif.codes`（不带默认端口）；中间件用精确字符串比较 → 同源被误判成跨域。GET 不带 `Origin` 所以浏览、做题都正常，只有 POST / PUT / DELETE 挂——很容易误以为是后台登录坏了。止血：线上 nginx 改成 `$host`（只影响这个 vhost）；根治：中间件比较前规范化（`normalizeHost()`：去默认端口、转小写、`X-Forwarded-Host` 取第一个），本地用带端口的 `Host` 头做了修复前 401 / 修复后 200 的对照。**教训**：① 同源判断这种事不要自己写精确比较，先把输入规范化；② 部署前的接口回归只测了「Host 不带端口」这一种写法，**反代的每一种真实写法（带端口、大小写、多级代理）都要进回归用例**；③ 幸好部署提示词里把「网页自己的 POST 不能 401」列成了最要紧的一条验证，上线当场就抓到了。
+10. **Vite 的 `?raw` 导入在 Nuxt 的服务端打包（Nitro）里不被识别**（2026-12-30，把示例题库搬进 `shared/samples/` 时踩到）：`import text from 'x.json?raw'` 在客户端构建没问题，`npm run build` 到「Bundling nitro」时报 `Could not load …x.json?raw … ENOENT`——Nitro 用自己的 rollup 再打一遍服务端代码，不认 Vite 的查询串后缀。凡是前后端共用的组件，读 `shared/` 下的 JSON 就用普通 `import`（拿到对象）再 `JSON.stringify(…, null, 2)` 成文本。
 
 ## 本地启动与局域网访问
 
@@ -280,8 +288,8 @@ set NODE_ENV=production
 
 ```text
 app/          前端：pages（10 页，其中 2 页仅 App）· components（30 个，其中 2 个仅 App）· composables（15 个）· layouts · middleware · plugins · assets/css · utils
-server/       接口：api/（41 个）· middleware/（App 跨域密钥）· routes/（.well-known 清单）· utils/（12 个数据层文件）
-shared/       前后端共用：WebMCP 的 19 个工具定义、题库结构校验器 bank-validate.ts
+server/       接口：api/（42 个）· middleware/（App 跨域密钥）· routes/（.well-known 清单）· utils/（12 个数据层文件）
+shared/       前后端共用：WebMCP 的 19 个工具定义、题库结构校验器 bank-validate.ts、题库格式示例 samples/
 scripts/      migrate.ts（建库）· gen-design-css.mjs（生成样式）· check-webmcp.ts / check-seo.ts（自检）· preview-app.cjs（App 预览）
 data/         运行时数据（index.db、题库 JSON、知识点 PDF、安装包、会话密钥）
 public/       guofeng.js（设计稿运行时）· img/（背景图 + 图标源）· .well-known/webmcp.md

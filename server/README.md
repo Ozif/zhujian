@@ -8,7 +8,7 @@
 
 | 位置 | 管什么 | 详细文档 |
 |---|---|---|
-| `api/` | 41 个接口文件：参数校验 + 权限 + 编排 + 审计 + HTTP 状态码 | [api/README.md](api/README.md) |
+| `api/` | 42 个接口文件：参数校验 + 权限 + 编排 + 审计 + HTTP 状态码 | [api/README.md](api/README.md) |
 | `routes/` | 3 个不在 `/api` 下的路由：`/.well-known/webmcp`、`/.well-known/webmcp.json`（WebMCP 机器可读清单）、`/robots.txt` | 本文下方「routes/」 |
 | `middleware/` | 1 个 HTTP 中间件：App 跨域访问的密钥校验（`NUXT_APP_KEY`） | 本文下方「middleware/」 |
 | `plugins/` | 1 个 Nitro 插件：给出错响应加 `X-Robots-Tag: noindex` | 本文下方「plugins/」 |

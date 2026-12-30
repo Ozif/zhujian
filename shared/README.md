@@ -2,12 +2,13 @@
 
 > Nuxt 4 约定的目录：这里的代码**前端（`app/`）和服务端（`server/`）都能引用**，用相对路径或 `#shared/…` 别名导入。放这里的条件是「两边都要用、且不依赖任何一边」——它既不能 import `app/` 的东西，也不能 import `server/` 的东西，这样依赖方向上谁也不依赖谁。总览见根目录 [`MAP.md`](../MAP.md)。
 
-目前有两个文件：
+目前有两个文件和一个目录：
 
 | 文件 | 管什么 |
 |---|---|
 | `utils/webmcp-tools.ts` | WebMCP 的 19 个工具定义（单一真源） |
 | `utils/bank-validate.ts` | 题库结构校验（后台上传、浏览器本地导入、Android App 本地导入共用） |
+| `samples/` | 题库格式示例：答题版 `bank-quiz.json`、背诵版 `bank-recite.json`（旧站的「示例题库」，2026-12-30 搬来），App 导入弹窗与网页本地题库弹窗的「查看示例格式」显示的就是它。说明见 [`samples/README.md`](samples/README.md)——**用普通 `import` 导入，不要用 Vite 的 `?raw`**（Nitro 服务端打包不认） |
 
 ## `utils/webmcp-tools.ts` — WebMCP 工具定义
 

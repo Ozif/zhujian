@@ -9,6 +9,10 @@ import type { BankContent } from '~/composables/useBanks'
 import type { AppServer, RemoteBankRow, RemoteSubject } from '~/composables/useAppServers'
 import type { ImportProgress, ImportResult, LocalBankInput } from '~/composables/useAppLibrary'
 import { validateBankPayload } from '../../../shared/utils/bank-validate'
+// 示例格式（2026-12-30 用户要求换成旧站的「示例题库」）：按题库类型给答题版或背诵版。
+// 这里用普通的 JSON 导入再格式化成文本显示，不用 Vite 的 ?raw——?raw 在 Nitro 的服务端打包里不被识别，网站构建会报错（踩过）
+import quizSample from '../../../shared/samples/bank-quiz.json'
+import reciteSample from '../../../shared/samples/bank-recite.json'
 
 // initialMode：题库类型默认选哪个；initialSubject：「放到哪个科目」默认选哪个（题库管理页从某个科目里点导入时传）
 const props = defineProps<{ initialMode?: 'quiz' | 'recite'; initialSubject?: string }>()
@@ -297,18 +301,8 @@ const pasteItem = ref<LocalItem | null>(null)
 const pasteChecked = ref(false)
 const showSample = ref(false)
 
-const SAMPLE = `{
-  "llm_prompt": "（可选）给 AI 看的整理说明",
-  "meta": { "title": "我的题库", "source": "", "note": "" },
-  "questions": [
-    { "title": "题干", "type": "single",
-      "options": [{ "key": "A", "text": "选项A" }, { "key": "B", "text": "选项B" }],
-      "answer": "A", "analysis": "解析",
-      "titleImg": [], "answerImg": [], "analysisImg": [],
-      "titleCode": "", "answerCode": "", "analysisCode": "" },
-    { "title": "填空/简答", "type": "gap", "answer": "答案文本", "analysis": "" }
-  ]
-}`
+/** 当前类型对应的示例题库文本（答题版含单选 / 多选 / 填空 / 简答、图片、代码、公式；背诵版只有简答题）。来源与说明见 shared/samples/README.md */
+const sampleText = computed(() => JSON.stringify(mode.value === 'recite' ? reciteSample : quizSample, null, 2))
 
 function parsePaste() {
   const text = pasteText.value.trim()
@@ -336,7 +330,7 @@ watch(pasteText, () => {
 })
 
 async function copySample() {
-  await navigator.clipboard.writeText(SAMPLE).catch(() => null)
+  await navigator.clipboard.writeText(sampleText.value).catch(() => null)
   toast.push('示例已复制', 'ok')
 }
 
@@ -634,8 +628,9 @@ function finish() {
             <button type="button" class="c-btn c-btn-line c-btn-sm" @click="showSample = !showSample">{{ showSample ? '收起' : '查看' }}示例格式</button>
           </span>
           <textarea v-model="pasteText" class="local-import-textarea" rows="7" placeholder='{"meta":{"title":"…"},"questions":[…]}' />
+          <!-- 示例跟着上面的「题库类型」走：选背诵时显示背诵版 -->
           <div v-if="showSample" class="local-sample">
-            <pre>{{ SAMPLE }}</pre>
+            <pre>{{ sampleText }}</pre>
             <button type="button" class="c-btn c-btn-line c-btn-sm" @click="copySample">复制</button>
           </div>
           <button type="button" class="c-btn c-btn-line c-btn-sm" :disabled="!pasteText.trim()" @click="parsePaste">解析检查</button>

@@ -13,8 +13,10 @@ android {
     defaultConfig {
         applicationId "codes.ozif.quiz"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 200
-        versionName "0.2.0"
+        // App 的版本号：versionCode 每出一个要发布 / 分发的包 +1（整数），versionName 是给人看的。
+        // 200 = 第一个 Capacitor 包（0.2.0，2026-12-30 13:46）；201 = 底部导航加 GitHub + 示例题库换旧站示例（0.2.1，同日晚）
+        versionCode 201
+        versionName "0.2.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
