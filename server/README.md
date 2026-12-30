@@ -82,12 +82,14 @@ Nitro 的 `server/middleware/` 对**每个请求**都跑一遍（在路由处理
 
 1. 路径不是 `/api/` 开头（页面、图片、`.well-known`）→ 不干涉。
 2. 没带 `Origin`（curl、服务端脚本、浏览器的同源普通 GET）→ 放行。
-3. `Origin` 的 host 与请求自己的 host（`Host` 头，或反向代理透传的 `X-Forwarded-Host`）一致 = 同源 → **放行，不要密钥**。
+3. `Origin` 的 host 与请求自己的 host（`Host` 头，或反向代理透传的 `X-Forwarded-Host`）一致 = 同源 → **放行，不要密钥**。比较前两边都规范成同一种写法（`normalizeHost()`：只取第一个——`X-Forwarded-Host` 在多级代理下是逗号列表、转小写、去掉默认端口 `:80` / `:443`）。**这一步是 2026-12-30 线上 P0 换来的**：线上 nginx 旧配置写的是 `proxy_set_header Host $host:$server_port`，Node 收到的 Host 是 `quiz.ozif.codes:443`，而浏览器的 Origin 里不带默认端口；起初用精确比较，网页自己的 POST / PUT / DELETE 全被当成跨域 → 401（后台登录不了、传不了题库）。只比 host、不比协议（全站 https，nginx 另有跳转），与修改前一致。
 4. 以下是跨域请求：先设 CORS 头（`Access-Control-Allow-Origin: *`，允许 `Authorization, Content-Type`，预检缓存一天）；`OPTIONS` 预检直接回 204。
 5. 读 `useRuntimeConfig().appKey`（即 `NUXT_APP_KEY`；**在处理函数里读，是运行时的值——改了密钥只要重启进程，不用重新构建**）。没配 → 401「服务器未配置 App 密钥」，并 `console.error` 打一行提示：不允许「忘配了就裸奔」。
 6. `Authorization: Bearer <密钥>` 与配置不完全一致 → 401「App 密钥无效」。
 
 CORS 用 `*` 是安全的：鉴权走请求头、不走 cookie，不需要回显具体的 Origin；App 端的 `fetch` 也不带 `credentials`。**两种 401 在 App 上看起来是同一句**「App 密钥无效」（前端的 `appFetch` 统一改写的），要分清是密钥错了还是没配，看服务器日志。
+
+改这个文件后用这组用例回归（起产物后直连端口，用 `Host` / `X-Forwarded-Host` / `Origin` 模拟各种反代写法，`POST /api/local-bank/validate` 不需要登录也不落盘，适合作探针）：同源放行——`Host` 不带端口 / 带 `:443` / 带 `:80` / 大小写不同 / `X-Forwarded-Host` 带端口的逗号列表，都要 200；跨域拦截——别的站点、后缀伪装（`quiz.ozif.codes.evil.example`）、非默认端口不同、`Origin: null`，都要 401；跨域 + 正确密钥 200；不带 Origin 200。
 
 ## plugins/ — Nitro 插件
 
