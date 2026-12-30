@@ -2,16 +2,17 @@
 
 > Nuxt 内置的服务端框架 Nitro。**文件路径就是接口路径**：`server/api/banks/index.get.ts` → `GET /api/banks`，`server/api/banks/[id].get.ts` → `GET /api/banks/{id}`。前端与接口在同一个 node 进程、同一个端口。总览见根目录 [`MAP.md`](../MAP.md)。
 
-与前端共用的代码不放这里，放项目根目录的 [`shared/`](../shared/README.md)（目前只有 WebMCP 工具定义）。
+与前端共用的代码不放这里，放项目根目录的 [`shared/`](../shared/README.md)（目前有 WebMCP 工具定义和题库校验器两个文件）。
 
 ## 目录
 
 | 位置 | 管什么 | 详细文档 |
 |---|---|---|
-| `api/` | 31 个接口文件：参数校验 + 权限 + 编排 + 审计 + HTTP 状态码 | [api/README.md](api/README.md) |
+| `api/` | 41 个接口文件：参数校验 + 权限 + 编排 + 审计 + HTTP 状态码 | [api/README.md](api/README.md) |
 | `routes/` | 3 个不在 `/api` 下的路由：`/.well-known/webmcp`、`/.well-known/webmcp.json`（WebMCP 机器可读清单）、`/robots.txt` | 本文下方「routes/」 |
+| `middleware/` | 1 个 HTTP 中间件：App 跨域访问的密钥校验（`NUXT_APP_KEY`） | 本文下方「middleware/」 |
 | `plugins/` | 1 个 Nitro 插件：给出错响应加 `X-Robots-Tag: noindex` | 本文下方「plugins/」 |
-| `utils/` | 11 个数据层文件：索引库、文件读写、同步、校验、登录、审计、WebMCP 清单、站点地图…… | [utils/README.md](utils/README.md) |
+| `utils/` | 11 个数据层文件：索引库、文件读写、同步、登录、审计、WebMCP 清单、站点地图…… | [utils/README.md](utils/README.md) |
 
 ## 分层：api 只编排，utils 才碰数据
 
@@ -36,7 +37,7 @@ export default defineEventHandler(async (event) => {
 
 ## 四条约定
 
-1. **错误：utils 返回 `Error` 实例，api 转 HTTP 状态码。** `utils/` 里的函数失败时不 `throw`，而是返回 `Error`；`api/` 用 `instanceof` 判断后转成 `createError({ statusCode, statusMessage })`。身份校验返回的是 `AuthError`（`Error` 的子类，自带该回的 `statusCode`：401 没有可用身份 / 403 身份有效但权限不够），所以接口里统一写 `auth.statusCode`，不用自己判 401 还是 403。唯一的例外是题库校验 `validate.ts`，它返回 `{ ok, errors[] }`（错误要逐条展示给用户）。常用状态码：400 请求不合法 / 401 未登录 / 403 无权限 / 404 不存在 / 422 参数校验失败 / 413 文件过大。
+1. **错误：utils 返回 `Error` 实例，api 转 HTTP 状态码。** `utils/` 里的函数失败时不 `throw`，而是返回 `Error`；`api/` 用 `instanceof` 判断后转成 `createError({ statusCode, statusMessage })`。身份校验返回的是 `AuthError`（`Error` 的子类，自带该回的 `statusCode`：401 没有可用身份 / 403 身份有效但权限不够），所以接口里统一写 `auth.statusCode`，不用自己判 401 还是 403。唯一的例外是题库校验：校验器已从 `utils/` 搬到 `shared/utils/bank-validate.ts`（前端 App 本地导入也要用，见 [`../shared/README.md`](../shared/README.md)），它返回 `{ ok, errors[] }`（错误要逐条展示给用户）。常用状态码：400 请求不合法 / 401 未登录 / 403 无权限 / 404 不存在 / 422 参数校验失败 / 413 文件过大。
 2. **处理函数返回 `null` = HTTP 204。** `admin/me.get.ts` 未登录时 `return null`，到前端是 204 无响应体，`$fetch` 解析成 `undefined`。前端判断登录态必须 `?? null` + `!= null`。
 3. **写操作必记审计。** 每个改数据的接口最后都调 `writeAudit(管理员id, '动作名', 对象, IP)`，动作名清单见 [utils/README.md](utils/README.md#auditts--审计)。
 4. **文件是唯一真源，SQLite 只是索引。** 写路径的顺序固定：**先写文件，后写库；入库失败就删文件补偿**（见 `banks/index.post.ts`）。
@@ -68,6 +69,25 @@ export default defineEventHandler(async (event) => {
 给 agent 读的 Markdown 说明书是静态文件，在 `public/.well-known/webmcp.md`（见 [../public/README.md](../public/README.md)）。
 
 站点地图 `/sitemap.xml` 由 `@nuxtjs/sitemap` 模块提供（不在 `routes/` 里）：固定页面与科目页的地址由 `api/__sitemap__/urls.get.ts` → `utils/sitemap.ts` 给出，后台与本地题库页用 `nuxt.config.ts` 的 `sitemap.exclude` 排除。
+
+## middleware/ — HTTP 中间件
+
+Nitro 的 `server/middleware/` 对**每个请求**都跑一遍（在路由处理函数之前）。目前一个文件：
+
+| 文件 | 做什么 |
+|---|---|
+| `app-key.ts` | **App 跨域访问密钥**（2026-12-30 用户定：App 密钥不做管理，环境变量 `NUXT_APP_KEY` 里配一个全局的即可）。Android App（Capacitor，见根 README「App 形态」）的页面运行在 WebView 自己的源 `https://localhost` 下，调接口属于跨域；网页版的页面与接口同源，不受它影响 |
+
+`app-key.ts` 的规则，按代码顺序：
+
+1. 路径不是 `/api/` 开头（页面、图片、`.well-known`）→ 不干涉。
+2. 没带 `Origin`（curl、服务端脚本、浏览器的同源普通 GET）→ 放行。
+3. `Origin` 的 host 与请求自己的 host（`Host` 头，或反向代理透传的 `X-Forwarded-Host`）一致 = 同源 → **放行，不要密钥**。
+4. 以下是跨域请求：先设 CORS 头（`Access-Control-Allow-Origin: *`，允许 `Authorization, Content-Type`，预检缓存一天）；`OPTIONS` 预检直接回 204。
+5. 读 `useRuntimeConfig().appKey`（即 `NUXT_APP_KEY`；**在处理函数里读，是运行时的值——改了密钥只要重启进程，不用重新构建**）。没配 → 401「服务器未配置 App 密钥」，并 `console.error` 打一行提示：不允许「忘配了就裸奔」。
+6. `Authorization: Bearer <密钥>` 与配置不完全一致 → 401「App 密钥无效」。
+
+CORS 用 `*` 是安全的：鉴权走请求头、不走 cookie，不需要回显具体的 Origin；App 端的 `fetch` 也不带 `credentials`。**两种 401 在 App 上看起来是同一句**「App 密钥无效」（前端的 `appFetch` 统一改写的），要分清是密钥错了还是没配，看服务器日志。
 
 ## plugins/ — Nitro 插件
 

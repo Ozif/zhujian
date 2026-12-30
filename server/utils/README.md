@@ -10,7 +10,6 @@
 | `db.ts` | SQLite 连接、全部建表语句、索引列表查询、科目表的增删改与种子回填 |
 | `bank.ts` | 题库 JSON 与知识点 PDF 的文件读写（`data/` 下文件的唯一读写口） |
 | `sync.ts` | 索引同步：扫目录 → 比对 → 补建 / 更新 / 清除；题库 id 规则 |
-| `validate.ts` | 题库结构校验（后台上传与浏览器本地导入共用） |
 | `knowledge.ts` | `knowledge_items` 表的增删改 |
 | `notice.ts` | 公告（`notices` 表）的增删改查；`NOTICE_MAX_LENGTH` 正文长度上限 |
 | `auth.ts` | 管理员登录、会话 cookie、AI 密钥校验、权限判定、管理员查询 |
@@ -81,17 +80,6 @@
   纯函数、不依赖 Nitro、连接由调用方传入——**后台「同步索引」传 `true`，建库脚本 `migrate.ts` 传 `false`**。幂等，可反复执行。
   写索引用的是 `INSERT … ON CONFLICT(id) DO UPDATE`（只改列出来的列），不是 `INSERT OR REPLACE`：REPLACE 是整行替换，会把没列出的 `uploaded_by`（上传人）冲成空。
   科目靠 `matchSubjectByFileName(fileName, db)` 识别（关键字从 `subjects` 表读）：后台新建科目或改了关键字之后，点一次「同步索引」，题库才会按新规则重新归类。
-
-## `validate.ts` — 题库校验
-
-`validateBankPayload(parsed)` → `{ ok, errors[] }`，`errors` 是逐条中文（形如「第 3 题：answer 不能为空」），前端弹窗直接展示。规则按旧站题库核实：
-
-- 顶层必须是对象；`meta.title` 非空；`questions` 是非空数组；
-- `type` 只能是 `single` / `multiple` / `gap` / `short`；
-- 选择题：`options` 至少 2 项、`key` 是 A–Z 单字母且不重复；`answer` 是由合法 key 组成的字符串，单选只能 1 个；
-- 填空：`answer` 是非空字符串数组（每空一个）或非空字符串；简答：非空字符串。
-
-另有 `QUESTION_TYPES` 白名单与 `isLegalQuestionType()`（API 参数校验用）。
 
 ## `knowledge.ts` — 知识点记录
 

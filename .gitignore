@@ -23,3 +23,6 @@ data/.auth-secret
 # 系统
 .DS_Store
 Thumbs.db
+
+# 本地打出的 APK（调试包 / 签名包都不入库，发布走服务器发布中心）
+release/

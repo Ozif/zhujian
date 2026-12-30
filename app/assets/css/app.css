@@ -343,8 +343,10 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 .qz-verdict.no { color: var(--accent); }
 /* 错题标记 chip */
 .c-chip.qz-wrong-on { color: var(--accent); border-color: var(--accent); }
-/* 提交结果表 */
+/* 提交结果表。表格只有 4 列，却沿用了后台表格的 .adm-table（手机上有 34rem 的最小宽度，本该配 .adm-wrap 横向滚动），
+   弹窗里没有 .adm-wrap，表格就直接溢出弹窗（2026-12-28 做 App 时在 390 宽下实测：表格 544 > 弹窗内容区 333）。取消最小宽度让它按弹窗宽均分 4 列 */
 .qz-result { display: grid; gap: 12px; }
+.qz-result .adm-table { min-width: 0; }
 /* 答题页顶部进度行：只放当前题号与总题数（逐题答题卡已按需求去掉）；移动端另带题库名与设置齿轮。
    .qz-stat / .qz-bank 的字体样式来自设计稿 */
 .qz-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -352,6 +354,10 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 /* 背诵页移动端顶栏只有一个题库下拉，让它占满一行 */
 .qz-top > .qz-select { flex: 1; min-width: 0; }
 .qz-side-sheet { display: flex; flex-direction: column; gap: 14px; }
+/* 全局模式的紧凑卡：.qz-all 是网格，卡片（网格项）的默认最小宽度等于内容宽度，题干里不换行的长公式会把整列撑宽，
+   手机上整页能横向拖（2026-12-28 做 App 时在 390 宽下实测：文档宽 447 > 视口 375）。允许卡片收窄到容器宽，长公式在题干内部滚动 */
+.qz-all > * { min-width: 0; }
+.qz-mini .qz-stem, .qz-mini .qz-explain { min-width: 0; overflow-x: auto; }
 
 /* ===================== 背诵页：设计稿没有的补充 ===================== */
 .rc-para {

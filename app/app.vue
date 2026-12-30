@@ -6,9 +6,12 @@
 useGuofeng()
 // WebMCP：公开工具全站每页都挂；管理类工具凭本浏览器保存的 AI 密钥（不再用登录会话）按角色挂。
 // 服务端渲染与不支持 WebMCP 的浏览器里自动空转，见 useWebMcp.ts
-useWebMcpTools()
-// 读取本浏览器记住的 WebMCP 密钥（没记住过就什么都不做；服务端渲染时空转）
-useWebMcpKey().load()
+// App 里不挂（编译期常量，整段不进 App 产物）：WebView 不支持 WebMCP，也没有需要给 AI 用的后台接口
+if (!__APP_BUILD__) {
+  useWebMcpTools()
+  // 读取本浏览器记住的 WebMCP 密钥（没记住过就什么都不做；服务端渲染时空转）
+  useWebMcpKey().load()
+}
 </script>
 
 <template>

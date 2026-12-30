@@ -1,17 +1,74 @@
 // @description 竹简学习台 2.0 站点配置：SEO / sitemap / 预渲染 + 水墨主题属性 + better-sqlite3 原生模块外置
-// @see ../quiz-v2-目录树.md（结构真源）
+// @see ../quiz-v2-目录树.md（结构真源）、capacitor.config.ts（App 形态）
+// 同一仓库的两种构建（2026-12-29 App 改造）：
+//   - 网站（默认）：npm run build → SSR 全栈（server/ 接口 + SQLite + sitemap + 预渲染）
+//   - App（Capacitor）：npm run build:app → BUILD_TARGET=app，纯前端 SPA（无服务端），
+//     页面数据在运行时从「用户添加的服务器」拉取，产物 .output/public 即 Capacitor 的 webDir。
+//     不用第二份配置文件的原因：@nuxt/cli 的 -c 指定另一个配置时 nitro 会把配置文件路径当目录 mkdir（ENOTDIR），踩过。
 // 站内禁止收录的地址统一加这个响应头。页面里的 <meta name="robots" content="noindex"> 是第一道，这里兜底：
 // 没有 <meta> 的响应（接口返回的 JSON、重定向响应、CSR 应用壳）也带着 noindex，搜索引擎不会把它们当成可收录的页面
 const NOINDEX_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow' }
 // 图片的 7 天缓存头（2026-12-28 用户要求「各种图片全部上 7 天缓存」）。604800 秒 = 7 天。
 // 注意值本身就是一个 headers 对象，routeRules 里直接 `headers: IMAGE_CACHE_HEADERS` 传入
 const IMAGE_CACHE_HEADERS = { 'Cache-Control': 'public, max-age=604800' }
+// 是否 App 构建（npm run build:app 时由 cross-env 注入 BUILD_TARGET=app）
+const IS_APP_BUILD = process.env.BUILD_TARGET === 'app'
+
+// 【App 专属】首帧内联脚本 ①：把 requestIdleCallback 换成确定会触发的版本。
+// Nuxt 的 onNuxtReady（入场动效、学习页重取科目都挂在它上面）内部用的是空闲回调，Android WebView 在应用启动阶段
+// 经常迟迟不给空闲时机：Vue 挂载了，但带入场类的元素一直停在隐藏态，整页只剩纸纹（2026-12-30 第一个 APK 的白屏现象）。
+// Nuxt 在入口模块加载时就把全局的 requestIdleCallback 取成常量，所以这段必须在入口模块之前执行（内联脚本先于 module 脚本）
+const APP_IDLE_CALLBACK_SCRIPT = {
+  innerHTML:
+    '(function(){window.requestIdleCallback=function(cb){var s=Date.now();return setTimeout(function(){cb({didTimeout:false,timeRemaining:function(){return Math.max(0,50-(Date.now()-s))}})},1)};' +
+    'window.cancelIdleCallback=function(id){clearTimeout(id)}})()',
+}
+// 【App 专属】首帧内联脚本 ②：诊断面板 + 内容保险丝。
+//   脚本出错 / 脚本异常 → 顶部红条直接显示错误（手机上没法看控制台，用户截图就能定位）；
+//   4 秒后若入场元素还停在隐藏态，直接置为最终显示态——动效只是锦上添花，内容必须一定看得见
+const APP_DIAGNOSTIC_SCRIPT = {
+  innerHTML:
+    '(function(){function panel(t){var e=document.getElementById("zj-diag");if(!e){e=document.createElement("div");e.id="zj-diag";' +
+    'e.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;box-sizing:border-box;background:#b42318;color:#fff;font:12px/1.5 monospace;padding:8px 12px;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto";' +
+    '(document.body||document.documentElement).appendChild(e)}e.textContent=t;e.style.display="block"}' +
+    'window.addEventListener("error",function(e){panel("[脚本错误] "+(e.message||"")+(e.filename?" @"+e.filename.split("/").pop()+":"+e.lineno:""))},true);' +
+    'window.addEventListener("unhandledrejection",function(e){var r=e.reason;panel("[未处理异常] "+(r&&r.message?r.message:String(r)))});' +
+    'setTimeout(function(){var d=document.getElementById("zj-diag");if(d)d.style.display="none";' +
+    'var n=document.getElementById("__nuxt");if(!n||!n.children.length){panel("页面没有渲染出来：入口脚本没有执行（WebView 版本过低或资源加载失败）");return}' +
+    'var h=document.querySelectorAll(".c-reveal:not(.is-in),[data-words]:not(.is-in),.gf-ink-in:not(.is-in),.c-rule:not(.is-in),.gf-brush-rule.gf-draw:not(.is-in)");' +
+    'for(var i=0;i<h.length;i++)h[i].classList.add("is-in");' +
+    'var p=document.querySelectorAll(".hero-poem:not(.gf-poem)");for(var j=0;j<p.length;j++)p[j].classList.add("gf-poem","is-in");' +
+    'var s=document.querySelectorAll(".gf-seal-svg,.gf-stamp");for(var k=0;k<s.length;k++)s[k].classList.add("gf-stamp","is-in")},4000)})()'
+}
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
 
-  modules: ['@nuxtjs/sitemap'],
+  runtimeConfig: {
+    // App 跨域访问密钥：环境变量 NUXT_APP_KEY（server 侧私有，不进前端产物）。校验见 server/middleware/app-key.ts
+    appKey: '',
+  },
+
+  // App 构建关闭服务端渲染：Capacitor 的 WebView 加载静态 HTML，页面由 Vue 在设备上接管
+  ssr: !IS_APP_BUILD,
+
+  // 站点地图是给搜索引擎看的；App 里没有搜索引擎。App 构建清空模块
+  modules: IS_APP_BUILD ? [] : ['@nuxtjs/sitemap'],
+
+  vite: {
+    // 构建期常量：代码里用 `if (__APP_BUILD__)` 区分 App 与网站两种形态（类型声明在 app/types/app-build.d.ts）。
+    // 编译后是字面量 false / true，另一个分支会被整段消除，不会进到产物里
+    define: {
+      __APP_BUILD__: JSON.stringify(IS_APP_BUILD),
+    },
+    build: IS_APP_BUILD
+      ? {
+          // 手机 WebView 的版本不由我们控制，把新语法降一级（Chrome 94+ 可运行）；网站构建保持 Nuxt 默认（esnext）
+          target: 'es2022',
+        }
+      : {},
+  },
 
   site: {
     // 线上域名，与旧站一致。规范链接（canonical）、站点地图、分享卡片、结构化数据里的绝对地址都从这一个值取，
@@ -23,7 +80,7 @@ export default defineNuxtConfig({
     name: '竹简学习台',
   },
 
-  sitemap: {
+  sitemap: IS_APP_BUILD ? undefined : {
     // 后台页面与本地题库页不进站点地图：后台不对外收录；本地题库的内容只存在用户自己的浏览器里，对别人没有意义
     exclude: ['/admin', '/admin/**', '/quiz/local', '/recite/local', '/api/**'],
     // 科目页（/quiz/电力…、/recite/…、/knowledge/…）的地址来自数据库，由这个接口提供：有题库 / 有资料的科目才列进来
@@ -32,7 +89,18 @@ export default defineNuxtConfig({
     credits: false,
   },
 
-  routeRules: {
+  // App 里没有服务器端的 301 / 缓存头（静态托管），这几类网页专属页面在 App 里换成跳转：
+  //   知识点（App 不做，用户 2026-12-30 定）、管理后台与旧版「单份本地题库」虚拟路由（App 的题库都在本机，按科目管理，由 /app/banks 管）、
+  //   版本发布页（App 里不做，入口直接指向 GitHub；页面文件也已在下面的 hooks 里摘掉，这里是给旧书签 / 手输地址兜底）
+  routeRules: IS_APP_BUILD ? {
+    '/knowledge': { redirect: { to: '/hub', statusCode: 302 } },
+    '/knowledge/**': { redirect: { to: '/hub', statusCode: 302 } },
+    '/admin': { redirect: { to: '/', statusCode: 302 } },
+    '/admin/**': { redirect: { to: '/', statusCode: 302 } },
+    '/quiz/local': { redirect: { to: '/hub?mode=quiz', statusCode: 302 } },
+    '/recite/local': { redirect: { to: '/hub?mode=recite', statusCode: 302 } },
+    '/release': { redirect: { to: '/', statusCode: 302 } },
+  } : {
     // 旧站的三个功能页是 /quiz、/recite、/knowledge（科目在页面里选）；新站拆成了「学习页选科目 → 科目页」。
     // 搜索引擎里还存着旧地址，用 301 把它们送到新站对应的学习页，不要变成 404
     '/quiz': { redirect: { to: '/hub?mode=quiz', statusCode: 301 } },
@@ -57,6 +125,25 @@ export default defineNuxtConfig({
     '/favicon-96.png': { headers: IMAGE_CACHE_HEADERS },
     '/apple-touch-icon.png': { headers: IMAGE_CACHE_HEADERS },
     '/og-image.jpg': { headers: IMAGE_CACHE_HEADERS },
+    // App 专属的两个页面（题库管理 / 服务器管理）网站里没有：下面的 hooks 会把它们从路由表里摘掉（页面文件不进网站产物），
+    // 这里负责把直接访问这两个地址的人送回首页
+    '/app/**': { redirect: { to: '/', statusCode: 302 } },
+  },
+
+  hooks: {
+    // 两种构建各自不带对方专属的页面（路由表里摘掉后，页面文件就不会被打包，连带的依赖也不会进产物）：
+    //   网站构建不带 App 的题库管理 / 服务器管理两页；
+    //   App 构建不带版本发布页（App 里没有发布页，「GitHub」入口直接指向仓库，见 utils/app-nav.ts）
+    'pages:extend'(pages) {
+      for (let i = pages.length - 1; i >= 0; i--) {
+        const path = pages[i].path
+        if (IS_APP_BUILD) {
+          if (path === '/release') pages.splice(i, 1)
+        } else {
+          if (path.startsWith('/app/')) pages.splice(i, 1)
+        }
+      }
+    },
   },
 
   app: {
@@ -94,6 +181,8 @@ export default defineNuxtConfig({
             '(function(){var d=document.documentElement;d.classList.add("js");' +
             'try{d.setAttribute("data-mode",localStorage.getItem("c-mode")==="dark"?"dark":"light")}catch(e){d.setAttribute("data-mode","light")}})()',
         },
+        // 以下两段只在 App 构建里加（网站不追加任何脚本）。必须排在入口模块之前：Nuxt 在模块加载时就把 requestIdleCallback 取成了常量
+        ...(IS_APP_BUILD ? [APP_IDLE_CALLBACK_SCRIPT, APP_DIAGNOSTIC_SCRIPT] : []),
       ],
     },
   },
@@ -120,8 +209,9 @@ export default defineNuxtConfig({
     // Nitro 没有「静态目录排除某个文件」的专门选项，但这份 ignore 列表会同时作用于 public/ 的拷贝
     ignore: ['**/README.md'],
     // FR-6：公开页预渲染；科目路由在科目确认后由 sitemap 模块补充。
-    // 注意：预渲染页里的数据是构建那一刻的快照——学习页因此在水合结束后会重取一次科目（app/pages/hub.vue）
-    prerender: {
+    // 注意：预渲染页里的数据是构建那一刻的快照——学习页因此在水合结束后会重取一次科目（app/pages/hub.vue）。
+    // App 构建不做预渲染：页面数据全部运行时拉取，构建期快照没有意义（ssr:false 下 generate 只产 SPA 壳）
+    prerender: IS_APP_BUILD ? {} : {
       routes: ['/hub'],
     },
   },

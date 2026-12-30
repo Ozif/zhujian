@@ -34,10 +34,10 @@
 │                  server/api/banks/index.get.ts → GET /api/banks    │
 │    api/            30 个接口：参数校验 + 权限 + 编排 + 审计 + 状态码  │
 │    routes/         不在 /api 下的路由：/.well-known/webmcp 清单      │
-│    utils/          数据层：索引库 / 文件读写 / 同步索引 / 题库校验 /  │
-│                    登录 / 审计 / 科目种子 / WebMCP 清单               │
+│    utils/          数据层：索引库 / 文件读写 / 同步索引 / 登录 /   │
+│                    科目种子 / WebMCP 清单                          │
 │                                                                    │
-│  shared/       前后端共用：WebMCP 的 19 个工具定义（单一真源）        │
+│  shared/       前后端共用：WebMCP 的 19 个工具定义、题库结构校验器 │
 │                                                                    │
 │  data/         运行时数据：题库 JSON · 知识点 PDF · 安装包 ·          │
 │                index.db（索引）· .auth-secret（会话密钥）            │
@@ -49,25 +49,28 @@
                 .well-known/webmcp.md（给 AI 代理的说明书）
 ```
 
+> 图里没画的 **App 相关部分**：`app/plugins/`（App 启动）、`app/components/app/`、`app/pages/app/`、`server/middleware/`（跨域密钥），以及根目录的 `capacitor.config.ts` 与 `android/`（Android 工程）。它们只在 Android App 的构建（`npm run build:app`）里起作用，网站构建不带这些页面；详见根目录 [README.md](README.md#app-形态capacitor) 的「App 形态」。
+
 ## 二、目录速查
 
 | 位置 | 管什么 | 详细文档 |
 |---|---|---|
-| `app/pages/` | 8 个页面文件 = 全部路由 | [app/pages/README.md](app/pages/README.md) |
-| `app/components/` | 24 个组件 | [app/components/README.md](app/components/README.md) |
-| `app/composables/` | 10 个可组合函数（页面的逻辑都在这） | [app/composables/README.md](app/composables/README.md) |
+| `app/pages/` | 10 个页面文件 = 全部路由（8 个网站的 + 2 个仅 App 的） | [app/pages/README.md](app/pages/README.md) |
+| `app/components/` | 29 个组件（其中 1 个仅 App） | [app/components/README.md](app/components/README.md) |
+| `app/composables/` | 15 个可组合函数（页面的逻辑都在这；其中 4 个仅 App） | [app/composables/README.md](app/composables/README.md) |
 | `app/layouts/` | 2 个布局 | [app/layouts/README.md](app/layouts/README.md) |
 | `app/assets/css/` | 4 个样式文件 | [app/assets/README.md](app/assets/README.md) |
-| `app/middleware/`、`app/utils/`、`app/app.vue` | 路由守卫、文本处理、根组件 | [app/README.md](app/README.md) |
-| `server/api/` | 30 个接口 | [server/api/README.md](server/api/README.md) |
-| `server/routes/`、`server/utils/` | 2 个 `.well-known` 路由、10 个数据层文件 | [server/README.md](server/README.md)、[server/utils/README.md](server/utils/README.md) |
-| `shared/` | 前后端共用的 WebMCP 工具定义 | [shared/README.md](shared/README.md) |
-| `scripts/` | 3 个脚本 | [scripts/README.md](scripts/README.md) |
+| `app/middleware/`、`app/plugins/`、`app/utils/`、`app/app.vue` | 路由守卫、App 启动、文本处理 + App 的导航配置与本地存储、根组件 | [app/README.md](app/README.md) |
+| `server/api/` | 41 个接口 | [server/api/README.md](server/api/README.md) |
+| `server/routes/`、`server/middleware/`、`server/utils/` | 2 个 `.well-known` 路由、App 跨域密钥、11 个数据层文件 | [server/README.md](server/README.md)、[server/utils/README.md](server/utils/README.md) |
+| `shared/` | 前后端共用的 WebMCP 工具定义与题库结构校验器（`validateBankPayload`） | [shared/README.md](shared/README.md) |
+| `scripts/` | 5 个脚本 + `brand/` | [scripts/README.md](scripts/README.md) |
 | `data/` | 运行时数据与目录约定、题库 JSON 格式 | [data/README.md](data/README.md) |
 | `public/` | 静态资源、`.well-known/webmcp.md` 说明书 | [public/README.md](public/README.md) |
-| 根目录 | `nuxt.config.ts`、`package.json` 等 | [README.md](README.md) |
+| `android/` + 根目录 `capacitor.config.ts` | App 的 Android 工程与打包参数（出 APK 用） | [README.md](README.md#app-形态capacitor) |
+| 根目录 | `nuxt.config.ts`（网站 / App 两种构建共用）、`package.json` 等 | [README.md](README.md) |
 
-## 三、七条主要链路（从网址到文件）
+## 三、八条主要链路（从网址到文件）
 
 看链路时记住一个原则：**页面只负责「取数据 + 摆组件」，逻辑在 composables，跨模块的串联在页面里完成**（比如「先查题库 → 再建答题会话 → 交给题卡显示」是 `quiz/[subject].vue` 串起来的）。
 
@@ -84,7 +87,7 @@
 登录提交：`app/pages/admin/login.vue` → `POST /api/admin/login` → 签发 cookie `zj_admin` → 跳 `/admin`。
 
 **④ 上传题库**
-`app/components/admin/BankManager.vue` → `AdminBankEditor.vue` → `POST /api/banks`（`server/api/banks/index.post.ts`）→ `validateBankPayload()`（`server/utils/validate.ts`）→ `writeBankJson()`（`server/utils/bank.ts`，落到 `data/quiz/` 或 `data/recite/`）→ 写 `banks` 表 → `writeAudit('upload_bank')`。
+`app/components/admin/BankManager.vue` → `AdminBankEditor.vue` → `POST /api/banks`（`server/api/banks/index.post.ts`）→ `validateBankPayload()`（`shared/utils/bank-validate.ts`）→ `writeBankJson()`（`server/utils/bank.ts`，落到 `data/quiz/` 或 `data/recite/`）→ 写 `banks` 表 → `writeAudit('upload_bank')`。
 
 **⑤ 本地题库（数据不进服务器）**
 `app/components/hub/LocalBankCard.vue` → `app/components/LocalBankModal.vue`（选文件 / 粘贴 JSON）→ `POST /api/local-bank/validate`（只把文本发来校验，不落盘）→ `useLocalBank().importBank()`（`app/composables/useLocalBank.ts`，写入浏览器 localStorage）→ 进入 `/quiz/local` 或 `/recite/local`（虚拟路由，两个 `[subject].vue` 里对 `local` 有特判）。
@@ -98,6 +101,9 @@
 - **没有浏览器的代理**：带后台「密钥」页签生成的密钥（`Authorization: Bearer sk-…`）直接调同一个接口 → `requireAuth()` 没有会话时走 `requireApiKey()`（`server/utils/auth.ts`）→ 以密钥创建者身份生效。现在生成的密钥都是读写的；库里以前生成的只读密钥仍只能 GET。
 - **怎么知道有哪些工具**：`public/.well-known/webmcp.md`（给代理读的说明书）+ `server/routes/.well-known/webmcp.get.ts`（机器可读清单，由 `server/utils/webmcp-manifest.ts` 从 `shared/` 生成）。
 - **改完怎么验**：`scripts/check-webmcp.ts`。
+
+**⑧ App：导入题库到本机**（仅 App 构建，全程在客户端；入口只有题库管理页 `/app/banks`，学习页不放入口卡）
+`app/pages/app/banks.vue`（题库管理页：先列科目，点进科目才看题库）→ `app/components/app/ImportBanksModal.vue`（选来源：从服务器 / 本地文件 / 粘贴 JSON → 选类型：答题 / 背诵 → 服务器来源先列科目，「整科下载」直接在本机建同名科目并下载该科当前类型下的所有题库，或点进科目勾选题库再选放到哪个科目；本地文件 / 粘贴 JSON 解析后用 `validateBankPayload()`（`shared/utils/bank-validate.ts`）在本机校验结构，不请求服务器 → 导入）→ `useAppLibrary()` 的 `importFromServer()`（服务器来源）或 `importLocal()`（本地文件 / 粘贴）（`app/composables/useAppLibrary.ts`）。服务器来源每套题库一次跨域请求 `appFetch(server, '/api/banks/{id}')`（`app/composables/useAppServers.ts`，带 `Authorization: Bearer <NUXT_APP_KEY>`）→ `server/middleware/app-key.ts` 校验密钥 → `server/api/banks/[id].get.ts` 读正文 → 题图逐张下载 → `app/utils/app-storage.ts` 写进 App 私有目录（`banks/<题库id>` 与 `banks/<题库id>-assets/`）→ 更新索引 `banks/index.json`；本地来源不联网，直接写文件与索引。之后做题不再联网：答题 / 背诵页走 `useBanks.ts` 的 `loadBankContent(id)` → `readBank(id)` 读本机文件。首页公告同理，是每台服务器各自的 `GET /api/notices` 合并出来的（`app/composables/useNotices.ts`）。
 
 ## 四、出 bug 了去哪找
 
@@ -183,6 +189,23 @@
 | 文件下载失败 / 很慢 | `server/api/knowledge/download/[id].get.ts`、`server/api/releases/download/[...path].get.ts`；线上还要看 nginx 的缓冲配置 |
 | 后台「同步索引」没效果 | `server/utils/sync.ts`；看返回的 `errors` 列表（科目识别不出、不是合法 JSON） |
 
+### App（Android App）
+
+先在电脑上用 `npm run preview:app` 复现（根 README「不装手机，先在电脑上验 App」）：能复现的问题不必每次都装手机；只有依赖原生壳的那几样（文件落盘、图片、状态栏 / 启动屏、系统浏览器、返回键）必须上真机。
+
+| 现象 | 先看哪里 |
+|---|---|
+| App 打开只有纸张背景，没有内容 | 左下角有没有红色的错误面板 `#zj-diag`——有就是页面渲染出错，面板上写着原因。已知的一种：调了 `useSiteConfig()`（App 构建没有 sitemap 模块，这个函数不存在）；`usePageSeo` 已在 App 下提前返回，新写的代码不要再调它。没有面板、但内容一直不出现（透明）：`onNuxtReady` 没触发（WebView 里 `requestIdleCallback` 常常不来）。兜底是 `nuxt.config.ts` head 里的两段内联脚本（把 `requestIdleCallback` 换成 `setTimeout`、4 秒后强制入场），确认它们排在入口模块之前 |
+| 「服务器」页测试连接失败 | 提示「连接失败」= 网络层：域名写错、断网，或服务器没带 CORS 头（**没部署这一版代码的服务器就会这样**）。提示「App 密钥无效」= 服务器回了 401：密钥不对，或服务器根本没配 `NUXT_APP_KEY`——看服务器日志有没有 `[app-key] … 没有配置`。规则在 `server/middleware/app-key.ts` |
+| 导入题库失败 / 卡在某一套 | `app/composables/useAppLibrary.ts` 的 `importFromServer()`（服务器来源）：先跨域拉正文，再逐张下图，哪一步失败都写进结果弹窗的失败清单。「题图下载失败」多半是图片接口跨域被拦或超时。本地文件 / 粘贴 JSON 走 `importLocal()`，不联网；解析或结构校验的错误列在弹窗里对应那一项下面（校验器 `shared/utils/bank-validate.ts`）。电脑预览里报「存储空间不足」是 localStorage 的 5MB 限制，属正常，换手机 |
+| 新建科目 / 导入报「写入本机文件失败：…」 | 提示后面带着插件给的原因和错误码（真机上看不了控制台，只能靠它）。`OS-PLUG-FILE-0011 Missing parent directory` = 写文件时父目录不存在：`app/utils/app-storage.ts` 的 `writeText` / `writeBinary` 必须带 `recursive: true`（插件默认 false，2026-12-30 真机踩过）。`OS-PLUG-FILE-0007 … user denied permission` 才是权限问题——`Directory.Data` 不需要权限，出现它说明有人把目录改成了公共目录。**不是权限问题就别去申请权限**。报错之后列表里不该出现没存上的东西：改索引都走 `commit()`，写失败会回滚；若没回滚，查是不是绕过 `commit()` 直接改了 `library.value` |
+| 导入后学习页没有这个科目 | App 的学习页科目 = 本机科目列表（`useSubjects.ts` 的 App 分支读 `useAppLibrary` 的 `library.folders`），且只显示当前类型下有题库的科目；刚导入完就该出现，没有的话先看是不是切在另一个 Tab（答题 / 背诵），再看 `banks/index.json` 里这条题库的 `subjectId` 对不对得上科目 |
+| 答题页提示「题库文件不存在」 | 界面的列表来自索引、正文来自 `banks/<题库id>` 文件：索引有、文件没有就会这样。`deleteBank` / `deleteSubject` 都是「先把索引写成功、再删文件」，正常不会留下这种半截状态，出现了一致性问题多半是文件被外部动过 |
+| 公告是空的 / 少了某台服务器的 | `useNotices.ts` 的 App 分支：每台服务器各拉各的，连不上的那台这次就不出现；一台服务器都没添加时自然是空的 |
+| 点 GitHub 外链没反应 / 在 App 里跳走了 | App 里外链必须带 `target="_blank"`（或 `rel="external"`），由 `app/plugins/app-init.client.ts` 拦截后交给系统浏览器。App 没有版本发布页，入口在页脚与首页「更多」（`app/utils/app-nav.ts` 的 `APP_REPO_URL`） |
+| 题库里带图片的题不显示图 | 导入时题图写进了 `banks/<题库id>-assets/`，正文里的路径是 `Capacitor.convertFileSrc()` 换过的地址（`app/utils/app-storage.ts` 的 `writeBinary`）；第三方图床的完整 `http(s)://` 地址原样保留，要联网才看得到 |
+| 网站里打开 `/app/banks` 被送回首页 | 本来就该这样：网站构建不带这两页（`nuxt.config.ts` 的 `pages:extend` 把 `/app/*` 从路由表里摘掉了，`routeRules` 再 302 回首页）。只有 `npm run build:app` 的产物里有这两个页面 |
+
 ### 后台行为
 
 | 现象 | 先看哪里 |
@@ -190,7 +213,7 @@
 | 后台页是 CSR 还是 SSR | **CSR**：`nuxt.config.ts` 的 routeRules 给 `/admin`、`/admin/**` 设了 `ssr:false`（2026-12-28 用户要求「除了管理员后台其他的都上服务端渲染」，与旧站一致）；前台其余页面全部服务端渲染 |
 | 不登录也能进后台 / 登录了还被踢回登录页 | 后台是 CSR，守卫在客户端跑：`app/middleware/admin-auth.ts`、`admin-guest.ts` → `app/composables/useAdmin.ts` → `server/api/admin/me.get.ts`（未登录回 **204**，前端拿到的是 `undefined` 不是 `null`）。服务端不再 302，页面壳是公开的、靠 `X-Robots-Tag` 不被收录 |
 | 刷新后台页面丢失登录 | `useAdmin.ts` 里必须用 `useRequestFetch()`，全局 `$fetch` 在服务端不转发 cookie |
-| 上传题库报错文案 | `server/utils/validate.ts`（逐条中文错误）→ `server/api/banks/index.post.ts` |
+| 上传题库报错文案 | `shared/utils/bank-validate.ts`（逐条中文错误）→ `server/api/banks/index.post.ts` |
 | 某个页签不显示 | `app/components/admin/AdminShell.vue`（发布、用户两个页签仅超管可见） |
 | 审计里少了记录 | `server/utils/audit.ts` 的 `writeAudit()`；对应写接口有没有调用它 |
 | 密钥页只看到自己创建的密钥，看不到别人的 | **本来就该这样**：`server/api/keys/index.get.ts` 按创建者过滤（普通管理员只拿自己的，超管拿全部）；超管列表的「所属」列在 `app/components/admin/KeyManager.vue` |
@@ -221,6 +244,7 @@
 12. **WebMCP 的工具定义只有一份**：`shared/utils/webmcp-tools.ts`。改它 → 清单自动跟着变，说明书 `public/.well-known/webmcp.md` 手动同步 → 跑 `npm run check:webmcp`。
 13. **给老表加列要写两处**：`server/utils/db.ts` 的 `DDL`（新库）+ `COLUMN_MIGRATIONS`（已有库启动时补列）。
 14. **身份校验失败用 `AuthError`**：接口里统一 `auth instanceof AuthError` → `createError({ statusCode: auth.statusCode, statusMessage })`，不自己判 401 / 403。
+15. **同一套代码两种构建（网站 / Android App），用 `__APP_BUILD__` 区分**：模板里不能直接写它（先 `const isApp = __APP_BUILD__`）；挂在两种构建都有的页面（如学习页）上的 App 专属组件用 `defineAsyncComponent` 挂，**条件里要直接写 `__APP_BUILD__`**（写成 `isApp ? …` 的话动态 `import` 消不掉，网站产物里会留下惰性 chunk；`pages/app/*` 只在 App 构建里有，里面直接 import 即可，现在唯一的 App 专属组件 `ImportBanksModal` 就是这样用的）；App 专属的共享状态用模块级 `ref`，不用 `useState`；App 构建里没有 `useSiteConfig()`。改取数逻辑时问一句「App 那条分支要不要跟着改」。
 
 ## 六、常用命令
 
@@ -233,6 +257,8 @@ npm run build && node .output/server/index.mjs   # 生产构建并启动
 node scripts/gen-design-css.mjs                  # 设计稿改了之后重新生成 design.css 与图标组件
 npm run check:webmcp                             # WebMCP 自检（站点要先启动）：工具定义 / 说明书 / 挂载卸载 / 接口绑定 / 密钥鉴权
 npm run check:seo                                # SEO 自检（站点要先启动，只读）：robots / 站点地图 / 逐页标题描述 canonical OG 结构化数据 / 不收录页面 / 旧地址 301 / 图标与分享图
+npm run build:app                                # App 构建（纯 SPA）→ .output/public/；接着 npm run cap:sync 同步进 android/ 才能出 APK
+npm run preview:app                              # 在电脑浏览器里预览 App 构建（默认 3222；接口走真实跨域，要另起一个网站服务）
 ```
 
 局域网验收 / 生产启动的细节见根目录 [README.md](README.md#本地启动与局域网访问)。

@@ -13,6 +13,11 @@ usePageSeo({
 
 // 赞赏弹窗是共享状态（RewardModal 挂在 app.vue），页脚与两套 hero 里的入口打开的都是它
 const rewardOpen = useState('reward-open', () => false)
+// App 形态（编译期常量）：知识点与网页后台不进 App，入口换成「题库」（按科目管理本机题库、从服务器 / 本地文件 / 粘贴 JSON 导入）与「服务器」；
+//   版本发布页也不进 App（用户 2026-12-30 定），原入口直接指向 GitHub 仓库（APP_REPO_URL）；见 utils/app-nav.ts
+const isApp = __APP_BUILD__
+// App 「GitHub」入口指向的仓库地址（见 utils/app-nav.ts）
+const repoUrl = APP_REPO_URL
 </script>
 
 <template>
@@ -25,14 +30,15 @@ const rewardOpen = useState('reward-open', () => false)
         <div class="hero-veil" aria-hidden="true" />
         <div class="c-wrap c-split" data-ratio="wide">
           <div>
-            <p class="c-micro">题库 · 背诵 · 知识点</p>
+            <p class="c-micro">{{ isApp ? '题库 · 背诵' : '题库 · 背诵 · 知识点' }}</p>
             <h1 class="c-display" data-words aria-label="竹简学习台">竹简|学习台</h1>
             <p class="c-lead">把一套套题库，写成可以慢慢翻阅的竹简。</p>
             <HomeNotice />
             <button class="reward-link" type="button" @click="rewardOpen = true">喜欢的可以赞赏一下</button>
             <div class="c-row" style="margin-top:var(--gap)">
               <NuxtLink class="c-btn c-btn-primary" to="/hub?mode=quiz">开始答题</NuxtLink>
-              <NuxtLink class="c-btn c-btn-line" to="/admin" rel="nofollow">进入后台</NuxtLink>
+              <NuxtLink v-if="isApp" class="c-btn c-btn-line" to="/app/banks">题库管理</NuxtLink>
+              <NuxtLink v-else class="c-btn c-btn-line" to="/admin" rel="nofollow">进入后台</NuxtLink>
             </div>
           </div>
           <div class="hero-side">
@@ -49,7 +55,7 @@ const rewardOpen = useState('reward-open', () => false)
           <div class="gf-chapter">
             <span class="gf-seal" data-kind="zhu" style="--size:40px">壹</span>
             <h2 class="c-h1">三大入口</h2>
-            <p class="c-muted">答题 · 背诵 · 知识点，一屏一事。</p>
+            <p class="c-muted">{{ isApp ? '答题 · 背诵 · 题库，一屏一事。' : '答题 · 背诵 · 知识点，一屏一事。' }}</p>
           </div>
           <div class="c-grid-3 c-reveal">
             <NuxtLink class="c-card entry-card" to="/hub?mode=quiz">
@@ -62,7 +68,12 @@ const rewardOpen = useState('reward-open', () => false)
               <h3 class="c-h3">背诵</h3>
               <p class="c-body c-muted">遮住答案默背，按记忆曲线复习。</p>
             </NuxtLink>
-            <NuxtLink class="c-card entry-card" to="/hub?mode=knowledge">
+            <NuxtLink v-if="isApp" class="c-card entry-card" to="/app/banks">
+              <svg class="c-icon" aria-hidden="true"><use href="#i-upload" /></svg>
+              <h3 class="c-h3">题库</h3>
+              <p class="c-body c-muted">按科目管理本机题库，可从服务器、本地文件或粘贴的 JSON 导入。</p>
+            </NuxtLink>
+            <NuxtLink v-else class="c-card entry-card" to="/hub?mode=knowledge">
               <svg class="c-icon" aria-hidden="true"><use href="#i-mountain" /></svg>
               <h3 class="c-h3">知识点</h3>
               <p class="c-body c-muted">按章节梳理考点，错题自动归档。</p>
@@ -71,10 +82,17 @@ const rewardOpen = useState('reward-open', () => false)
           <div class="more-block" style="margin-top:48px">
             <p class="c-micro c-muted">更多</p>
             <div class="c-row">
-              <NuxtLink class="c-btn c-btn-line" to="/admin" rel="nofollow">
+              <NuxtLink v-if="isApp" class="c-btn c-btn-line" to="/app/servers">
+                <svg class="c-icon" aria-hidden="true"><use href="#i-code" /></svg>服务器管理
+              </NuxtLink>
+              <NuxtLink v-else class="c-btn c-btn-line" to="/admin" rel="nofollow">
                 <svg class="c-icon" aria-hidden="true"><use href="#i-code" /></svg>管理后台
               </NuxtLink>
-              <NuxtLink class="c-btn c-btn-line" to="/release">
+              <!-- App 里没有版本发布页（之后仓库要开源）：这个入口直接指向 GitHub，由启动插件交给系统浏览器打开 -->
+              <a v-if="isApp" class="c-btn c-btn-line" :href="repoUrl" target="_blank" rel="noopener">
+                <svg class="c-icon" aria-hidden="true"><use href="#i-globe" /></svg>GitHub
+              </a>
+              <NuxtLink v-else class="c-btn c-btn-line" to="/release">
                 <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>版本发布
               </NuxtLink>
             </div>
@@ -92,7 +110,7 @@ const rewardOpen = useState('reward-open', () => false)
         <div class="hero-bg" aria-hidden="true" />
         <div class="hero-veil" aria-hidden="true" />
         <div class="hero-in">
-          <p class="c-micro">题库 · 背诵 · 知识点</p>
+          <p class="c-micro">{{ isApp ? '题库 · 背诵' : '题库 · 背诵 · 知识点' }}</p>
           <h1 class="c-display" data-words aria-label="竹简学习台">竹简|学习台</h1>
           <p class="c-body c-muted">把一套套题库，写成可以慢慢翻阅的竹简。</p>
           <HomeNotice />
@@ -108,7 +126,7 @@ const rewardOpen = useState('reward-open', () => false)
       <div class="gf-chapter" style="margin-top:40px">
         <span class="gf-seal" data-kind="zhu" style="--size:40px">壹</span>
         <h2 class="c-h1">三大入口</h2>
-        <p class="c-muted">答题 · 背诵 · 知识点，一屏一事。</p>
+        <p class="c-muted">{{ isApp ? '答题 · 背诵 · 题库，一屏一事。' : '答题 · 背诵 · 知识点，一屏一事。' }}</p>
       </div>
       <div class="c-stack c-reveal" style="--gap:12px;margin-top:16px">
         <NuxtLink class="c-card entry-card" to="/hub?mode=quiz">
@@ -121,7 +139,12 @@ const rewardOpen = useState('reward-open', () => false)
           <h3 class="c-h3">背诵</h3>
           <p class="c-body c-muted">遮住答案默背，按记忆曲线复习。</p>
         </NuxtLink>
-        <NuxtLink class="c-card entry-card" to="/hub?mode=knowledge">
+        <NuxtLink v-if="isApp" class="c-card entry-card" to="/app/banks">
+          <svg class="c-icon" aria-hidden="true"><use href="#i-upload" /></svg>
+          <h3 class="c-h3">题库</h3>
+          <p class="c-body c-muted">按科目管理本机题库，可从服务器、本地文件或粘贴的 JSON 导入。</p>
+        </NuxtLink>
+        <NuxtLink v-else class="c-card entry-card" to="/hub?mode=knowledge">
           <svg class="c-icon" aria-hidden="true"><use href="#i-mountain" /></svg>
           <h3 class="c-h3">知识点</h3>
           <p class="c-body c-muted">按章节梳理考点，错题自动归档。</p>
@@ -130,10 +153,16 @@ const rewardOpen = useState('reward-open', () => false)
       <div class="more-block">
         <p class="c-micro c-muted">更多</p>
         <div class="c-row" style="--gap:10px">
-          <NuxtLink class="c-btn c-btn-line" to="/admin" rel="nofollow" style="flex:1;min-height:44px">
+          <NuxtLink v-if="isApp" class="c-btn c-btn-line" to="/app/servers" style="flex:1;min-height:44px">
+            <svg class="c-icon" aria-hidden="true"><use href="#i-code" /></svg>服务器管理
+          </NuxtLink>
+          <NuxtLink v-else class="c-btn c-btn-line" to="/admin" rel="nofollow" style="flex:1;min-height:44px">
             <svg class="c-icon" aria-hidden="true"><use href="#i-code" /></svg>管理后台
           </NuxtLink>
-          <NuxtLink class="c-btn c-btn-line" to="/release" style="flex:1;min-height:44px">
+          <a v-if="isApp" class="c-btn c-btn-line" :href="repoUrl" target="_blank" rel="noopener" style="flex:1;min-height:44px">
+            <svg class="c-icon" aria-hidden="true"><use href="#i-globe" /></svg>GitHub
+          </a>
+          <NuxtLink v-else class="c-btn c-btn-line" to="/release" style="flex:1;min-height:44px">
             <svg class="c-icon" aria-hidden="true"><use href="#i-download" /></svg>版本发布
           </NuxtLink>
         </div>

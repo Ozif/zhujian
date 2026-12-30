@@ -1,6 +1,6 @@
 # scripts/ — 开发期脚本
 
-> 这里的脚本**不参与站点运行**，只在几种时候手动执行：第一次建库 / 从旧站搬数据（`migrate.ts`），设计稿改了之后重新生成样式（`gen-design-css.mjs`），改了 WebMCP 之后做自检（`check-webmcp.ts`），改了页面 SEO 之后做自检（`check-seo.ts`）。总览见根目录 [`MAP.md`](../MAP.md)。
+> 这里的脚本**不参与站点运行**，只在几种时候手动执行：第一次建库 / 从旧站搬数据（`migrate.ts`），设计稿改了之后重新生成样式（`gen-design-css.mjs`），改了 WebMCP 之后做自检（`check-webmcp.ts`），改了页面 SEO 之后做自检（`check-seo.ts`），在电脑浏览器里预览 Android App 的构建（`preview-app.cjs`），要换 Android App 的图标或启动画面时重新生成（`make-app-icons.py`）。总览见根目录 [`MAP.md`](../MAP.md)。
 
 | 文件 | 什么时候跑 | 一句话 |
 |---|---|---|
@@ -8,6 +8,8 @@
 | `gen-design-css.mjs` | 两份设计稿的 `index.html` 有改动时 | 把设计稿里的内联样式与图标 svg 生成到项目里 |
 | `check-webmcp.ts` | 改了 WebMCP 工具定义 / 说明书 / 鉴权之后 | 对着正在运行的站点自动验证 WebMCP 的五个环节 |
 | `check-seo.ts` | 改了页面标题 / 描述 / `usePageSeo` / 站点地图 / robots / 图标之后，或上线前 | 对着正在运行的站点抓每个页面的服务端渲染 HTML，核对 SEO 的六个环节 |
+| `preview-app.cjs` | 改了 App 的页面 / 导入 / 题库管理之后 | 把 App 构建产物当静态站点托管，在电脑浏览器里验 App 页面（接口走真实跨域） |
+| `make-app-icons.py` | 要换 Android App 的图标或启动画面时 | 用 Pillow 画出 App 的全套启动器图标（传统 / 圆形 / 自适应前景层）与启动画面，覆盖写回 `android/app/src/main/res/`（Python 经 uv 运行，不参与构建与运行） |
 | `brand/` | 要换网站图标或分享卡片图时 | 图标与分享图的源页面（两个 HTML）+ 把 PNG 包成 ico 的小脚本 |
 
 ---
@@ -120,6 +122,46 @@ BASE_URL=http://127.0.0.1:3000 npm run check:seo
 | ⑦ 图片缓存（7 天） | `public/` 下的全部图片与图标（`/img/**`、favicon 四件、og-image）响应头带 `Cache-Control: max-age=604800`。题图接口 `/api/media/**` 的缓存头在 handler 里，脚本不造测试文件、核对不到它 |
 
 **它验不到的**：搜索引擎实际执行 JS 之后看到的内容（比如学习页切到「背诵」模式后的标题）、结构化数据能否拿到富媒体结果（要上线后用 Google 的「富媒体搜索结果测试」和 Schema.org 验证器看真实网址）、Core Web Vitals（用 Lighthouse / PageSpeed Insights 测）。2026-12-28 用 Lighthouse 12 对首页、学习页、答题页、背诵页、知识点页、发布页跑 SEO 类别，手机模拟全部 100 分，首页桌面版也是 100。
+
+---
+
+## preview-app.cjs — App 构建的本地预览
+
+```bash
+npm run build:app
+npm run preview:app                 # 默认 http://127.0.0.1:3222；npm run preview:app -- 3223 换端口
+```
+
+把 `.output/public`（App 构建产物）当静态站点托管，找不到的路径回退到 `index.html`——模拟 Capacitor 的 WebView 本地服务器，**不装手机就能在电脑浏览器里验 App 的页面**。配合一个网站服务一起用（完整流程见根 README「不装手机，先在电脑上验 App」）：在 App 的「服务器」页填网站服务的地址和 `NUXT_APP_KEY`，就能走通「添加服务器 → 导入题库 → 答题」。
+
+- **接口请求是真实跨域**（预览在 3222，网站在别的端口），所以能验到 `server/middleware/app-key.ts`。预览服务故意**不代理 `/api`**：代理了就成同源了，测不到跨域这条路。
+- **存储层会降级**：预览里检测不到原生壳，`app/utils/app-storage.ts` 自动改用 localStorage 模拟（前缀 `zhujian.appfs:`）。逻辑一致，但仍是 5MB 配额，别在预览里导很大的题库。
+- **验不到的**只有依赖原生壳的那几样：文件落盘、图片显示、状态栏 / 启动屏、系统浏览器、返回键——那些得上真机。
+
+---
+
+## make-app-icons.py — App 图标与启动画面
+
+```bash
+# 在仓库根目录执行；只在本机画图，不需要启动站点
+uv run --no-project --with pillow python scripts/make-app-icons.py
+```
+
+生成 Android App 的全套启动器图标与启动画面，**全部覆盖写到 `android/app/src/main/res/`**（都是生成物，**不要手改**，改了下次生成就没了）。风格沿用 uni-app 版 App 的图标——纸色渐变底 + 朱红圆角方印 + 白色楷体字，那一版印的是「简」，2026-12-30 用户要求换成「竹」、其余保持差不多；颜色和比例都是从旧版 192×192 图上量出来的。
+
+| 产物 | 位置（都在 `android/app/src/main/res/` 下） | 规格 |
+|---|---|---|
+| 传统图标 | `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | 48dp；纸色渐变铺满，印章占 72% |
+| 圆形图标 | 同上五个目录里的 `ic_launcher_round.png` | 同尺寸；圆形纸底，印章占 60%，四角落在圆内 |
+| 自适应图标前景层 | 同上五个目录里的 `ic_launcher_foreground.png` | 108dp 画布、透明底；印章边长 52dp = 系统保留的 72dp 可见区的 72%，圆角 24%——圆形 / 圆角方形遮罩下都不被裁 |
+| 启动画面 | `drawable-land-{密度}/splash.png` 与 `drawable-port-{密度}/splash.png`（横竖屏各五个密度）+ `drawable/splash.png` | 纸色渐变铺满 + 居中印章（短边的 30%）；不分横竖屏的那份是横屏尺寸 |
+| 自适应图标背景色 | `values/ic_launcher_background.xml` | 纯色 `#F3EBDC`（纸色渐变的中间色），前景层的透明处露出它 |
+
+- **为什么是 Python**（这里的其它脚本是 Node）：要画图，用 Pillow 最省事，而且旧版 uni-app 的图标也是这么生成的。它只在换图标时手动跑，**不参与构建和运行**。
+- **只用 uv**：`--with pillow` 让 Pillow 临时装进 uv 的缓存，不碰全局环境（仓库里不需要放 Python 依赖清单）。
+- **改字 / 改色**：只动脚本顶部「参数」一节（字与字体、颜色、印章占比、圆角比例、启动画面占比），重跑一遍就全覆盖。字体是 Windows 自带的华文楷体 `C:\Windows\Fonts\STKAITI.TTF`（与旧版同一款），**路径只在这台机器上有效**，换机器要先改。
+- **先按 4 倍画再缩小**：圆角和笔画边缘才平滑。
+- `cap add android` 留下的两个默认矢量资源（`drawable/ic_launcher_background.xml`、`drawable-v24/ic_launcher_foreground.xml`）已删除——没有被引用。`mipmap-anydpi-v26/ic_launcher.xml` 与 `ic_launcher_round.xml` 不用改，它们本来就引用 `@mipmap/ic_launcher_foreground` + `@color/ic_launcher_background`。
 
 ---
 

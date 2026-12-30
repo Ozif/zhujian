@@ -4,7 +4,7 @@
 // 对齐旧站：设置点确定才生效 / 显示答案时答错自动入错题 / 提交结果弹窗 / 上次题库记忆
 // （旧站的「重新洗牌」按用户要求去掉了，PC 侧栏与手机设置弹窗两端一致；要换一套顺序：把顺序切到「乱序」再点「确定」）
 // @see ../../quiz-v2-目录树.md
-import type { BankQuestion, BankContent } from '~/composables/useBanks'
+import type { BankQuestion } from '~/composables/useBanks'
 import type { QuestionProgress } from '~/composables/useLocalBank'
 import type { SubmitStat } from '~/composables/useQuizSession'
 
@@ -12,6 +12,8 @@ const route = useRoute()
 const { isMobile } = useBreakpoint()
 const subject = computed(() => String(route.params.subject))
 const isLocal = subject.value === 'local'
+// App 形态（编译期常量）：题库都在本机，没有「单份本地题库」这个概念
+const isApp = __APP_BUILD__
 
 const { subjects } = useSubjects()
 const subjectName = computed(() => subjects.value.find(s => s.code === subject.value)?.name ?? (isLocal ? '本地题库' : subject.value))
@@ -64,8 +66,14 @@ async function loadBank(id: string): Promise<void> {
       currentTitle.value = localBank.value?.meta.title ?? '本地题库'
       return
     }
-    const content = await $fetch<BankContent>(`/api/banks/${encodeURIComponent(id)}`)
+    // 网站：请求接口；App：读本机文件（导入时已落盘）。见 composables/useBanks.ts
+    const content = await loadBankContent(id)
     if (seq !== loadSeq) return
+    if (content instanceof Error) {
+      questions.value = []
+      currentTitle.value = ''
+      return
+    }
     questions.value = content.questions
     currentTitle.value = content.meta.title
     // 记住上次题库
@@ -189,7 +197,7 @@ usePageSeo({
           v-model:bank-id="bankId"
           :banks="banks"
           :settings="session.applied.value"
-          :has-local="!!localBank"
+          :has-local="isApp ? false : !!localBank"
           :wrong-count="session.wrongCount.value"
           @update:settings="s => Object.assign(session.draft, s)"
           @apply="session.applySettings()"
@@ -212,7 +220,7 @@ usePageSeo({
           <!-- 切换题库时正文还在路上 -->
           <p v-else-if="loading" class="c-body c-muted">加载题库…</p>
           <p v-else-if="!questions.length" class="qz-empty c-body c-muted">
-            {{ isLocal ? '还没有本地题库，去学习页导入' : '这个科目还没有题库' }}
+            {{ isLocal ? '还没有本地题库，去学习页导入' : (isApp ? '这个科目在本机还没有题库，去「题库」页导入' : '这个科目还没有题库') }}
           </p>
           <p v-else-if="!session.round.value.length" class="qz-empty c-body c-muted">当前筛选条件下没有题目</p>
 
@@ -270,7 +278,7 @@ usePageSeo({
       v-model:bank-id="bankId"
       :banks="banks"
       :settings="session.applied.value"
-      :has-local="!!localBank"
+      :has-local="isApp ? false : !!localBank"
       :wrong-count="session.wrongCount.value"
       @update:settings="s => Object.assign(session.draft, s)"
       @apply="session.applySettings()"

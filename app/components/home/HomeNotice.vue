@@ -1,14 +1,13 @@
 <script setup lang="ts">
 // @description 首页公告：胶囊形色块里一条从右往左循环滚动的文字（2026-12-28 用户要求）。放在 hero 导语与「喜欢的可以赞赏一下」之间，
-//              PC 与手机两套 hero 各放一个。数据来自 GET /api/notices（服务端取好，随首屏直出）；没有启用中的公告时整块不渲染
+//              PC 与手机两套 hero 各放一个。数据见 useNotices.ts（网站：GET /api/notices 服务端取好；App：聚合所有服务器的公告）；没有公告时整块不渲染
 // 滚动做法：轨道里放两份一模一样的文字，用 requestAnimationFrame 把轨道整体往左推；
 //   第一份完全滑出左缘时，第二份正好走到第一份开始的位置——此刻把位移加上一份文字的宽度，肉眼无缝、循环往复。
 //   速度固定（像素 / 秒），所以公告长短不同滚得一样快。首帧从窗口右缘外进入（「从右边往左边滚」）
 // 不滚动的情况：系统开了「减弱动态效果」、或者页面没有 JS 时，文字静止显示
-// 整个胶囊是一个按钮：点一下弹出公告弹窗，按顺序列出全部（启用中的）公告（2026-12-28 用户要求）
+// 整个胶囊是一个按钮：点一下弹出公告弹窗，按顺序列出全部公告（2026-12-28 用户要求）；App 里每条前面带来源服务器名
 // @see ../../../quiz-v2-目录树.md；样式在 app/assets/css/app.css 的「首页公告」一节
-const { data } = await useFetch<{ id: string; content: string }[]>('/api/notices', { key: 'notices' })
-const notices = computed(() => data.value ?? [])
+const { notices } = await useNotices()
 // 多条公告连成一条，中间用「 ✦ 」隔开；末尾也带一个，循环时首尾之间才有同样的间隔
 const items = computed(() => notices.value.map(n => n.content))
 const text = computed(() => items.value.join('　✦　') + '　✦　')
@@ -78,7 +77,10 @@ onMounted(() => {
     <!-- 全部公告（按后台的排序） -->
     <UiModal v-model:open="modalOpen" title="公告" width="520px">
       <ol class="home-notice-list">
-        <li v-for="n in notices" :key="n.id">{{ n.content }}</li>
+        <!-- App 里公告来自多台服务器，每条前面标出来源（网站里没有 source，不渲染） -->
+        <li v-for="n in notices" :key="n.id">
+          <span v-if="n.source" class="c-chip home-notice-source">{{ n.source }}</span>{{ n.content }}
+        </li>
       </ol>
       <template #footer>
         <button type="button" class="c-btn c-btn-primary" @click="modalOpen = false">知道了</button>

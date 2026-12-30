@@ -12,13 +12,14 @@
 | 子目录 | 放什么 | 用在哪 |
 |---|---|---|
 | `global/` | 全站通用：页头、页脚、底部导航、弹窗、轻提示、图标 | 布局 + 根组件 |
-| `hub/` | 学习页专用 | `pages/hub.vue` |
+| `hub/` | 学习页专用（`ModeTabs` 题库管理页也用） | `pages/hub.vue`、`pages/app/banks.vue` |
 | `quiz/` | 答题页专用 | `pages/quiz/[subject].vue` |
 | `recite/` | 背诵页专用 | `pages/recite/[subject].vue` |
 | `knowledge/` | 知识点页专用 | `pages/knowledge/[subject].vue` |
 | `home/` | 首页专用：公告跑马灯 | `pages/index.vue` |
 | `admin/` | 后台六个页签及其子弹窗、题库管理的「科目」子页签 | `pages/admin/index.vue`、`layouts/admin.vue` |
-| （根） | 跨页面的弹窗：本地题库导入 | `pages/hub.vue` |
+| `app/` | **仅 App 构建有**：导入题库的弹窗（从服务器 / 本地文件 / 粘贴 JSON 三种来源） | `pages/app/banks.vue` |
+| （根） | 跨页面的弹窗：本地题库导入（仅网站） | `pages/hub.vue` |
 
 ---
 
@@ -26,9 +27,9 @@
 
 | 文件 | 职责 | 要点 |
 |---|---|---|
-| `SiteHeader.vue` | 页头 | **双形态，CSS 控制**：PC 稿的 `.c-nav`（横向导航 + 明暗切换）与移动稿的 `.topbar`（品牌 + 页名 + 明暗切换）**两套 DOM 同时渲染**，`app.css` 按 768px 二选一显示。中间的页名由当前路径推算 |
-| `SiteFooter.vue` | 页脚 | 品牌栏 + 导航 + 关于 + 落款印章；PC 多列、手机单列（`app.css`）。「关于」栏：**WebMCP 支持**（新开页打开 `/.well-known/webmcp.md` 说明书）、**学生项目**（地址待定，`#` 占位 + `@click.prevent`，定下来换 `href` 即可）、**喜欢的可以赞赏一下**（写共享状态打开 `RewardModal`） |
-| `TabBar.vue` | 手机底部导航 | 主页 / 学习 / 发布 / 后台；≤768px 由 `design.css` 显示 |
+| `SiteHeader.vue` | 页头 | **双形态，CSS 控制**：PC 稿的 `.c-nav`（横向导航 + 明暗切换）与移动稿的 `.topbar`（品牌 + 页名 + 明暗切换）**两套 DOM 同时渲染**，`app.css` 按 768px 二选一显示。中间的页名由 `getPageName(当前路径)` 推算。**导航项与「当前是否高亮」不在组件里写死**，取自 `utils/app-nav.ts` 的 `getNav()` / `isNavCurrent()`——网站是首页 / 学习 / 后台 / 发布，App 是首页 / 学习 / 题库 / 服务器，同一套组件两种构建各显示各的 |
+| `SiteFooter.vue` | 页脚 | 品牌栏 + 导航 + 关于 + 落款印章；PC 多列、手机单列（`app.css`）。导航同样取自 `getNav()`。**「关于」栏**里三个入口：**WebMCP 支持**（新开页打开 `/.well-known/webmcp.md` 说明书；**App 里不显示**，那里没有这个页面）、**学生项目**（地址待定，`#` 占位 + `@click.prevent`，定下来换 `href` 即可）、**喜欢的可以赞赏一下**（写共享状态打开 `RewardModal`） |
+| `TabBar.vue` | 手机底部导航 | 网站四项：主页 / 学习 / 发布 / 后台；App 四项：主页 / 学习 / 题库 / 服务器（都来自 `getNav().tabItems`）；≤768px 由 `design.css` 显示 |
 | `UiModal.vue` | 弹窗骨架 | props `title`、`width?`；emit `close`。PC 居中卡，手机底部浮层；Esc 与点遮罩关闭。样式在 `app.css`「弹窗」一节。往正文里直接放多个字段（`label.c-field`）即可，相邻两块的 14px 间距由骨架统一给，不用自己包一层表单容器 |
 | `RewardModal.vue` | 赞赏弹窗 | 挂在 `app.vue`（与 `UiToast` 并排，全站一个）。开关是共享状态：`useState('reward-open')`，页脚与首页 hero 的「喜欢的可以赞赏一下」按钮都写它。内容平移自旧站：感谢支持 + 赞赏码 `public/img/zs1.png` |
 | `UiToast.vue` | 轻提示渲染器 | 读 `useToast()` 的队列；挂在 `app.vue` |
@@ -40,15 +41,15 @@
 
 | 文件 | 职责 | props / emits |
 |---|---|---|
-| `ModeTabs.vue` | 功能 Tab：答题 / 背诵 / 知识点 | props `mode`；emit `change(mode)` |
-| `SubjectCard.vue` | 科目印章卡：科目名 + 题库数 / 题目数（知识点模式显示资料数）+ 简介 + 印章 | props `subject`（来自 `/api/subjects` 的一行）、`mode` |
-| `LocalBankCard.vue` | 本地题库卡 | props `mode`；emit `open`（打开导入弹窗）。未导入 → 显示导入入口；已导入 → 显示题库名可点进练习，右侧「替换」按钮重新打开弹窗 |
+| `ModeTabs.vue` | 功能 Tab：答题 / 背诵 / 知识点。学习页与题库管理页（`pages/app/banks.vue`）共用同一个组件 | props `mode`、`modes?`（要显示哪些 Tab；App 里没有知识点，学习页和题库管理页都只传答题 / 背诵，不传就是三个）、`label?`（这组 Tab 的无障碍名称，即 tablist 的 `aria-label`；学习页不传，默认是「学习模式」，题库管理页传「题库类型」）；emit `change(mode)` |
+| `SubjectCard.vue` | 科目印章卡：科目名 + 题库数 / 题目数（知识点模式显示资料数）+ 简介 + 印章 | props `subject`（来自 `/api/subjects` 的一行；App 里是本机题库索引聚合出来的同结构行）、`mode` |
+| `LocalBankCard.vue` | 本地题库卡（**仅网站**；App 的学习页不放入口卡，题库统一在题库管理页 `/app/banks` 导入与管理） | props `mode`；emit `open`（打开导入弹窗）。未导入 → 显示导入入口；已导入 → 显示题库名可点进练习，右侧「替换」按钮重新打开弹窗 |
 
 ## `home/`（1 个）
 
 | 文件 | 职责 | 要点 |
 |---|---|---|
-| `HomeNotice.vue` | 首页公告 | 胶囊形色块，文字从右往左循环滚动（两份文字 + requestAnimationFrame 推轨道，速度固定 36px/s）；PC / 手机两套 hero 各一个，同一时刻只有一套可见。数据 `GET /api/notices`，没有启用的公告时不渲染；系统开了「减弱动态效果」时静止显示。**整个胶囊是一个按钮，点开弹窗按顺序列出全部（启用中的）公告**（2026-12-28 用户要求；弹窗用全局的 `UiModal`，底部一个「知道了」） |
+| `HomeNotice.vue` | 首页公告 | 胶囊形色块，文字从右往左循环滚动（两份文字 + requestAnimationFrame 推轨道，速度固定 36px/s）；PC / 手机两套 hero 各一个，同一时刻只有一套可见。数据来自 `useNotices()`：网站是 `GET /api/notices`（服务端取好），**App 是所有已添加服务器的公告合在一起、每条带来源**；没有公告时不渲染；系统开了「减弱动态效果」时静止显示。**整个胶囊是一个按钮，点开弹窗按顺序列出全部公告**（2026-12-28 用户要求；弹窗用全局的 `UiModal`，底部一个「知道了」；App 里每条前面多一个来源服务器名的胶囊） |
 
 ## `quiz/`（3 个）
 
@@ -75,7 +76,17 @@
 |---|---|---|
 | `KnowledgeList.vue` | 知识点列表，按「PDF 文件」「链接」两组展示；PDF 行下载，链接行新开页跳转。只显示域名，不显示完整 URL | `items`（`/api/knowledge` 返回的数组） |
 
-## `admin/`（9 个）
+## `app/`（1 个，仅 App 构建里用）
+
+App 专属组件，现在只有 `pages/app/banks.vue`（题库管理页）用它，直接当标签写（那一页只在 App 构建里存在——网站构建把 `/app/*` 整个从路由表里摘掉了，所以这个组件也不会进网站产物）。学习页 `pages/hub.vue` **不再挂任何 App 专属组件**（2026-12-30 用户定：学习页不放「本机题库」入口卡，原来的 `AppLibraryCard.vue` 已删除，导入题库只在题库管理页）。以后若要在学习页挂 App 专属组件，约定是用**异步组件**、条件里直接写构建期常量：`__APP_BUILD__ ? defineAsyncComponent(() => import(...)) : null`（不能写成 `isApp ? …`——经由变量的话动态 `import` 消不掉，网站产物里会留下惰性 chunk）。
+
+| 文件 | 职责 | props / emits |
+|---|---|---|
+| `ImportBanksModal.vue` | **导入题库弹窗**（2026-12-30 用户定：不只从服务器导，来源三选一；题库按「科目」管理，不叫文件夹）。菜单栏三个来源 Tab：**从服务器 / 本地文件 / 粘贴 JSON**，三种都要选题库类型（答题 / 背诵），也都选「放到哪个科目」（可当场新建；选了「新建」的到点导入那一步才真正创建，中途取消不会留下空科目）。**从服务器**：先列科目（只列当前类型下有题库的）→ 每科可直接「**整科下载**」（本机有同名科目就用它，没有就按服务器的科目新建，再把该科当前类型下的所有题库下载进去），或点进科目勾选题库（默认不勾，可「全选」；**已经导入过的在行里标出来**，再导入会覆盖更新）→ 选放到哪个科目（本机有同名科目的默认选它）。**本地文件**：可多选（单个不超过 15MB），解析合法的默认勾上，错误逐条列在对应那一项下面。**粘贴 JSON**：可复制示例，点「解析检查」看结果。然后是逐套导入的进度 → 结果（成功的清单 + 失败的各带原因），导入过程中不能关弹窗。**弹窗每次打开都重新拉一次服务器科目列表**（2026-12-30 修复：原来只在换服务器时拉，第二次打开列表是空的） | props `initialMode?`（打开时默认选的类型）、`initialSubject?`（「放到哪个科目」的默认值；不在本机科目列表里就忽略——题库管理页从某个科目里点「导入题库」时传当前科目）；`v-model:open` |
+
+导入与落盘的逻辑都在 `composables/useAppLibrary.ts` 的 `importFromServer()` / `importLocal()`：**重复导入 = 覆盖更新**（从服务器来的按「同一台服务器 + 同一套题库」识别，本地文件 / 粘贴来的按「同一科目 + 同一类型 + 同一标题」识别；沿用原 id，作答进度保留）；单套失败不影响其它套。
+
+## `admin/`（10 个）
 
 | 文件 | 职责 | 调的接口 |
 |---|---|---|
@@ -94,6 +105,6 @@
 
 | 文件 | 职责 | props |
 |---|---|---|
-| `LocalBankModal.vue` | 本地题库导入弹窗：示例 JSON（可折叠 / 复制）→ 选文件或粘贴 → 校验错误逐条 → 已有题库时覆盖确认 → 写入 | `mode`（答题 / 背诵各存一份） |
+| `LocalBankModal.vue` | 本地题库导入弹窗（**仅网站**；App 的题库在题库管理页 `/app/banks` 导入，见 `app/ImportBanksModal.vue`）：示例 JSON（可折叠 / 复制）→ 选文件或粘贴 → 校验错误逐条 → 已有题库时覆盖确认 → 写入 | `mode`（答题 / 背诵各存一份） |
 
 校验走 `POST /api/local-bank/validate`（只发文本、不落盘），写入走 `useLocalBank().importBank()`。

@@ -3,7 +3,7 @@
 // /recite/local 为本地题库虚拟路由；无进度统计条（用户定稿）；PC 模式按钮在侧栏，移动端在卡下
 // 对齐旧站：只取 type=short 的题；再点「隔句遮」翻转奇偶；altStartOdd 跨题延续；记住上次题库
 // @see ../../quiz-v2-目录树.md
-import type { BankQuestion, BankContent } from '~/composables/useBanks'
+import type { BankQuestion } from '~/composables/useBanks'
 
 const route = useRoute()
 const { isMobile } = useBreakpoint()
@@ -37,8 +37,14 @@ async function loadBank(id: string): Promise<void> {
       currentTitle.value = localBank.value?.meta.title ?? '本地题库'
       return
     }
-    const content = await $fetch<BankContent>(`/api/banks/${encodeURIComponent(id)}`)
+    // 网站：请求接口；App：读本机文件（导入时已落盘）。见 composables/useBanks.ts
+    const content = await loadBankContent(id)
     if (seq !== loadSeq) return
+    if (content instanceof Error) {
+      questions.value = []
+      currentTitle.value = ''
+      return
+    }
     questions.value = content.questions.filter(q => q.type === 'short')
     currentTitle.value = content.meta.title
     if (import.meta.client) localStorage.setItem(`zhujian.lastBank.recite.${subject.value}`, id)

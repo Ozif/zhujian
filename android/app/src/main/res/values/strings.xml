@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">竹简学习台</string>
+    <string name="title_activity_main">竹简学习台</string>
+    <string name="package_name">codes.ozif.quiz</string>
+    <string name="custom_url_scheme">codes.ozif.quiz</string>
+</resources>

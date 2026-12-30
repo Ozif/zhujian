@@ -50,13 +50,21 @@ function resolve<T>(value: SeoValue<T>): T {
  * @see nuxt.config.ts 的 site.url / site.name；app.head.titleTemplate
  */
 export function usePageSeo(options: PageSeoOptions): void {
+  const pageTitle = computed(() => resolve(options.title))
+
+  // App 构建只保留页面标题：没有搜索引擎，规范链接 / 分享卡片 / 结构化数据都没有意义；
+  // 而且 useSiteConfig 由 @nuxtjs/sitemap 模块提供，App 构建不装它（App 里调它会抛「is not defined」，整个页面渲染失败——第一个 APK 白屏的真因）
+  if (__APP_BUILD__) {
+    useHead({ title: pageTitle, titleTemplate: options.bareTitle ? '%s' : undefined })
+    return
+  }
+
   const route = useRoute()
   // 站点地址与站点名：服务端取自 nuxt.config.ts（或环境变量 NUXT_SITE_URL / NUXT_SITE_NAME），客户端水合时沿用同一份
   const site = useSiteConfig()
   const siteName = computed(() => site.name || '竹简学习台')
   const siteUrl = computed(() => String(site.url || '').replace(/\/+$/, ''))
 
-  const pageTitle = computed(() => resolve(options.title))
   const description = computed(() => resolve(options.description))
 
   // 分享卡片 / 结构化数据用的完整标题：标题里已经有站点名就不再补

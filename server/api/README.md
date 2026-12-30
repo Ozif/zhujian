@@ -29,7 +29,7 @@
 | `GET /api/release/app/latest?code=` | `release/app/latest.get.ts` | **APP 检查更新**（已发布的手机 APP 硬编码了这个路径，单数 `release`，不能改名）。`code` = 本机 APK 的版本号；返回 `{ apk, ota }`：`apk` 取 APP 版本号最大的那条发布，`ota` 取「最低兼容版本号 ≤ 本机 < 热更新包所属版本号」的最新一条，没有就是 `null`。响应头 `Cache-Control: no-store` |
 | `GET /api/notices` | `notices.get.ts` | 启用中的公告（首页跑马灯用，服务端直出），按 sort 排序 |
 | `GET /api/media/{题库id}/{图片路径}` | `media/[id]/[...path].get.ts` | 题目配图：映射到 `data/{mode}/img/…`；防路径穿越，MIME 白名单；**7 天缓存**（`Cache-Control: public, max-age=604800`，2026-12-28 用户要求图片全部 7 天缓存） |
-| `POST /api/local-bank/validate` | `local-bank/validate.post.ts` | 本地题库结构校验：只收文本、复用 `validate.ts`、不落盘 |
+| `POST /api/local-bank/validate` | `local-bank/validate.post.ts` | 本地题库结构校验：只收文本、复用 `shared/utils/bank-validate.ts`、不落盘 |
 | `POST /api/admin/login` | `admin/login.post.ts` | 登录：姓名 + 密码 → 签发 cookie `zj_admin`。账号不存在与密码错误返回同一句提示（防枚举）；账号停用返回 403；**已删除的账号等同不存在**（软删除，见下方「仅超管」） |
 | `POST /api/admin/logout` | `admin/logout.post.ts` | 退出：清 cookie |
 
