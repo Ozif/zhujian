@@ -146,7 +146,7 @@ node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
 
 App 端在「服务器」页添加服务器时填**同一个密钥**。不配的后果：网页一切正常，但 App 连不上。**App 上看到的提示分不出「密钥错了」还是「服务器没配」**——两种都是 401，`appFetch` 统一显示「App 密钥无效，请核对密钥或联系管理员」；要分清得看服务器日志（没配密钥时每拒绝一次会打一行 `[app-key] … NUXT_APP_KEY 没有配置`）。`.env.example` 里有同样的说明。密钥是运行时读的（处理函数里的 `useRuntimeConfig().appKey`），**改了只要重启进程，不用重新构建**。
 
-**部署时要核对的 nginx 配置**：「同源放行」是拿 `Origin` 的 host 和请求自己的 `Host` 头（或反向代理透传的 `X-Forwarded-Host`）比的。nginx 反代到 Node 时如果没有 `proxy_set_header Host $host`（也没设 `X-Forwarded-Host`），Node 看到的 `Host` 就是 `127.0.0.1:3200`，网页版自己的 POST（后台登录、上传题库）就会被当成跨域而 401。两种 401 在 App 上看起来是同一句，排查时先看服务器日志。
+**部署时要核对的 nginx 配置**：「同源放行」是拿 `Origin` 的 host 和请求自己的 `Host` 头（或反向代理透传的 `X-Forwarded-Host`）比的。nginx 反代到 Node 时要透传 `Host`（`proxy_set_header Host $host`）——不透传的话 Node 看到的 `Host` 就是 `127.0.0.1:3200`，网页版自己的 POST 会被当成跨域而 401。**两种 401 在 App 上看起来是同一句，排查时先看服务器日志。** 2026-12-30 第一次部署时还踩了一个相关的坑：线上 nginx 是旧站时代的写法 `proxy_set_header Host $host:$server_port`，Node 收到 `quiz.ozif.codes:443` 而浏览器的 Origin 不带默认端口，中间件起初用精确比较 → 网页所有写操作 401（线上先改 nginx 止血，代码随即改成比较前规范化：去默认端口、转小写）。所以现在 nginx 两种写法都能工作，不透传 Host 仍然不行。
 
 ### 出 APK
 
@@ -211,6 +211,7 @@ npm run preview:app
 6. **导入弹窗第二次打开，服务器科目列表是空的**：原来只在「服务器下拉的值变化」时（`watch(serverId)`）去拉科目，重新打开时服务器还是同一台、值没变，就不会再拉。凡是「打开弹窗要重新取数」的，拉取逻辑要抽成函数，`watch(open)` 里主动调一次（`ImportBanksModal.vue` 的 `loadRemoteSubjects()`）。这种 bug 只在「关掉再打开」时出现，第一遍测试很容易漏掉。
 7. **`build:app` 报 EPERM（`better_sqlite3.node` 被占用）**：本地起的网站服务（`node .output/server/index.mjs`）锁住了 `.output` 里的原生模块。要同时开网站服务和改 App，把网站产物拷到别的目录再起服务，别直接在 `.output` 上跑。
 8. **真机「新建科目」报「写入本机文件失败」**（2026-12-30 第一次上真机撞到的）：**不是权限问题**——`Directory.Data` 是 App 自己的文件目录，不需要任何存储权限。真因是 `Filesystem.writeFile` 的 `recursive` **默认是 false**（上一版注释里写成「默认 true」是错的），父目录不存在就直接失败（错误码 `OS-PLUG-FILE-0011 Missing parent directory`）；第一次写 `banks/index.json` 时 `banks/` 还不存在。电脑预览走 localStorage、没有目录的概念，所以在预览里永远发现不了。修法：写文件一律带 `recursive: true`。顺带修了两件事：① 错误提示原来是一句写死的「请检查手机存储空间」，真机上又看不了控制台——现在把插件给的原因和错误码拼进提示里；② 原来是「先改内存、再写盘、失败不回滚」，所以写盘失败了科目却显示出来了——现在所有改索引的操作都走 `commit()`，写失败就回滚。**教训**：降级预览验不到原生存储这一层，涉及原生 API 的默认值要查文档，不能凭印象写注释。
+9. **跨域密钥中间件第一次上线，网页后台所有写操作 401**（2026-12-30，服务器 AI 实证的 P0）：线上 nginx 是 `proxy_set_header Host $host:$server_port`，Node 收到的 `Host` 是 `quiz.ozif.codes:443`，浏览器的 `Origin` 里却是 `quiz.ozif.codes`（不带默认端口）；中间件用精确字符串比较 → 同源被误判成跨域。GET 不带 `Origin` 所以浏览、做题都正常，只有 POST / PUT / DELETE 挂——很容易误以为是后台登录坏了。止血：线上 nginx 改成 `$host`（只影响这个 vhost）；根治：中间件比较前规范化（`normalizeHost()`：去默认端口、转小写、`X-Forwarded-Host` 取第一个），本地用带端口的 `Host` 头做了修复前 401 / 修复后 200 的对照。**教训**：① 同源判断这种事不要自己写精确比较，先把输入规范化；② 部署前的接口回归只测了「Host 不带端口」这一种写法，**反代的每一种真实写法（带端口、大小写、多级代理）都要进回归用例**；③ 幸好部署提示词里把「网页自己的 POST 不能 401」列成了最要紧的一条验证，上线当场就抓到了。
 
 ## 本地启动与局域网访问
 

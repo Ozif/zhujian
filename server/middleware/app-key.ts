@@ -7,11 +7,25 @@
 //   2. 跨域：预检 OPTIONS 直接回 CORS 头；实际请求必须带 Authorization: Bearer <NUXT_APP_KEY>，否则 401
 //      （密钥没配时拒绝一切跨域请求并在日志里提示，不会出现「忘配了就裸奔」）
 // CORS 用 *：鉴权走请求头不走 cookie，不需要回显具体 Origin；浏览器不会把 cookie 带给带 Authorization 的跨域请求（APP 端 fetch 也不带 credentials）
+// 同源判断的坑（2026-12-30 线上 P0）：nginx 旧配置写的是 proxy_set_header Host $host:$server_port，Node 收到的 Host 是
+//   「quiz.ozif.codes:443」，而浏览器 Origin 里的 host 不带默认端口（「quiz.ozif.codes」）。起初用精确字符串比较，网页自己的
+//   POST / PUT / DELETE 全被当成跨域而 401（后台登录不了、传不了题库）。现在比较前先把两边的 host 规范化，见 normalizeHost。
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Access-Control-Max-Age': '86400',
+}
+
+/**
+ * 把 Host / X-Forwarded-Host 头的值规范成和 URL.host 一样的写法，好跟 Origin 的 host 比：
+ * 只取第一个（X-Forwarded-Host 在多级代理下是逗号分隔的列表）、转小写、去掉默认端口（:80 / :443）。
+ * 非默认端口保留——Origin 里也会带着它，两边一致才能算同源
+ */
+function normalizeHost(value: string): string {
+  const host = value.split(',')[0].trim().toLowerCase()
+  if (/:(80|443)$/.test(host)) return host.slice(0, host.lastIndexOf(':'))
+  return host
 }
 
 export default defineEventHandler((event) => {
@@ -22,14 +36,15 @@ export default defineEventHandler((event) => {
   if (!origin) return
 
   // 同源判断：Origin 的 host 与请求自己的 host（Host 头，或反向代理透传的 X-Forwarded-Host）一致就是同源
+  // new URL(origin).host 已经是小写、不带默认端口的形式
   let originHost = ''
   try {
     originHost = new URL(origin).host
   } catch {
-    originHost = ''
+    originHost = '' // Origin: null 之类解析不了的，一律当作跨域
   }
-  const hosts = [getHeader(event, 'host') ?? '', getHeader(event, 'x-forwarded-host') ?? '']
-  if (originHost && hosts.some(h => h === originHost)) return
+  const hosts = [getHeader(event, 'host') ?? '', getHeader(event, 'x-forwarded-host') ?? ''].map(normalizeHost)
+  if (originHost && hosts.includes(originHost)) return
 
   // ---- 以下是跨域请求 ----
   for (const [key, value] of Object.entries(CORS_HEADERS)) setHeader(event, key, value)
