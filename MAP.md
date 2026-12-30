@@ -34,10 +34,11 @@
 │                  server/api/banks/index.get.ts → GET /api/banks    │
 │    api/            30 个接口：参数校验 + 权限 + 编排 + 审计 + 状态码  │
 │    routes/         不在 /api 下的路由：/.well-known/webmcp 清单      │
-│    utils/          数据层：索引库 / 文件读写 / 同步索引 / 题库校验 /  │
-│                    登录 / 审计 / 科目种子 / WebMCP 清单               │
+│    middleware/     HTTP 中间件：App 跨域访问的密钥校验                │
+│    utils/          数据层：索引库 / 文件读写 / 同步索引 / 登录 / 审计 │
+│                    / 科目种子 / WebMCP 清单                           │
 │                                                                    │
-│  shared/       前后端共用：WebMCP 的 19 个工具定义（单一真源）        │
+│  shared/       前后端共用：WebMCP 工具定义 + 题库校验器               │
 │                                                                    │
 │  data/         运行时数据：题库 JSON · 知识点 PDF · 安装包 ·          │
 │                index.db（索引）· .auth-secret（会话密钥）            │
@@ -61,7 +62,7 @@
 | `app/middleware/`、`app/utils/`、`app/app.vue` | 路由守卫、文本处理、根组件 | [app/README.md](app/README.md) |
 | `server/api/` | 30 个接口 | [server/api/README.md](server/api/README.md) |
 | `server/routes/`、`server/utils/` | 2 个 `.well-known` 路由、10 个数据层文件 | [server/README.md](server/README.md)、[server/utils/README.md](server/utils/README.md) |
-| `shared/` | 前后端共用的 WebMCP 工具定义 | [shared/README.md](shared/README.md) |
+| `shared/` | 前后端共用：WebMCP 工具定义 + 题库校验器（`utils/bank-validate.ts`） | [shared/README.md](shared/README.md) |
 | `scripts/` | 3 个脚本 | [scripts/README.md](scripts/README.md) |
 | `data/` | 运行时数据与目录约定、题库 JSON 格式 | [data/README.md](data/README.md) |
 | `public/` | 静态资源、`.well-known/webmcp.md` 说明书 | [public/README.md](public/README.md) |
@@ -84,7 +85,7 @@
 登录提交：`app/pages/admin/login.vue` → `POST /api/admin/login` → 签发 cookie `zj_admin` → 跳 `/admin`。
 
 **④ 上传题库**
-`app/components/admin/BankManager.vue` → `AdminBankEditor.vue` → `POST /api/banks`（`server/api/banks/index.post.ts`）→ `validateBankPayload()`（`server/utils/validate.ts`）→ `writeBankJson()`（`server/utils/bank.ts`，落到 `data/quiz/` 或 `data/recite/`）→ 写 `banks` 表 → `writeAudit('upload_bank')`。
+`app/components/admin/BankManager.vue` → `AdminBankEditor.vue` → `POST /api/banks`（`server/api/banks/index.post.ts`）→ `validateBankPayload()`（`shared/utils/bank-validate.ts`）→ `writeBankJson()`（`server/utils/bank.ts`，落到 `data/quiz/` 或 `data/recite/`）→ 写 `banks` 表 → `writeAudit('upload_bank')`。
 
 **⑤ 本地题库（数据不进服务器）**
 `app/components/hub/LocalBankCard.vue` → `app/components/LocalBankModal.vue`（选文件 / 粘贴 JSON）→ `POST /api/local-bank/validate`（只把文本发来校验，不落盘）→ `useLocalBank().importBank()`（`app/composables/useLocalBank.ts`，写入浏览器 localStorage）→ 进入 `/quiz/local` 或 `/recite/local`（虚拟路由，两个 `[subject].vue` 里对 `local` 有特判）。
@@ -190,7 +191,7 @@
 | 后台页是 CSR 还是 SSR | **CSR**：`nuxt.config.ts` 的 routeRules 给 `/admin`、`/admin/**` 设了 `ssr:false`（2026-12-28 用户要求「除了管理员后台其他的都上服务端渲染」，与旧站一致）；前台其余页面全部服务端渲染 |
 | 不登录也能进后台 / 登录了还被踢回登录页 | 后台是 CSR，守卫在客户端跑：`app/middleware/admin-auth.ts`、`admin-guest.ts` → `app/composables/useAdmin.ts` → `server/api/admin/me.get.ts`（未登录回 **204**，前端拿到的是 `undefined` 不是 `null`）。服务端不再 302，页面壳是公开的、靠 `X-Robots-Tag` 不被收录 |
 | 刷新后台页面丢失登录 | `useAdmin.ts` 里必须用 `useRequestFetch()`，全局 `$fetch` 在服务端不转发 cookie |
-| 上传题库报错文案 | `server/utils/validate.ts`（逐条中文错误）→ `server/api/banks/index.post.ts` |
+| 上传题库报错文案 | `shared/utils/bank-validate.ts`（逐条中文错误）→ `server/api/banks/index.post.ts` |
 | 某个页签不显示 | `app/components/admin/AdminShell.vue`（发布、用户两个页签仅超管可见） |
 | 审计里少了记录 | `server/utils/audit.ts` 的 `writeAudit()`；对应写接口有没有调用它 |
 | 密钥页只看到自己创建的密钥，看不到别人的 | **本来就该这样**：`server/api/keys/index.get.ts` 按创建者过滤（普通管理员只拿自己的，超管拿全部）；超管列表的「所属」列在 `app/components/admin/KeyManager.vue` |

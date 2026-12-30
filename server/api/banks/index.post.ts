@@ -1,6 +1,7 @@
 // @description 上传题库（管理员）：校验 → 先写 JSON 文件 → 后写索引；入库失败删文件补偿
 // @see ../quiz-v2-目录树.md；文件落 data/{mode}/{科目名}_{标题}.json，与旧站平铺规则一致（同步索引按文件名前缀识别科目）
 import { statSync } from 'node:fs'
+import { validateBankPayload } from '../../../shared/utils/bank-validate'
 
 /** 题库 meta 的类型收窄（validateBankPayload 已保证结构） */
 interface BankMetaShape {

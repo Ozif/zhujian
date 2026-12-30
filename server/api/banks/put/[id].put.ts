@@ -1,4 +1,5 @@
 import { statSync } from 'node:fs'
+import { validateBankPayload } from '../../../../shared/utils/bank-validate'
 // @description 编辑题库（管理员）：校验 → 覆写 JSON 文件 → 刷新索引行（题数/mtime）→ 审计
 // @see ../quiz-v2-目录树.md
 export default defineEventHandler(async (event) => {

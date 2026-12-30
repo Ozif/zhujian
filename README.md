@@ -24,7 +24,7 @@ app/assets/README.md        4 个样式文件
 server/README.md            接口分层与约定 + routes/
 server/api/README.md        41 个接口清单（方法 / 网址 / 权限 / 审计）+ AI 密钥
 server/utils/README.md      12 个数据层文件
-shared/README.md            前后端共用的 WebMCP 工具定义
+shared/README.md            前后端共用：WebMCP 工具定义 + 题库校验器
 scripts/README.md           建库脚本 + 样式生成脚本 + WebMCP 自检脚本
 data/README.md              运行时数据 + 题库 JSON 格式
 public/README.md            静态资源 + guofeng.js 说明 + .well-known 说明书
@@ -102,6 +102,7 @@ set NODE_ENV=production
 - **知识点**：只支持 PDF 与链接，只提供下载 / 跳转，不做在线查看。PDF 必须在 `data/knowledge/{科目}/` 下（整目录拷来的 PDF，`npm run migrate` 会补进索引）。
 - **发布**：一条发布 = 版本号 + 更新日志 + 可选的安装包（apk / exe / 热更新包 wgt）+ 是否含网页版本（`has_web`）。**纯网页版本不带安装包**；发布页左侧面板按「网页版 / Android APK / Windows」各显示自己最新的那条，哪一类没有就不显示那一块。
 - **本地题库**：浏览器 localStorage，答题 / 背诵各一份，永不入库。
+- **App 跨域密钥**（2026-12-30 加）：环境变量 `NUXT_APP_KEY`，全局一个，不建表、不做管理页。网页与接口同源，**不要密钥**；Android App（Capacitor，在 `main-app` 分支）跨域调接口，必须带 `Authorization: Bearer <密钥>`。校验在 `server/middleware/app-key.ts`，只拦 `/api/**` 的跨域请求（规则表见 `server/README.md`）。**线上没配它，App 就连不上，网页不受影响**；`.env.example` 里有生成命令。密钥是运行时读的，改了重启进程即可。
 - **AI 代理怎么用这个站点**：两种方式——① 浏览器里的代理走 WebMCP（`document.modelContext`，19 个工具，公开的全站都有、管理的只在后台页登录后出现）；② 没有浏览器的代理在后台「密钥」页签生成 `sk-…` 密钥，带请求头 `Authorization: Bearer sk-…` 直接调接口（现在生成的密钥都是读写，可读可写）。说明书在 `/.well-known/webmcp.md`，机器可读清单在 `/.well-known/webmcp`。
 - **双端同步**：PC 与手机是同一套功能的两副形态，改了一端要同步改另一端。
 - **样式**：`design.css` 是生成物，日常改样式写 `app.css`；断点统一 768px。
@@ -110,8 +111,8 @@ set NODE_ENV=production
 
 ```text
 app/          前端：pages（8 页）· components（28 个）· composables（11 个）· layouts · middleware · assets/css · utils
-server/       接口：api/（41 个）· routes/（.well-known 清单）· utils/（12 个数据层文件）
-shared/       前后端共用：WebMCP 的 19 个工具定义
+server/       接口：api/（41 个）· routes/（.well-known 清单）· middleware/（App 跨域密钥）· utils/（11 个数据层文件）
+shared/       前后端共用：WebMCP 的 19 个工具定义、题库结构校验器 bank-validate.ts
 scripts/      migrate.ts（建库）· gen-design-css.mjs（生成样式）· check-webmcp.ts（WebMCP 自检）
 data/         运行时数据（index.db、题库 JSON、知识点 PDF、安装包、会话密钥）
 public/       guofeng.js（设计稿运行时）· img/（背景图 + 图标源）· .well-known/webmcp.md
@@ -126,6 +127,7 @@ public/       guofeng.js（设计稿运行时）· img/（背景图 + 图标源�
 - [ ] **AI 密钥上线前确认**：密钥是 Bearer 凭据，泄露等于该管理员的接口权限；确认 nginx 不把 `Authorization` 头写进访问日志，以及站点的 CSP（如果有）不影响代理调用
 - [ ] 部署流程：`npm ci` → `npm run migrate`（或 `--from`）→ `npm run build` → 在项目根目录启动；确认 `better-sqlite3` 在服务器上编译正常。**每次更新代码后的流程**：`git pull` → `npm run build`（依赖没变不用 `npm ci`）→ `npm run migrate`（给表补列、导入新数据；幂等）→ 重启进程
 - [ ] **从旧站迁移时，版本发布数据要单独搬**（2026-12-28 线上实际踩到）：新版不读旧站的 `releases.json`，读 `releases` 表。把旧站 `data/release/apks/*` 拷到新站 `data/release/apk/`、`ota/*` 拷到 `data/release/ota/`、`releases.json` 拷到 `data/release/releases.json`，再跑一次 `npm run migrate` 才会导入；只拷文件不跑脚本，发布页是空的、已发布的手机 APP 检查更新拿不到版本号
+- [ ] **线上配 `NUXT_APP_KEY`**（2026-12-30 加的跨域密钥中间件）：部署这一版后，在 pm2 的 `ecosystem.config.cjs` 里设 `NUXT_APP_KEY`（随机 32 位，生成命令见 `.env.example`）并重启。不配的话网页一切正常，但 Android App 连不上。**同时核对 nginx 反代有 `proxy_set_header Host $host`**（或 `X-Forwarded-Host`）：中间件靠它判断「同源」，没有的话网页版自己的 POST（后台登录、上传题库）会被当成跨域而 401
 - [ ] nginx 反代：`/api/knowledge/download` 与 `/api/releases/download` 走流式，确认 `proxy_buffering` 配置；并把 `data/.auth-secret` 与 `data/` 目录纳入备份。**不要让 nginx 吞掉后端的 `X-Robots-Tag` 响应头**（后台、接口、错误页靠它告诉搜索引擎不收录）
 - [x] 旧路由 301：`/quiz` → `/hub?mode=quiz` 等（`nuxt.config.ts` 的 `routeRules`，2026-12-28 已做）
 - [ ] **SEO 上线后要做的三件事**（代码侧已完成，上线前跑一遍 `npm run check:seo`）：① 把 `https://<域名>/sitemap.xml` 提交到 Google Search Console 与百度站长资源；② 用 Google「富媒体搜索结果测试」和 Schema.org 验证器跑一次首页与一个科目页，确认面包屑结构化数据被识别；③ 如果百度 / 必应 / 360 要求「站点验证」，把验证 meta 加到 `nuxt.config.ts` 的 `app.head.meta`（不要加到 `htmlAttrs`）

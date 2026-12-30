@@ -34,7 +34,7 @@ data/
 
 ## 题库 JSON 格式
 
-校验规则在 `server/utils/validate.ts`，后台上传与浏览器本地题库导入共用这一份。顶层是一个对象：
+校验规则在 `shared/utils/bank-validate.ts`（2026-12-30 从 `server/utils/validate.ts` 原样搬来），后台上传、浏览器本地题库导入、Android App 的本地导入共用这一份。顶层是一个对象：
 
 ```json
 {
@@ -91,5 +91,5 @@ data/
 - 文件读写的唯一入口：`server/utils/bank.ts`
 - 索引查询与建表：`server/utils/db.ts`
 - 索引同步：`server/utils/sync.ts`
-- 题库校验：`server/utils/validate.ts`
+- 题库校验：`shared/utils/bank-validate.ts`
 - 建库脚本：`scripts/migrate.ts`

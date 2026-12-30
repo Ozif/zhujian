@@ -11,6 +11,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
 
+  runtimeConfig: {
+    // App 跨域访问密钥：环境变量 NUXT_APP_KEY（server 侧私有，不进前端产物）。校验见 server/middleware/app-key.ts。
+    // 线上必须在 pm2 的 ecosystem 配置里设置，否则 Android App 连不上这台服务器（网页版不受影响）。
+    // 这是运行时读取的值：改密钥只需重启进程，不用重新构建
+    appKey: '',
+  },
+
   modules: ['@nuxtjs/sitemap'],
 
   site: {

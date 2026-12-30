@@ -1,5 +1,6 @@
-// @description 题库结构校验器：服务端上传与浏览器本地题库导入共用同一份规则
-// @see ../quiz-v2-目录树.md；字段结构按旧站 13 份题库 1479 题核实后编写
+// @description 题库结构校验器：后台上传、浏览器本地题库导入、Android App 的本地导入（文件 / 粘贴）三处共用同一份规则
+// @see ../../quiz-v2-目录树.md；字段结构按旧站 13 份题库 1479 题核实后编写
+// 放在 shared/：前端（app/）与服务端（server/）都要用，且不依赖任何一边。App 导入本地文件时没有服务器可调，必须在本机校验
 // 规则来源：旧站 data/quiz/index.json 的 llm_prompt 约定 —— type 仅 single/multiple/gap/short；选择题必有 options+answer；其余必有 answer
 // 错误约定：不 throw，返回 { ok, errors[] }，errors 为逐条中文，前端弹窗直接展示
 

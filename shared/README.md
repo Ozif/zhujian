@@ -2,11 +2,12 @@
 
 > Nuxt 4 约定的目录：这里的代码**前端（`app/`）和服务端（`server/`）都能引用**，用相对路径或 `#shared/…` 别名导入。放这里的条件是「两边都要用、且不依赖任何一边」——它既不能 import `app/` 的东西，也不能 import `server/` 的东西，这样依赖方向上谁也不依赖谁。总览见根目录 [`MAP.md`](../MAP.md)。
 
-目前只有一个文件：
+目前有两个文件：
 
 | 文件 | 管什么 |
 |---|---|
 | `utils/webmcp-tools.ts` | WebMCP 的 19 个工具定义（单一真源） |
+| `utils/bank-validate.ts` | 题库结构校验（后台上传、浏览器本地导入、Android App 本地导入共用） |
 
 ## `utils/webmcp-tools.ts` — WebMCP 工具定义
 
@@ -58,3 +59,18 @@ defineTool({
 2. 手动同步说明书 `public/.well-known/webmcp.md`（工具一览表 + 逐工具参数 + 必要的示例）；
 3. 启动站点，跑 `npm run check:webmcp`——它会告诉你定义、说明书、接口绑定哪里没对上；
 4. 在支持 WebMCP 的浏览器里打开对应页面，`await document.modelContext.getTools()` 确认工具出现。
+
+## `utils/bank-validate.ts` — 题库结构校验
+
+`validateBankPayload(parsed)` → `{ ok, errors[] }`：`parsed` 是 `JSON.parse` 之后的任意值，`ok` 为 `false` 时 `errors` 至少一条，是逐条中文（形如「第 3 题：answer 不能为空」），前端弹窗直接展示。规则按旧站题库核实：顶层必须是对象、`meta.title` 非空、`questions` 是非空数组；`type` 只能是 `single` / `multiple` / `gap` / `short`；选择题 `options` 至少 2 项、`key` 是 A–Z 单字母且不重复，`answer` 由合法 key 组成（单选只能 1 个）；填空 `answer` 是非空字符串数组（每空一个）或非空字符串，简答是非空字符串。另有 `QUESTION_TYPES` 题型白名单、`isLegalQuestionType()`（API 参数校验用）与类型 `BankValidateResult`。
+
+2026-12-30 从 `server/utils/validate.ts` 原样搬来（导出不变）。三个场景共用这一份，保证规则不会互相脱节：
+
+| 谁用 | 用它的什么 |
+|---|---|
+| `server/api/banks/index.post.ts`、`server/api/banks/put/[id].put.ts`（后台上传 / 编辑题库） | `validateBankPayload()`，通过才写文件 |
+| `server/api/local-bank/validate.post.ts`（浏览器本地题库导入的校验接口） | `validateBankPayload()`，只收文本、不落盘 |
+| `app/components/app/ImportBanksModal.vue`（Android App 导入本地文件 / 粘贴） | `validateBankPayload()`——App 导入本地文件时没有服务器可调，必须在本机校验 |
+
+- **为什么放 `shared/`**：前端与服务端都要用同一份规则，而 App 导入本地文件时根本没有服务器可调；`shared/` 是 Nuxt 里前后端都能引用、且不依赖任何一边的位置。文件里没有一行 `import`，只用全局的数组与字符串方法；纯函数、不 throw、不碰文件。
+- **不依赖 Nuxt 的自动导入**：上面四处引用都写显式相对路径（如 `'../../../shared/utils/bank-validate'`），服务端的接口文件与 App 的组件拿到的是同一份代码。
