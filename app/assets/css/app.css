@@ -283,34 +283,117 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
    后来用户要求去掉全部滚动吸附，侧栏改成随页面一起滚；再后来（同日）用户又要求答题页的侧栏
    在「全局」模式下粘在左侧，于是答题页侧栏恢复粘性定位并限高 100dvh 内部滚动（见文件末尾「滚动吸附全部去掉」一节的 .qz-side-quiz） */
 @media (min-width: 769px) {
-  /* 以下只调答题页侧栏（.qz-side-quiz）：间距按用户要求收紧；背诵页侧栏内容很短，保持设计稿原样 */
+  /* 以下只调答题页侧栏（.qz-side-quiz）；背诵页侧栏内容很短，保持设计稿原样。
+     2026-12-30：侧栏多了「本轮题数」与「答题卡」按钮。先按用户要求收到最紧（约 490px），用户又觉得太挤，要求放开到差不多 80dvh、
+     尽量不出滚动条。于是间距改成跟着视口高度走：clamp(最紧, 随 dvh 变化, 最松)——
+     窗口 800 高时侧栏约 617px（77dvh，底边离视口还有 12px），1366×768 笔记本（视口约 650）约 490px 也放得下；
+     再高的窗口各处封顶在「最松」，侧栏停在 720px 左右。限高 80dvh 在文件末尾 .qz-side-quiz 里 */
   .qz-side-quiz {
-    gap: 10px;
-    padding: 14px;
+    gap: clamp(8px, 4dvh - 17px, 19px);
+    /* 左右内边距固定 12px 不随高度变：侧栏内容区 211px 宽，下面的题型四个勾选（约 204px）刚好排成一行，再窄就折行 */
+    padding: clamp(12px, 4dvh - 14px, 22px) 12px;
   }
   /* 分组容器：原先是模板里的内联样式，挪到这里才能调 */
   .qz-side-quiz .qz-ctrl {
     display: grid;
-    gap: 6px;
+    gap: clamp(4px, 0.9dvh - 1px, 8px);
     border-top: 1px solid var(--line);
-    padding-top: 8px;
+    padding-top: clamp(5px, 2.7dvh - 12px, 13px);
   }
-  /* 「题目顺序」「选项顺序」两行小标题与上一组拉开一点 */
+  .qz-side-quiz .c-field {
+    gap: clamp(4px, 0.9dvh - 1px, 8px);
+  }
+  /* 标题与控件同一行的分组（模式 / 题目顺序 / 选项顺序 / 显示）：标签列固定 58px——四字标题「题目顺序」在 .8rem 下正好放下，
+     控件从同一位置起头，几行之间对齐；原先标题在上、控件在下，一组要占两行 */
+  .qz-side-quiz .qz-ctrl-row {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    align-items: center;
+    column-gap: 8px;
+  }
+  /* 「题目顺序」那一行与上面的题型勾选拉开一点 */
   .qz-side-quiz .qz-side-sub {
-    margin-top: 4px;
+    margin-top: 2px;
   }
-  /* 分段按钮与勾选行：设计稿按触控目标给了 36px / 44px 的最小高度，PC 上是鼠标操作，可以更矮 */
+  /* 分段按钮与勾选行：设计稿按触控目标给了 36px / 44px 的最小高度，PC 上是鼠标操作，可以矮一些（随窗口高度在 28～42px 间变化） */
   .qz-side-quiz .qz-seg button {
-    min-height: 30px;
+    min-height: clamp(28px, 5.3dvh - 6.5px, 42px);
+    padding: 0 4px;
+    font-size: 0.82rem;
   }
   .qz-side-quiz .qz-filters label,
   .qz-side-quiz .qz-order label {
-    min-height: 30px;
+    min-height: clamp(26px, 2.7dvh + 8px, 34px);
   }
-  /* 「确定」：设计稿给按钮设了 44px 的最小高度，只改 height 压不下去，要连最小高度一起改 */
+  /* 题型四个勾选排成一行：设计稿的间距在 211px 宽的侧栏里会折成两行，白占一行的高度。
+     缩小勾选框 / 字号 / 间距，并清掉浏览器给原生勾选框自带的 3～5px 外边距（它让每项多出 7px）后约 204px，放得下；
+     窗口更窄时仍会自动折行，不会溢出 */
+  .qz-side-quiz .qz-filters {
+    gap: 2px 6px;
+  }
+  .qz-side-quiz .qz-filters label {
+    gap: 4px;
+    font-size: 0.85rem;
+  }
+  .qz-side-quiz .qz-filters input,
+  .qz-side-quiz .qz-order input {
+    width: 0.95rem;
+    height: 0.95rem;
+    margin: 0;
+  }
+  .qz-side-quiz .qz-select {
+    min-height: clamp(36px, 3.3dvh + 14px, 46px);
+  }
+  /* 「答题卡」「确定」「清空错题本」等整宽按钮：设计稿给按钮设了 44px 的最小高度，只改 height 压不下去，要连最小高度一起改 */
   .qz-side-quiz > .c-btn {
-    height: 36px;
-    min-height: 36px;
+    height: clamp(32px, 2.7dvh + 14px, 40px);
+    min-height: clamp(32px, 2.7dvh + 14px, 40px);
+  }
+}
+/* 自定义题数弹窗（QuizCountPicker 里的 UiModal）：数字框加高到触控高度、文字放大居中。
+   UiModal 的「手机端输入框加高」规则只认底部浮层形态（.is-mobile），这个弹窗在手机上是居中卡，得自己写 */
+.qz-count-input {
+  min-height: 44px;
+  font-size: 1.05rem;
+  text-align: center;
+}
+/* 答题卡弹窗（QuizAnswerSheet）：格子沿用设计稿的 .qz-sheet（auto-fill 按宽度自适应列数）/ .qz-cell
+   （答过 .is-done 描红、当前题 .is-cur 实心），这里只补按钮复位和「不在本轮」的虚框。
+   2026-12-30 用户要求：答题卡做成弹窗、侧栏 / 设置弹窗里只留一个按钮入口——原先铺在 236px 宽的侧栏里只能排 4 列，
+   114 题要滚很久，还得套一层滚动条 */
+.qz-answer-sheet-grid {
+  margin-top: 0;
+}
+.qz-answer-sheet-grid .qz-cell {
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.qz-answer-sheet-grid .qz-cell:hover {
+  border-color: var(--line-strong);
+  color: var(--text-1);
+}
+.qz-answer-sheet-grid .qz-cell.is-done:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.qz-answer-sheet-grid .qz-cell.is-cur:hover {
+  border-color: var(--accent);
+  color: var(--gf-seal-ink, #fff);
+}
+.qz-answer-sheet-grid .qz-cell.is-out {
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+}
+/* 答题卡弹窗底栏：「清除答题记录」靠左、「关闭」靠右（.ui-modal-foot 默认整体靠右） */
+.qz-answer-sheet-clear {
+  margin-right: auto;
+}
+@media (max-width: 768px) {
+  /* 手机上弹窗两侧各让 16px：格子间距与内边距收一点，114 题能排成 8 列 15 行，一屏基本放得下 */
+  .qz-answer-sheet-grid {
+    padding: 8px;
+    gap: 4px;
   }
 }
 /* 填空/简答输入（设计稿只有选择题） */
@@ -363,7 +446,36 @@ a.topbar-brand, a.c-brand { text-decoration: none; }
 .qz-top .qz-bank { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 背诵页移动端顶栏只有一个题库下拉，让它占满一行 */
 .qz-top > .qz-select { flex: 1; min-width: 0; }
-.qz-side-sheet { display: flex; flex-direction: column; gap: 14px; }
+/* 手机「练习设置」底部弹窗里的设置区（QuizSettings）。2026-12-30 用户要求：不要原先套着的那层侧栏卡片框（弹窗标题下已经有横线划分范围），
+   布局收紧、尽量不出滚动条——于是不再套 .qz-side（边框 / 底色 / 18px 内边距 / 14px 间距），短标题的分组用 .qz-ctrl-row 让标题与控件同一行。
+   390×780 下正文约 434px（弹窗正文可用约 534px），667 高的小屏手机也刚好放得下 */
+.qz-side-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qz-side-sheet .qz-ctrl {
+  display: grid;
+  gap: 6px;
+}
+/* 标题与控件同一行：标签列 64px（四字标题「题目顺序」在 .8rem 下约 55px），几行之间控件从同一位置起头 */
+.qz-side-sheet .qz-ctrl-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  column-gap: 10px;
+}
+/* 题型四个勾选要在标签右边的一行里放下（约 312px ≤ 正文 335px）：缩小间距，并清掉浏览器给原生勾选框自带的 3～5px 外边距 */
+.qz-side-sheet .qz-filters {
+  gap: 2px 10px;
+}
+.qz-side-sheet .qz-filters input {
+  margin: 0;
+}
+/* 分段按钮在手机上 40px 高已经够触控，容器自带的 4px 内边距收到 3px */
+.qz-side-sheet .qz-seg {
+  padding: 3px;
+}
 /* 全局模式的紧凑卡：.qz-all 是网格，卡片（网格项）的默认最小宽度等于内容宽度，题干里不换行的长公式会把整列撑宽，
    手机上整页能横向拖（2026-12-28 做 App 时在 390 宽下实测：文档宽 447 > 视口 375）。允许卡片收窄到容器宽，长公式在题干内部滚动 */
 .qz-all > * { min-width: 0; }
@@ -798,11 +910,14 @@ html {
   position: static;
 }
 /* 答题页例外（2026-12-28 用户要求）：切到「全局」模式后题目很长，侧栏要一直在左侧——恢复粘性定位。
-   页头已经不吸顶，所以离窗口顶 16px 就行；限高 + 内部滚动，保证窗口矮时底部的「确定」也够得着 */
+   页头已经不吸顶，所以离窗口顶 16px 就行；限高 + 内部滚动，保证窗口矮时底部的「确定」也够得着。
+   限高 80dvh（2026-12-30 用户要求「差不多 80dvh，尽量不要超出，超出了再显示滚动条」）：
+   侧栏上方的面包屑和进度行约占 170px，页面没滚动时侧栏从这里开始；内容高度按视口高度自适应（见文件前部 .qz-side-quiz 的
+   gap / padding），800 高的窗口里约 617px、底边离视口还有 12px，常见窗口高度下都在限高以内、不出滚动条 */
 .qz-side-quiz {
   position: sticky;
   top: 16px;
-  max-height: calc(100dvh - 32px);
+  max-height: 80dvh;
   overflow-y: auto;
 }
 @media (max-width: 768px) {

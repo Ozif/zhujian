@@ -3,6 +3,8 @@
 // PC 挂 QuizSidebar 左侧栏，移动端顶栏齿轮打开 QuizSettings 弹窗；无顶部统计条（用户定稿）
 // 对齐旧站：设置点确定才生效 / 显示答案时答错自动入错题 / 提交结果弹窗 / 上次题库记忆
 // （旧站的「重新洗牌」按用户要求去掉了，PC 侧栏与手机设置弹窗两端一致；要换一套顺序：把顺序切到「乱序」再点「确定」）
+// 2026-12-30 用户要求（练习模式）：本轮题数（20 / 50 / 100 / 自定义 / 全部）+ 答题记录（每答一题存 localStorage，下次进入自动回填）
+//   + 答题卡（看哪些题写了、点题号跳过去）+ 清除答题记录。逻辑都在 useQuizSession，这里只接线
 // @see ../../quiz-v2-目录树.md
 import type { BankQuestion, BankContent } from '~/composables/useBanks'
 import type { QuestionProgress } from '~/composables/useLocalBank'
@@ -125,6 +127,25 @@ function go(delta: number) {
   session.current.value = next
 }
 
+// ---- 答题卡 ----
+/** 答题卡上「当前题」的高亮：逐题模式停在 round 的第几题；全局模式没有当前题 */
+const currentPos = computed(() => (session.applied.value.display === 'single' ? session.current.value : -1))
+/** 当前这道题在题库里的题号（与答题卡上的数字一致）；顺序抽题且从第 1 题开始时它就等于轮内序号 */
+const currentNumber = computed(() => (currentItem.value ? currentItem.value.originalIndex + 1 : 0))
+/** 答题卡点题号：先按侧栏 / 弹窗里现在的设置重建本轮，再停到那一题；全局模式下滚到那张卡 */
+function onJump(originalIndex: number) {
+  session.applySettings()
+  session.jumpTo(originalIndex)
+  if (session.applied.value.display === 'all') {
+    nextTick(() => document.getElementById(`qz-card-${originalIndex}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+  }
+}
+/** 练习 + 乱序时一道都没抽到 = 当前筛选下的题全答过了（提示语与「没有题」区分开） */
+const allAnswered = computed(() => {
+  const s = session.applied.value
+  return s.mode === 'practice' && s.order === 'shuf' && session.sheet.value.length > 0 && session.sheet.value.every(it => it.answered)
+})
+
 // 背题模式下点「显示答案」的提示
 const toast = useToast()
 function onReveal(idx: number) {
@@ -143,6 +164,8 @@ function onSubmit() {
 
 const settingsOpen = ref(false)
 const clearConfirm = ref(false)
+// 清除答题记录的二次确认
+const clearAnswersConfirm = ref(false)
 
 // 标题与描述用函数式写法：科目列表是异步取回的，顶层一次性求值会拿到路由里的 code（如 dianqi）而不是科目名
 // 本地题库页的内容只存在用户自己的浏览器里，不收录
@@ -171,11 +194,12 @@ usePageSeo({
         <span aria-current="page" id="qz-crumb">{{ currentTitle || subjectName }}</span>
       </nav>
 
-      <!-- 顶部进度：只显示当前题号与总题数（逐题答题卡已按需求去掉）；移动端另带题库名与设置齿轮 -->
+      <!-- 顶部进度：只显示当前题号与总题数；题库题号与轮内序号不一样时（乱序 / 筛选题型 / 从中间开始）多显示一个「题库第 k 题」，
+           与答题卡上的数字对得上；移动端另带题库名与设置齿轮 -->
       <div v-if="session.round.value.length" class="qz-top" role="status" aria-label="进度">
         <span v-if="isMobile" class="qz-bank">{{ currentTitle || '选择题库' }}</span>
         <span class="qz-stat">
-          <template v-if="session.applied.value.display === 'single'">第 {{ session.current.value + 1 }} 题 · </template>共 {{ session.round.value.length }} 题
+          <template v-if="session.applied.value.display === 'single'">第 {{ session.current.value + 1 }} 题<template v-if="currentNumber !== session.current.value + 1">（题库第 {{ currentNumber }} 题）</template> · </template>共 {{ session.round.value.length }} 题
         </span>
         <button v-if="isMobile" class="c-icon-btn" type="button" aria-label="练习设置" @click="settingsOpen = true">
           <svg class="c-icon" aria-hidden="true"><use href="#i-gear" /></svg>
@@ -191,9 +215,14 @@ usePageSeo({
           :settings="session.applied.value"
           :has-local="!!localBank"
           :wrong-count="session.wrongCount.value"
+          :sheet="session.sheet.value"
+          :current-pos="currentPos"
+          :answered-count="session.answeredCount.value"
           @update:settings="s => Object.assign(session.draft, s)"
           @apply="session.applySettings()"
           @clear-wrong="clearConfirm = true"
+          @clear-answers="clearAnswersConfirm = true"
+          @jump="onJump"
         />
 
         <div class="qz-maincol" id="qz-maincol">
@@ -214,7 +243,10 @@ usePageSeo({
           <p v-else-if="!questions.length" class="qz-empty c-body c-muted">
             {{ isLocal ? '还没有本地题库，去学习页导入' : '这个科目还没有题库' }}
           </p>
-          <p v-else-if="!session.round.value.length" class="qz-empty c-body c-muted">当前筛选条件下没有题目</p>
+          <p v-else-if="!session.round.value.length" class="qz-empty c-body c-muted">
+            <template v-if="allAnswered">当前筛选下的题都答过了。想从头再来：点「清除答题记录」；想回去看：在答题卡里点题号。</template>
+            <template v-else>当前筛选条件下没有题目</template>
+          </p>
 
           <!-- 逐题 -->
           <div v-else-if="session.applied.value.display === 'single'" id="qz-jt">
@@ -242,9 +274,11 @@ usePageSeo({
           <!-- 全局 -->
           <div v-else id="qz-qj">
             <div class="qz-all" id="qz-all">
+              <!-- id 给答题卡跳转用（onJump 滚到这张卡）；number 让紧凑卡上显示题库题号，与答题卡对得上 -->
               <QuestionCard
                 v-for="(it, i) in session.round.value" :key="it.originalIndex"
-                compact :index="i" :q="it.q" :option-order="it.optionOrder"
+                :id="`qz-card-${it.originalIndex}`"
+                compact :index="i" :number="it.originalIndex + 1" :q="it.q" :option-order="it.optionOrder"
                 :model-value="answerOf(it.originalIndex)"
                 :revealed="!!session.revealed.value[it.originalIndex]"
                 :locked="session.applied.value.mode === 'recite'"
@@ -272,14 +306,31 @@ usePageSeo({
       :settings="session.applied.value"
       :has-local="!!localBank"
       :wrong-count="session.wrongCount.value"
+      :sheet="session.sheet.value"
+      :current-pos="currentPos"
+      :answered-count="session.answeredCount.value"
       @update:settings="s => Object.assign(session.draft, s)"
       @apply="session.applySettings()"
       @clear-wrong="clearConfirm = true"
+      @clear-answers="clearAnswersConfirm = true"
+      @jump="onJump"
     />
 
+    <!-- 清除答题记录 / 清空错题本的二次确认。都是从侧栏 / 手机「练习设置」（或从里面打开的答题卡弹窗）里点出来的，
+         手机上加 center 让它居中显示，不在底部浮层上再叠一个底部浮层 -->
+    <UiModal v-model:open="clearAnswersConfirm" title="清除答题记录" center>
+      <p class="c-body">
+        将清除本题库全部 {{ session.answeredCount.value }} 条答题记录——填过的答案和判过的对错都会删掉，之后所有题都算没答过，下次从头抽题。<template v-if="session.wrongCount.value">错题本里的 {{ session.wrongCount.value }} 道标记不受影响。</template>此操作不可恢复，确定？
+      </p>
+      <template #footer>
+        <button type="button" class="c-btn c-btn-line" @click="clearAnswersConfirm = false">取消</button>
+        <button type="button" class="c-btn c-btn-primary" @click="session.clearAnswers(); clearAnswersConfirm = false">清除</button>
+      </template>
+    </UiModal>
+
     <!-- 清空错题本二次确认 -->
-    <UiModal v-model:open="clearConfirm" title="清空错题本">
-      <p class="c-body">将移除本题库的全部 {{ session.wrongCount.value }} 道错题标记，作答记录保留。确定？</p>
+    <UiModal v-model:open="clearConfirm" title="清空错题本" center>
+      <p class="c-body">将移除本题库的全部 {{ session.wrongCount.value }} 道错题标记，答题记录（填过的答案）保留。确定？</p>
       <template #footer>
         <button type="button" class="c-btn c-btn-line" @click="clearConfirm = false">取消</button>
         <button type="button" class="c-btn c-btn-primary" @click="session.clearWrong(); clearConfirm = false">清空</button>

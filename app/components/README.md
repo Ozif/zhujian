@@ -29,7 +29,7 @@
 | `SiteHeader.vue` | 页头 | **双形态，CSS 控制**：PC 稿的 `.c-nav`（横向导航 + 明暗切换）与移动稿的 `.topbar`（品牌 + 页名 + 明暗切换）**两套 DOM 同时渲染**，`app.css` 按 768px 二选一显示。中间的页名由当前路径推算 |
 | `SiteFooter.vue` | 页脚 | 品牌栏 + 导航 + 关于 + 落款印章；PC 多列、手机单列（`app.css`）。导航最后一项是 **GitHub**（外部地址，新开页的 `<a>`；地址取自 `utils/site-links.ts` 的 `REPO_URL`，2026-12-30 用户要求加的）。「关于」栏：**WebMCP 支持**（新开页打开 `/.well-known/webmcp.md` 说明书）、**学生项目**（地址待定，`#` 占位 + `@click.prevent`，定下来换 `href` 即可）、**喜欢的可以赞赏一下**（写共享状态打开 `RewardModal`） |
 | `TabBar.vue` | 手机底部导航 | 主页 / 学习 / 发布 / 后台 / GitHub（2026-12-30 加的 GitHub 是外部地址，渲染成 `target="_blank"` 的 `<a>`，不走站内路由、不参与高亮）；≤768px 由 `design.css` 显示。项数不再写死：`design.css` 的 4 等分被 `app.css` 的 `.tabbar-in` 覆盖成按项数自动等分 |
-| `UiModal.vue` | 弹窗骨架 | props `title`、`width?`；emit `close`。PC 居中卡，手机底部浮层；Esc 与点遮罩关闭。样式在 `app.css`「弹窗」一节。往正文里直接放多个字段（`label.c-field`）即可，相邻两块的 14px 间距由骨架统一给，不用自己包一层表单容器 |
+| `UiModal.vue` | 弹窗骨架 | props `title`、`width?`、`center?`；emit `close`。PC 居中卡，手机底部浮层；Esc 与点遮罩关闭。样式在 `app.css`「弹窗」一节。往正文里直接放多个字段（`label.c-field`）即可，相邻两块的 14px 间距由骨架统一给，不用自己包一层表单容器。**叠层（2026-12-30）**：从底部浮层里再弹出来的一层（手机端「练习设置」上开答题卡 / 自定义题数 / 清除确认框）传 `center`，在手机上也用居中卡，不叠第二个底部浮层；每个弹窗打开时按先后拿递增的 z-index（模块级计数，写在组件顶部），后开的盖在先开的上面——**不能靠 DOM 顺序**，Vue 的 Teleport 是按锚点插内容的；Esc 只关 z-index 最大的那层 |
 | `RewardModal.vue` | 赞赏弹窗 | 挂在 `app.vue`（与 `UiToast` 并排，全站一个）。开关是共享状态：`useState('reward-open')`，页脚与首页 hero 的「喜欢的可以赞赏一下」按钮都写它。内容平移自旧站：感谢支持 + 赞赏码 `public/img/zs1.png` |
 | `UiToast.vue` | 轻提示渲染器 | 读 `useToast()` 的队列；挂在 `app.vue` |
 | `IconSprite.vue` | 图标 svg sprite | **自动生成，勿手改**（`node scripts/gen-design-css.mjs`）。用法：`<svg class="c-icon" aria-hidden="true"><use href="#i-book" /></svg>` |
@@ -50,15 +50,17 @@
 |---|---|---|
 | `HomeNotice.vue` | 首页公告 | 胶囊形色块，文字从右往左循环滚动（两份文字 + requestAnimationFrame 推轨道，速度固定 36px/s）；PC / 手机两套 hero 各一个，同一时刻只有一套可见。数据 `GET /api/notices`，没有启用的公告时不渲染；系统开了「减弱动态效果」时静止显示。**整个胶囊是一个按钮，点开弹窗按顺序列出全部（启用中的）公告**（2026-12-28 用户要求；弹窗用全局的 `UiModal`，底部一个「知道了」） |
 
-## `quiz/`（3 个）
+## `quiz/`（5 个）
 
 | 文件 | 职责 | props / emits |
 |---|---|---|
-| `QuestionCard.vue` | 题卡：题干 / 选项 / 填空输入 / 代码 / 图片 + 作答 + 「显示答案」+「加入错题」+ 解析区 | props `index`、`q`、`optionOrder`、`modelValue`（v-model 作答）、`revealed`、`locked?`（背题模式）、`wrong?`、`compact?`（全局模式用紧凑卡 `.qz-mini`）、`bankId`（拼图片地址）；emit `update:modelValue`、`reveal`、`toggleWrong` |
-| `QuizSidebar.vue` | PC 左侧栏：题库下拉 + 模式 + 题型筛选 + 顺序 + 逐题 / 全局 + 清空错题 + 确定。**限高 80dvh、超出部分在侧栏内部滚动**（设计稿的侧栏没有高度上限，窗口矮时底部的「确定」够不着；样式在 `app.css`「答题页」一节开头，根元素多带一个类 `qz-side-quiz`，用来只调答题页、不动背诵页的侧栏）。没有「重新洗牌」按钮 | props `banks`、`bankId`、`settings`、`hasLocal`、`wrongCount`；emit `update:bankId`、`update:settings`、`apply`、`clearWrong` |
-| `QuizSettings.vue` | 手机端「练习设置」底部弹窗，与侧栏同一组 props / emits，只是形态不同。点「确定」才生效并关闭弹窗 | 同上 |
+| `QuestionCard.vue` | 题卡：题干 / 选项 / 填空输入 / 代码 / 图片 + 作答 + 「显示答案」+「加入错题」+ 解析区。**逐题卡与全局模式的紧凑卡都有这两颗按钮**（2026-12-30 用户要求：设计稿里紧凑卡没放，全局模式下没法看答案、没法加错题） | props `index`、`number?`（题库里的题号；与轮内序号不一样时紧凑卡头多显示「题库第 k 题」，和答题卡的数字对得上）、`q`、`optionOrder`、`modelValue`（v-model 作答）、`revealed`、`locked?`（背题模式）、`wrong?`、`compact?`（全局模式用紧凑卡 `.qz-mini`）、`bankId`（拼图片地址）；emit `update:modelValue`、`reveal`、`toggleWrong` |
+| `QuizSidebar.vue` | PC 左侧栏：题库下拉 + 模式 + 本轮题数 + 题型筛选 + 顺序 + 逐题 / 全局 + 答题卡 + 确定 + 清空错题。**限高 80dvh、超出部分在侧栏内部滚动**；间距用 `clamp(最紧, 随 dvh 变化, 最松)` 跟着窗口高度走，窗口 800 高时约 603px、1366×768 笔记本约 486px，常见高度都不出滚动条（用户要求「差不多 80dvh，尽量不要超出」）。短标题的分组（模式 / 题目顺序 / 选项顺序 / 显示）用 `.qz-ctrl-row` 让标题与控件同一行；样式全在 `app.css`「答题页」一节开头，根元素多带一个类 `qz-side-quiz`，用来只调答题页、不动背诵页的侧栏。没有「重新洗牌」按钮 | props `banks`、`bankId`、`settings`、`hasLocal`、`wrongCount`、`sheet`（答题卡数据）、`currentPos`、`answeredCount`；emit `update:bankId`、`update:settings`、`apply`、`clearWrong`、`clearAnswers`、`jump(题库下标)` |
+| `QuizSettings.vue` | 手机端「练习设置」底部弹窗，与侧栏同一组 props / emits，只是形态不同。点「确定」才生效并关闭弹窗。**不套侧栏那层卡片框**（弹窗标题下已经有横线划分范围），分组同样用 `.qz-ctrl-row` 收紧，390×780 下正文不出滚动条；「答题卡」按钮放底栏，与「确定」并排 | 同上 |
+| `QuizCountPicker.vue` | 练习模式的「本轮题数」：20 / 50 / 100 / 自定义 / 全部（分段按钮，PC 侧栏与手机弹窗共用）。点「自定义」弹一个居中小窗填数字：只认正整数（空值 / 0 禁用确定），超过当前筛选下的题数就压到那么多，取消什么都不变，打开时焦点在输入框、回车等于确定 | `v-model:count`（`QuizSettings.count`：`'all'` 或数字）；props `max?`（当前筛选下的题数） |
+| `QuizAnswerSheet.vue` | 答题卡弹窗（居中，PC 640px 宽）：一格一题、按题库原顺序排网格——答过的描红、当前题实心、不在本轮的虚框；打开时把当前题滚到中间。点题号 = 通知外层跳过去并关掉自己（外层会先让设置生效再 `jumpTo`；手机端连「练习设置」一起收起）。底栏「清除答题记录（N）」在答过题时出现，点了只是通知外层弹二次确认，答题卡不关，确认后格子实时变回未答 | `v-model:open`；props `items`（`SheetItem[]`）、`currentPos`、`answeredCount`；emit `jump(题库下标)`、`clearAnswers` |
 
-两个设置组件都是「改草稿，点确定才生效」：改动先落在 `useQuizSession` 的 `draft` 上，点确定触发 `apply` 才复制到 `applied` 并重建题目队列（对齐旧站）。
+两个设置组件都是「改草稿，点确定才生效」：改动先落在 `useQuizSession` 的 `draft` 上，点确定触发 `apply` 才复制到 `applied` 并重建题目队列（对齐旧站）。答题卡点题号的区别只是不用点确定：`jump` 先把草稿设置 `update:settings` 发出去，页面随即 `applySettings()` + `jumpTo()`。
 
 侧栏里不要写内联 `style`：内联样式没法从 `app.css` 里调，分组间距原先就是内联的，现在都挪到了 `app.css` 的 `.qz-side-quiz` 规则里。
 
