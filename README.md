@@ -172,7 +172,7 @@ gradlew assembleDebug --no-daemon
 
 产物在 `android\app\build\outputs\apk\debug\app-debug.apk`，拷到 `release\zhujian-app-<版本号>-debug.apk`（`release/` 不入库）。
 
-- **版本号**两处一起改：`android/app/build.gradle` 的 `versionCode`（整数，每次发版 +1，系统靠它判断新旧）与 `versionName`（给人看的），以及 `package.json` 的 `version`。当前 **`versionCode 201` / `versionName "0.2.1"`**（200 是第一个 Capacitor 包 0.2.0，2026-12-30 13:46）。最新出好的包：`release\zhujian-app-0.2.1-debug.apk`（2026-12-30 19:59，8.81MB，sha256 `9ef7c921429f806a1c9061147a51cbdd8cbb857e11388cb5e4b299eb454c6d0e`），后台发布页的「APP 版本号」填 **201**。
+- **版本号**两处一起改：`android/app/build.gradle` 的 `versionCode`（整数，每次发版 +1，系统靠它判断新旧）与 `versionName`（给人看的），以及 `package.json` 的 `version`。当前 **`versionCode 202` / `versionName "0.2.2"`**（200 是第一个 Capacitor 包 0.2.0，2026-12-30 13:46；201 是底部导航加 GitHub 的 0.2.1，同日晚；202 是练习模式加本轮题数 / 答题记录 / 答题卡弹窗的 0.2.2，2026-12-31）。最新出好的包：`release\zhujian-app-0.2.2-debug.apk`（2026-12-31，8.81MB，sha256 `762e3dc922c9b9b1a472d2ab6a6b48ca0e2710c131ab63def71e720d649c3dfc`），后台发布页的「APP 版本号」填 **202**。
 - 出完包怎么核对：`F:\APPfile\APPfile\Android\SDK\build-tools\37.0.0\aapt.exe dump badging <apk>` 看包名 / versionCode / versionName；`unzip -p <apk> 'assets/public/_nuxt/*.js' | grep -o '<某个新功能的字符串>'` 确认新代码确实打进去了（脚本被压缩成反引号模板字符串，搜 `tab:\`github\`` 这种写法而不是 `tab:"github"`）。
 - **包名** `codes.ozif.quiz`（`capacitor.config.ts` 的 `appId`），安装后不可改。
 - **图标与启动画面**：纸色底 + 朱红圆角方印 + 白色楷体「竹」，风格沿用 uni-app 版的图标（那一版是「简」字，2026-12-30 用户要求换成「竹」）。全套（传统 / 圆形 / 自适应前景各五个密度、横竖屏启动画面、自适应背景色）由 `scripts/make-app-icons.py` 生成，改字改色只动脚本顶部的参数再重跑：

@@ -78,7 +78,7 @@
 `app/pages/hub.vue` → `useSubjects()`（`app/composables/useSubjects.ts`）→ `GET /api/subjects`（`server/api/subjects.get.ts`）→ `listSubjectsWithCounts()`（`server/utils/db.ts`，只查 `data/index.db`）→ 服务端直出 HTML → 浏览器水合。切 Tab 只改网址里的 `?mode=`，页面按「当前模式下有内容的科目」过滤卡片。
 
 **② 做题 `/quiz/dianqi`**
-`app/pages/quiz/[subject].vue` → `useBanks()`（`useBanks.ts`）→ `GET /api/banks?subject=dianqi&mode=quiz`（`server/api/banks/index.get.ts`，查索引得题库列表）→ 选中题库 → `GET /api/banks/{题库id}`（`server/api/banks/[id].get.ts`）→ `readBankJson()`（`server/utils/bank.ts`，读 `data/quiz/xxx.json`）→ `useQuizSession()`（`useQuizSession.ts`）生成本轮题目队列、判分、记错题 → `app/components/quiz/QuestionCard.vue` 显示（文字经 `app/utils/text.ts` 的 `withMath()` 再由 KaTeX 渲染公式）。题目里的图片走 `GET /api/media/{题库id}/img/xxx.png`（`server/api/media/[id]/[...path].get.ts`）。
+`app/pages/quiz/[subject].vue` → `useBanks()`（`useBanks.ts`）→ `GET /api/banks?subject=dianqi&mode=quiz`（`server/api/banks/index.get.ts`，查索引得题库列表）→ 选中题库 → `GET /api/banks/{题库id}`（`server/api/banks/[id].get.ts`）→ `readBankJson()`（`server/utils/bank.ts`，读 `data/quiz/xxx.json`）→ `useQuizSession()`（`useQuizSession.ts`）按「本轮题数」与顺序 / 乱序生成本轮题目队列（乱序只抽没答过的题）、判分、记错题、每答一题存答题记录 → `app/components/quiz/QuestionCard.vue` 显示（文字经 `app/utils/text.ts` 的 `withMath()` 再由 KaTeX 渲染公式）。设置在 `QuizSidebar.vue`（PC）/ `QuizSettings.vue`（手机），答题卡是 `QuizAnswerSheet.vue` 弹窗（点题号 → 页面 `onJump` → `session.jumpTo`）。题目里的图片走 `GET /api/media/{题库id}/img/xxx.png`（`server/api/media/[id]/[...path].get.ts`）。
 
 **③ 后台登录与守卫**（后台页是 CSR：`nuxt.config.ts` 的 routeRules 给 `/admin` 设了 `ssr:false`，整条链路都在客户端）
 打开 `/admin` → `app/middleware/admin-auth.ts` → `useAdmin().load()`（`app/composables/useAdmin.ts`，用 `useRequestFetch()` 才会带上 cookie）→ `GET /api/admin/me`（`server/api/admin/me.get
@@ -124,7 +124,10 @@
 | 首页手机端背景 / 排版不对 | `app/pages/index.vue`（`.home-mobile`）→ `app.css`「首页双形态」一节 |
 | 页头在手机上显示错 | `SiteHeader.vue`（PC / 移动两套 DOM 同时渲染）→ `app.css`「页头双形态切换」 |
 | 章节标题在手机上挤成竖排 | `app.css` 窄屏下的 `.gf-chapter` |
-| PC 答题页左侧栏的间距 / 高度不对 | 侧栏已不再吸顶，随页面一起滚、高度由内容撑开（原先为吸顶加的限高已撤）；间距在 `app.css`「答题页」一节的 `.qz-side-quiz` → `QuizSidebar.vue` 里不要写内联 `style`（内联样式没法从外部调，分组间距都挪到了 `app.css` 的 `.qz-side-quiz`） |
+| PC 答题页左侧栏的间距 / 高度不对 | 侧栏粘在左侧（`.qz-side-quiz`，文件末尾「滚动吸附」一节）、**限高 80dvh**、超出才在内部滚动；间距在 `app.css`「答题页」一节开头的 `.qz-side-quiz`，各处用 `clamp(最紧, 随 dvh 变化, 最松)` 跟着窗口高度走（800 高约 603px、650 高约 486px，都不出滚动条）。左右内边距固定 12px 不能跟着放大，否则题型四个勾选会折行。短标题的分组靠 `.qz-ctrl-row`（标签列 58px）排成一行。`QuizSidebar.vue` 里不要写内联 `style`（内联样式没法从外部调） |
+| 手机「练习设置」弹窗里多了一层卡片框 / 正文要滚动 | `QuizSettings.vue` 的根容器只挂 `.qz-side-sheet`（不要再挂 `.qz-side`，那会带来边框 / 底色 / 18px 内边距）；样式在 `app.css` 的 `.qz-side-sheet` 几条规则里（间距 10px、`.qz-ctrl-row` 标签列 64px）。「答题卡」按钮在底栏，与「确定」并排 |
+| **弹窗叠弹窗：后开的被先开的盖住，或 Esc 关错了层** | `UiModal.vue`：每个弹窗打开时按先后拿递增的 z-index（模块级计数在组件顶部），Esc 只关 z-index 最大的那层。**不要用 DOM 顺序判断谁在上面**——Vue 的 Teleport 按各自锚点插内容，从另一个弹窗里再打开的弹窗不一定排在 body 最后 |
+| 从底部浮层里再弹出来的层也想居中（不想底部浮层叠底部浮层） | 给那个 `UiModal` 传 `center`（手机端也走居中卡形态；答题卡 / 自定义题数 / 清除确认框都这么写） |
 | 手机后台左右滑的是整页，不是页签栏 | `app.css`「后台补充」的 768 媒体查询：`.adm-shell` 必须是 `align-items: stretch`（设计稿给的是 `flex-start`，手机上外壳变成纵向后子元素不再被拉伸到满宽，页签条有多宽占多宽）→ 页签要排在内层滚动区 `.adm-tabs-scroll` 里（`AdminShell.vue`） |
 | 手机后台找不到「退出」，或「退出」盖住了页签 | `AdminShell.vue` 移动分支末尾的 `.adm-tabs-logout`（必须在滚动区**外面**）→ `useAdmin().logout`；样式是 `.adm-tabs .adm-tabs-logout`（两级选择器，为了压过设计稿的 `.adm-tabs button`） |
 | **一端改了另一端没跟着改**（PC 有手机没有，或反过来） | 先找分支点：搜 `isMobile`、`site-nav-`、`home-`，共六处（`AdminShell.vue`、`UiModal.vue`、`SiteHeader.vue`、`pages/index.vue`、`pages/quiz/[subject].vue`、`pages/recite/[subject].vue`）。成对的组件：`QuizSidebar` ↔ `QuizSettings`、后台左侧导航 ↔ 手机页签栏 |
@@ -184,7 +187,8 @@
 | 题目内容不对 | 题库 JSON 文件本身（唯一真源）；显示逻辑在 `QuestionCard.vue`，判分在 `useQuizSession.ts` |
 | 公式不渲染 / 显示源码 | `app/utils/text.ts` 的 `withMath()` → `QuestionCard.vue` / `ReciteCard.vue` 里挂载后的 KaTeX 调用 → `app.css` 的 KaTeX 一节 |
 | 题目图片不显示 | `server/api/media/[id]/[...path].get.ts`；图片要放在 `data/quiz/img/` 或 `data/recite/img/` 下 |
-| 答题进度 / 错题本丢了 | `app/composables/useQuizSession.ts`；存储键 `zhujian.serverProgress.quiz`、`zhujian.lastBank.quiz.{科目}` |
+| 答题进度 / 错题本 / 答题记录丢了或不回填 | `app/composables/useQuizSession.ts`（答题记录每答一题写进 `progress[题号].answer`，进页面时回填；答题卡弹窗底栏的「清除答题记录」只删 `answer` / `correct`，不动错题标记）；存储键 `zhujian.serverProgress.quiz`（网站的服务器题库；App 也沿用这个键名，经本机存储层落盘）、`zhujian.localProgress.quiz`（网站导入的本地题库）、`zhujian.lastBank.quiz.{科目}` |
+| 本轮题数不对 / 乱序抽到答过的题 / 「全部」模式下答过的题不见了 / 答题卡点题号没跳过去 | 都在 `useQuizSession.ts` 的 `buildRound(startIdx?)` 与 `jumpTo()`：限了题数（20 / 50 / 100 / 自定义）时顺序从第一道没答的题往后取、乱序只抽没答的；选「全部」时整库都进本轮（顺序从第 1 题开始，乱序整库打乱，答过的照样回填显示）；`QuizCountPicker.vue` 只管把数字写进 `settings.count`；`QuizAnswerSheet.vue` 点题号先让设置生效再跳 |
 | 本地题库串到另一个模式 / 丢失 | `app/composables/useLocalBank.ts`（注意 mode 参数要传 getter）；界面在 `LocalBankCard.vue`、`LocalBankModal.vue` |
 | `/quiz/local`、`/recite/local` 打开是空白 | 对应 `[subject].vue` 里 `bankId` 的初始值必须是 `'local'` |
 | 知识点在页面上看不到 | PDF 必须在 `data/knowledge/{科目}/` 下**并且** `knowledge_items` 表里有记录：跑 `scripts/migrate.ts`（会把根目录的 PDF 归位；已经放在科目目录下但没入索引的也会补进去）或在后台上传 |

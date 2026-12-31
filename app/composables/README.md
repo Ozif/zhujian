@@ -11,7 +11,7 @@
 | `useBreakpoint.ts` | 全局断点 `isMobile`（≤768px） | 答题页、背诵页、后台壳……所有要做双形态的地方 |
 | `useSubjects.ts` | 科目列表（含各模式题库数 / 题目数）。**双实现**：网站 `GET /api/subjects`；App 从本机题库索引聚合 | `hub` / `quiz` / `recite` / `knowledge` 四个页面 |
 | `useBanks.ts` | 题库列表（网站服务端就取好）+ 读正文 `loadBankContent`。**双实现**：App 读本机文件。导出题库的类型 | `quiz` / `recite` |
-| `useQuizSession.ts` | 答题会话：题目队列 / 判分 / 错题本 / 提交统计 | `quiz` |
+| `useQuizSession.ts` | 答题会话：题目队列 / 本轮题数 / 答题记录回填 / 答题卡跳题 / 判分 / 错题本 / 提交统计 | `quiz` |
 | `useReciteSession.ts` | 背诵会话：句切 / 遮挡三模式 / 翻页 | `recite` |
 | `useLocalBank.ts` | 浏览器本地题库（单份，存在 localStorage，永不入库）。**仅网站**——App 用 `useAppLibrary` | `hub` / `quiz` / `recite`（网站构建） |
 | `useAppServers.ts` | **仅 App**：服务器列表（地址 + App 密钥）与带密钥的跨域请求 `appFetch` | App 的服务器页、题库管理页、导入弹窗、公告、发布页 |
@@ -62,15 +62,22 @@ useQuizSession(
 )
 ```
 
-返回：`draft` / `applied`（设置的草稿与已生效值）、`applySettings`（草稿 → 生效并重建队列）、`buildRound`、`round`（本轮题目队列）、`current`（当前下标）、`answers`（题号 → 作答）、`revealed`、`setAnswer`、`toggleReveal`、`toggleWrong`、`clearWrong`、`wrongSet` / `wrongCount`、`submit`。（旧站有的「重新洗牌」`reshuffle()` 按用户要求去掉了，PC 与手机两端一致；要换一套顺序，把顺序切到「乱序」再点「确定」。）
+返回：`draft` / `applied`（设置的草稿与已生效值）、`applySettings`（草稿 → 生效并重建队列）、`buildRound`、`round`（本轮题目队列）、`current`（当前下标）、`answers`（题号 → 作答）、`revealed`、`setAnswer`、`toggleReveal`、`toggleWrong`、`clearWrong`、`wrongSet` / `wrongCount`、`submit`、`jumpTo`（停到题库里某一题）、`clearAnswers`（清除答题记录）、`sheet`（答题卡数据）、`answeredCount`。（旧站有的「重新洗牌」`reshuffle()` 按用户要求去掉了，PC 与手机两端一致；要换一套顺序，把顺序切到「乱序」再点「确定」。）
 
 要点：
 
 - **设置改的是草稿**，点「确定」触发 `applySettings()` 才生效（对齐旧站）。
 - 三种模式：`practice` 练习 / `wrong` 错题 / `recite` 背题；两种显示：`single` 逐题 / `all` 全局。
 - 判分规则在 `judge(q, userAnswer)`：返回 `true` / `false`，未作答返回 `null`。多选要求完全一致；填空按每个空比对。
-- **「显示答案」时如果答错，自动加入错题本**；背题模式下答案始终展示（`toggleReveal` 返回 `'recite'` 提示页面弹 toast）。
-- 进度怎么存由页面决定（服务端题库存 `zhujian.serverProgress.quiz`，本地题库交给 `useLocalBank`），本函数只管调 `saveProgress()`。
+- **「显示答案」时如果答错，自动加入错题本**；背题模式下答案始终展示（`toggleReveal` 返回 `'recite'` 提示页面弹 toast）。逐题卡和全局模式的紧凑卡都有这两颗按钮（2026-12-30 用户要求补上紧凑卡的）。
+- 进度怎么存由页面决定（服务端题库存 `zhujian.serverProgress.quiz`，本地题库交给 `useLocalBank`，App 存本机），本函数只管调 `saveProgress()`。
+- **答题记录（2026-12-30）**：每答一题就把作答写进 `progress[题号].answer`（选择 / 填空 / 简答都记），下次进入或刷新自动回填；清空输入框则删掉这条记录。`progress[题号].correct` 记揭示答案时判的对错。`clearAnswers()` 只删 `answer` / `correct`，错题标记 `wrong` 保留。
+- **本轮题数（2026-12-30，只在练习模式生效）**：`settings.count` 是 `'all'` 或一个正整数（20 / 50 / 100 / 自定义）。
+  - **「全部」**：整个题库都进本轮，答过的题照样显示（回填答案），不被藏起来——顺序时从第 1 题开始，乱序时整库打乱（2026-12-31 用户要求）。
+  - 顺序 + 题数 N：从「第一道没答的题」开始往后取 N 道（都答过了就从第 1 题开始；不够 N 道就取到末尾）。
+  - 乱序 + 题数 N：**只从还没答的题里抽** N 道；剩下的不够 N 道就把剩下的全部拉出来，不强凑数。所以乱序做完全部题后本轮会是空的，页面提示「都答过了」。
+  - 错题 / 背题模式永远是全部题，设置组件里不显示这一项。
+- **答题卡**：`sheet` 是按题库原顺序排的 `SheetItem[]`（`{ originalIndex, number, answered, pos }`），`pos` 是这道题在本轮里的位置、不在本轮为 `-1`。`jumpTo(originalIndex)`：在本轮里就直接停过去，不在就按当前设置重建一轮再停过去（顺序模式下以它为起点）。答题卡点题号 = 先让设置生效再 `jumpTo`，见 `QuizAnswerSheet.vue`。
 
 ## `useReciteSession.ts` — 背诵会话
 

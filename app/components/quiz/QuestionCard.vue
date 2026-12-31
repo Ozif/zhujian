@@ -8,6 +8,8 @@ import { gapCount, gapAnswers as getGapAnswers } from '~/composables/useQuizSess
 const props = defineProps<{
   /** 显示序号（round 内）。逐题模式的题号显示在页面顶部，卡内不重复；全局模式的紧凑卡才显示 */
   index: number
+  /** 题库里的题号（从 1 起）。给了、且与 round 内序号不一样时，紧凑卡上多显示一个「题库第 k 题」——和答题卡上的数字对得上 */
+  number?: number
   q: BankQuestion
   /** 选项显示顺序（原 options 下标数组） */
   optionOrder: number[]
@@ -102,7 +104,7 @@ watch(() => [props.q.title, props.q.analysis, showAnswer.value], () => nextTick(
 <template>
   <article ref="root" :class="[compact ? 'qz-mini' : 'qz-card', { 'qz-beishu': locked }]">
     <div class="qz-meta">
-      <span v-if="compact" class="qz-no">第 {{ index + 1 }} 题</span>
+      <span v-if="compact" class="qz-no">第 {{ index + 1 }} 题<template v-if="number && number !== index + 1"> · 题库第 {{ number }} 题</template></span>
       <span class="c-chip">{{ TYPE_LABEL[q.type] }}</span>
       <span v-if="verdict" class="qz-verdict" :class="verdict">
         <svg class="c-icon" aria-hidden="true"><use :href="verdict === 'ok' ? '#i-check' : '#i-close'" /></svg>
@@ -142,7 +144,8 @@ watch(() => [props.q.title, props.q.analysis, showAnswer.value], () => nextTick(
     <!-- 简答 -->
     <textarea v-else class="qz-input" :value="modelValue" :disabled="locked || revealed" rows="3" placeholder="写下你的答案" @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)" />
 
-    <div v-if="!compact" class="qz-card-actions">
+    <!-- 「显示答案 / 加入错题」：全局模式的紧凑卡也要有（2026-12-30 用户要求；设计稿里紧凑卡没放，导致全局模式下没法看答案、没法加错题） -->
+    <div class="qz-card-actions">
       <button class="c-btn c-btn-line c-btn-sm" type="button" :aria-pressed="revealed" :disabled="locked" @click="emit('reveal')">{{ revealed ? '隐藏答案' : '显示答案' }}</button>
       <button class="c-btn c-btn-line c-btn-sm" :class="{ 'qz-wrong-on': wrong }" type="button" @click="emit('toggleWrong')">{{ wrong ? '移出错题' : '加入错题' }}</button>
     </div>
