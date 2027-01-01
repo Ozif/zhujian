@@ -1,0 +1,7 @@
+# @description 本工程（桌面版 Tauri 壳）专用的 Rust 工具链。
+#   Tauri 的依赖（cargo-platform 0.3.5 起）要求 rustc ≥ 1.97；电脑上默认的 stable 还是 1.96.1。
+#   不动全局默认版本：在这个目录里跑 cargo 时 rustup 会自动选用下面这个版本（首次会自动下载安装）。
+#   以后依赖又要求新版本时，改这里的版本号即可
+[toolchain]
+channel = "1.101.0"
+profile = "minimal"

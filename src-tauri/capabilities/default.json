@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "主窗口的权限：题库与图片文件只许读写 App 数据目录；外链只许用系统默认程序打开 http / https / mailto / tel 地址",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "fs:default",
+    "fs:allow-app-write-recursive"
+  ]
+}

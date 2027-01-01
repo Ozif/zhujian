@@ -188,6 +188,8 @@
 | 公式不渲染 / 显示源码 | `app/utils/text.ts` 的 `withMath()` → `QuestionCard.vue` / `ReciteCard.vue` 里挂载后的 KaTeX 调用 → `app.css` 的 KaTeX 一节 |
 | 题目图片不显示 | `server/api/media/[id]/[...path].get.ts`；图片要放在 `data/quiz/img/` 或 `data/recite/img/` 下 |
 | 答题进度 / 错题本 / 答题记录丢了或不回填 | `app/composables/useQuizSession.ts`（答题记录每答一题写进 `progress[题号].answer`，进页面时回填；答题卡弹窗底栏的「清除答题记录」只删 `answer` / `correct`，不动错题标记）；存储键 `zhujian.serverProgress.quiz`（网站的服务器题库；App 也沿用这个键名，经本机存储层落盘）、`zhujian.localProgress.quiz`（网站导入的本地题库）、`zhujian.lastBank.quiz.{科目}` |
+| 新题库第一次打开时点「加入错题」按钮文字不变、答题卡「已答」数不更新（已有答题记录的题库却正常） | `app/pages/quiz/[subject].vue` 的 `progressRef`：**computed 里只能读**，进度桶由 `ensureServerProgress()` 在切库 / 存档换新时建好。原来写成 `serverProgress.value[bankId.value] ??= {}`，等于在 computed 求值时改自己依赖的数据，Vue 3.5 的依赖链从第二次写入起就不再通知订阅者（2027-01-02 用户在 App 上报告，桌面版复测时抓到；只在题库第一次打开、需要建桶时触发，所以已有记录的题库复现不了） |
+| 错题模式下点「移出错题」后那道题还留在列表里、按钮变回「加入错题」、计数不变 | `app/composables/useQuizSession.ts` 的 `toggleWrong`：错题模式下移出 / 加入后要立即重建本轮并停在原位置（2026-01-02 修复；之前的版本不重建，看起来像「移出了还在错题里」） |
 | 本轮题数不对 / 乱序抽到答过的题 / 「全部」模式下答过的题不见了 / 答题卡点题号没跳过去 | 都在 `useQuizSession.ts` 的 `buildRound(startIdx?)` 与 `jumpTo()`：限了题数（20 / 50 / 100 / 自定义）时顺序从第一道没答的题往后取、乱序只抽没答的；选「全部」时整库都进本轮（顺序从第 1 题开始，乱序整库打乱，答过的照样回填显示）；`QuizCountPicker.vue` 只管把数字写进 `settings.count`；`QuizAnswerSheet.vue` 点题号先让设置生效再跳 |
 | 本地题库串到另一个模式 / 丢失 | `app/composables/useLocalBank.ts`（注意 mode 参数要传 getter）；界面在 `LocalBankCard.vue`、`LocalBankModal.vue` |
 | `/quiz/local`、`/recite/local` 打开是空白 | 对应 `[subject].vue` 里 `bankId` 的初始值必须是 `'local'` |
@@ -211,6 +213,19 @@
 | 点 GitHub 外链没反应 / 在 App 里跳走了 | App 里外链必须带 `target="_blank"`（或 `rel="external"`），由 `app/plugins/app-init.client.ts` 拦截后交给系统浏览器。指向 GitHub 的入口：页脚、首页「更多」、底部导航的最后一项（App 里没有版本发布页，原发布入口也指向它）；地址只在 `app/utils/site-links.ts` 的 `REPO_URL` 定义一次，导航项在 `app/utils/app-nav.ts` |
 | 题库里带图片的题不显示图 | 导入时题图写进了 `banks/<题库id>-assets/`，正文里的路径是 `Capacitor.convertFileSrc()` 换过的地址（`app/utils/app-storage.ts` 的 `writeBinary`）；第三方图床的完整 `http(s)://` 地址原样保留，要联网才看得到 |
 | 网站里打开 `/app/banks` 被送回首页 | 本来就该这样：网站构建不带这两页（`nuxt.config.ts` 的 `pages:extend` 把 `/app/*` 从路由表里摘掉了，`routeRules` 再 302 回首页）。只有 `npm run build:app` 的产物里有这两个页面 |
+
+### 桌面版（Windows exe，Tauri）
+
+桌面版 = App 构建 + `src-tauri/` 的壳，页面逻辑与 App 完全相同，上面「App」一节的排查行大多照样适用。只有「依赖壳」的几处走自己的分支：
+
+| 现象 | 先看哪里 |
+|---|---|
+| 新建科目 / 导入报「写入本机文件失败：…」 | `app/utils/app-storage.ts` 的 `createTauriStorage()`（写 `%APPDATA%\codes.ozif.quiz.desktop\`）；提示里带的原因若是 `forbidden path` / `not allowed` 之类，是权限作用域没放行：`src-tauri/capabilities/default.json` 要有 `fs:default` + `fs:allow-app-write-recursive`（只放行 App 数据目录，别图省事开 `fs:scope-app-recursive` 以外的东西） |
+| 题库里带图片的题不显示图 | 桌面版的题图地址是 `convertFileSrc()` 生成的 `http://asset.localhost/…`（`app-storage.ts` 的 `writeBinary`）：`src-tauri/tauri.conf.json` 里 `app.security.assetProtocol.enable` 要为 true、scope 含 `$APPDATA` 与 `$APPDATA/**`；文件本身在 `%APPDATA%\codes.ozif.quiz.desktop\banks\<题库id>-assets\` |
+| 点 GitHub 外链没反应 / 在窗口里跳走了 | `app/plugins/app-init.client.ts` 的 `desktop` 分支（`@tauri-apps/plugin-opener` 的 `openUrl`）；能开哪些地址由 `opener:default` 决定（http / https / mailto / tel）。外链同样必须带 `target="_blank"` 或 `rel="external"` |
+| 编译报 `rustc x.y.z is not supported by the following package` | `src-tauri/rust-toolchain.toml` 钉的 Rust 版本低于依赖要求，改成要求的版本（rustup 会自动下载，不动全局默认的 stable） |
+| `tauri build` 卡在下载 NSIS / WiX | Tauri 从 GitHub 下载打包工具到 `%LOCALAPPDATA%\tauri\`，网络不通就挂住；挂代理或换网再试，装过一次就不用再下 |
+| 编译报找不到 MSVC / 链接器 `link.exe` | 需要 VS Build Tools 的「使用 C++ 的桌面开发」+ Windows SDK（本机在 `D:\AppFile\AppFile\VS\Microsoft Visual Studio\18\BuildTools`）；装好后重开终端再试 |
 
 ### 后台行为
 

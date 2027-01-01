@@ -2,7 +2,7 @@
 
 quiz 站重构：水墨竹简主题 + 科目中间页 + SQLite 索引 + 本地题库 + WebMCP。Nuxt 4 全栈项目，PC 与移动端共用一套路由与接口，组件按断点双形态。
 
-本分支（`main-app`）在网站之外多了一种 **App 形态**：用 Capacitor 把同一套前端打成 Android App，本地为主、远程为辅——题库存本机、按科目管理（不受浏览器 5MB 限制），从用户添加的服务器 / 本地文件 / 粘贴的 JSON 导入，首页公告聚合所有服务器的。详见下面 [App 形态（Capacitor）](#app-形态capacitor)。网站构建不受影响（`npm run build` 产物与 `main` 分支一致）。
+本分支（`main-exe`，基于 `main-app`）在网站之外多了两种 **App 形态**：用 Capacitor 把同一套前端打成 Android App，本地为主、远程为辅——题库存本机、按科目管理（不受浏览器 5MB 限制），从用户添加的服务器 / 本地文件 / 粘贴的 JSON 导入，首页公告聚合所有服务器的。详见下面 [App 形态（Capacitor）](#app-形态capacitor)。**再用 Tauri 把同一份 App 构建产物打成 Windows 桌面版（exe）**，功能与 App 版一致，详见 [桌面版形态（Tauri，Windows exe）](#桌面版形态tauriwindows-exe)。网站构建不受影响（`npm run build` 产物与 `main` 分支一致）。
 
 ## 从哪开始看
 
@@ -48,6 +48,9 @@ npm run build:app                            # App 构建（纯 SPA）→ .outpu
 uv run --no-project --with pillow python scripts/make-app-icons.py   # 换 App 图标 / 启动画面时重新生成（改字改色先动脚本顶部参数）
 npm run preview:app -- [port]                # 在电脑浏览器里预览 App 构建（默认 3222），不装手机就能验 App 页面
 npm run cap:sync                             # 把 App 构建产物同步进 android/ 工程（改了原生插件或 capacitor.config.ts 也要跑）
+npm run build:exe:portable                   # 出 Windows 免安装 exe（单个文件，双击即用）→ src-tauri/target/release/zhujian.exe
+npm run build:exe                            # 出 Windows 安装包（NSIS 向导，装到当前用户）→ src-tauri/target/release/bundle/nsis/
+npx tauri icon src-tauri/app-icon.png        # 换桌面版图标时重新生成全套（源图由 make-app-icons.py --desktop-only 画）
 ```
 
 ## App 形态（Capacitor）
@@ -221,6 +224,54 @@ npm run preview:app
 9. **跨域密钥中间件第一次上线，网页后台所有写操作 401**（2026-12-30，服务器 AI 实证的 P0）：线上 nginx 是 `proxy_set_header Host $host:$server_port`，Node 收到的 `Host` 是 `quiz.ozif.codes:443`，浏览器的 `Origin` 里却是 `quiz.ozif.codes`（不带默认端口）；中间件用精确字符串比较 → 同源被误判成跨域。GET 不带 `Origin` 所以浏览、做题都正常，只有 POST / PUT / DELETE 挂——很容易误以为是后台登录坏了。止血：线上 nginx 改成 `$host`（只影响这个 vhost）；根治：中间件比较前规范化（`normalizeHost()`：去默认端口、转小写、`X-Forwarded-Host` 取第一个），本地用带端口的 `Host` 头做了修复前 401 / 修复后 200 的对照。**教训**：① 同源判断这种事不要自己写精确比较，先把输入规范化；② 部署前的接口回归只测了「Host 不带端口」这一种写法，**反代的每一种真实写法（带端口、大小写、多级代理）都要进回归用例**；③ 幸好部署提示词里把「网页自己的 POST 不能 401」列成了最要紧的一条验证，上线当场就抓到了。
 10. **Vite 的 `?raw` 导入在 Nuxt 的服务端打包（Nitro）里不被识别**（2026-12-30，把示例题库搬进 `shared/samples/` 时踩到）：`import text from 'x.json?raw'` 在客户端构建没问题，`npm run build` 到「Bundling nitro」时报 `Could not load …x.json?raw … ENOENT`——Nitro 用自己的 rollup 再打一遍服务端代码，不认 Vite 的查询串后缀。凡是前后端共用的组件，读 `shared/` 下的 JSON 就用普通 `import`（拿到对象）再 `JSON.stringify(…, null, 2)` 成文本。
 
+## 桌面版形态（Tauri，Windows exe）
+
+本分支（`main-exe`，基于 `main-app`）在网站与 Android App 之外再多一种 **桌面版**：用 [Tauri 2](https://v2.tauri.app/) 把**同一份 App 构建产物**（`.output/public`）装进一个 WebView2 窗口，打成 Windows 可执行文件。功能与 App 版一致——题库按科目存在本机、从服务器 / 本地文件 / 粘贴 JSON 导入、答题记录与答题卡、错题本、服务器管理与公告聚合；和 App 一样没有网站专属的知识点页、管理后台、发布页。
+
+**不新增第三种构建**：桌面版和手机版共用 `npm run build:app` 的产物，运行时按壳自动选实现（判断与文件存储都在 `app/utils/app-storage.ts`，外链在 `app/plugins/app-init.client.ts`）：
+
+| 环境 | 怎么判断 | 题库 / 图片存哪 | 外链怎么打开 |
+|---|---|---|---|
+| 桌面壳（Tauri） | `isTauriShell()`（官方 `isTauri()`） | `%APPDATA%\codes.ozif.quiz.desktop\`（`@tauri-apps/plugin-fs`） | `@tauri-apps/plugin-opener` 的 `openUrl` |
+| 手机原生壳（Capacitor） | `isNativeApp()`（`window.__ZJ_NATIVE__`） | Android `files/`（`@capacitor/filesystem`） | `@capacitor/browser` |
+| 普通浏览器（预览 App 构建） | 都不是 | localStorage 模拟 | 浏览器自己 |
+
+三种壳的目录布局完全一样（`banks/index.json`、`banks/<题库id>`、`banks/<题库id>-assets/`），题图地址在桌面版是 Tauri 资源协议（`http://asset.localhost/…`，相当于手机版的 `convertFileSrc`）。服务器列表、答题进度、上次题库这些小数据仍走 localStorage（WebView2 的落在 `%LOCALAPPDATA%\codes.ozif.quiz.desktop\EBWebView\`）。服务端不用改：跨域密钥中间件本来就用 `Access-Control-Allow-Origin: *`，`http://tauri.localhost` 这个来源照样能连。
+
+### 工程结构（`src-tauri/`）
+
+- `Cargo.toml` / `src/main.rs`：Rust 壳，只挂两个插件（fs、opener），**没有任何业务命令**——所有逻辑都在前端，与手机版共用
+- `tauri.conf.json`：窗口（1200×800，最小 900×640）、图标、安装包（NSIS，装到当前用户、不要管理员）、`frontendDist` 指向 `../.output/public`、资源协议（题图显示用）
+- `capabilities/default.json`：前端能调哪些插件命令——文件只许读写 App 数据目录（`fs:default` + `fs:allow-app-write-recursive`）、外链只许 http / https / mailto / tel（`opener:default`）
+- `rust-toolchain.toml`：本工程专用的 Rust 版本（1.101.0）。电脑默认的 stable 是 1.96.1，Tauri 的依赖（`cargo-platform` 0.3.5 起）要求 ≥ 1.97；在这个目录里跑 cargo 时 rustup 自动选它，**不动全局默认版本**
+- `app-icon.png`：图标源图（1024，纸底方印「竹」，与手机版同一套脚本生成）；`icons/` 由 `npx tauri icon` 生成（入库）；`target/`（编译产物，几个 GB）与 `gen/schemas/` 不入库
+
+### 出 exe
+
+**前置环境**（本机已齐）：Rust（rustup 管，`src-tauri/rust-toolchain.toml` 会自动下载 1.101.0）、MSVC 生成工具（VS Build Tools 的「使用 C++ 的桌面开发」，本机在 `D:\AppFile\AppFile\VS\Microsoft Visual Studio\18\BuildTools`）、Windows SDK（10.0.26100）、WebView2 运行时（Win11 自带）。打安装包时 Tauri 会自动把 NSIS 下载到 `%LOCALAPPDATA%\tauri\`（首次要能访问 GitHub）。
+
+```bat
+cd /d D:\27960\Desktop\file\作业\复习\v2-exe
+npm ci
+npm run build:exe:portable     rem 免安装：单个 exe，双击即用
+npm run build:exe              rem 安装包：NSIS 向导，装到当前用户下（不要管理员）
+```
+
+两条命令都会先跑 `npm run build:app`（`tauri.conf.json` 的 `beforeBuildCommand`），再编译 Rust（首次要下载依赖并全量编译，本机实测 2 分 10 秒；之后每次约 1 分钟，因为前端产物变了会重新嵌入）。产物：
+
+- 免安装：`src-tauri\target\release\zhujian.exe` → 拷到 `release\zhujian-exe-<版本号>-portable.exe`
+- 安装包：`src-tauri\target\release\bundle\nsis\` 下 → 拷到 `release\zhujian-exe-<版本号>-setup.exe`
+
+- **版本号三处同号**：`package.json`、`android/app/build.gradle`（手机）、`src-tauri/Cargo.toml`（桌面）。当前 **0.2.3**（与手机版 0.2.3 / versionCode 203 同一批代码，都带「加入错题」修复）。最新出好的包（2027-01-02，`release/` 不入库）：免安装 `zhujian-exe-0.2.3-portable.exe`（14,113,280 字节，sha256 `dca9969282a6389090a04e20d6c17c10569ae4cba08cd7c357a3e1dc1ec2cb7d`）、安装包 `zhujian-exe-0.2.3-setup.exe`（5,696,503 字节，sha256 `24a31437eb3c981b715055dde2226a88ca1aa975c8220335726ea2e7f42721b7`，NSIS 打出的原文件名是 `竹简学习台_0.2.3_x64-setup.exe`）。免安装包验过：启动、新建科目落盘、粘贴 JSON 导入、从本地网站服务（3111 + App 密钥）测试连接 / 整科下载 5 套题库落盘、答题 / 显示答案 / 加入错题 / 错题模式 / 答题记录回填、整页跳转前端路由、外链放行；图片链路单独验的（本地数据里没有真正带图的题库）：fs 写入 → `http://asset.localhost/…` 读取 200 `image/png` → `<img>` 能解码，越界路径 403。安装包只核对了版本信息（0.2.2 / 竹简学习台），**没有实际跑安装向导**。
+- 可执行文件名叫 `zhujian.exe`（Cargo 包名，故意用 ASCII，省得路径 / 工具链对中文文件名找茬）；窗口标题、开始菜单、安装目录显示的是「竹简学习台」（`productName`）。应用标识 `codes.ozif.quiz.desktop`（安装后不可改）。
+- 出完包怎么核对：右键 exe → 属性 → 详细信息，看文件版本 / 产品名称 / 图标。
+- **图标换了**：`uv run --no-project --with pillow python scripts\make-app-icons.py --desktop-only` 重新画 `src-tauri\app-icon.png`，再 `npx tauri icon src-tauri\app-icon.png`（会连带生成 `icons\android`、`icons\ios`，桌面版用不到，可删）。
+- **没有代码签名**：Windows SmartScreen 第一次运行会提示「Windows 已保护你的电脑」，点「更多信息 → 仍要运行」即可；正式分发前再考虑证书。
+
+### 在电脑上验桌面版
+
+免安装 exe 双击就能开。要看控制台 / 网络：启动前给进程设环境变量 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`，再用 Edge / Chrome 打开 `edge://inspect`（或任何 CDP 客户端连 `http://127.0.0.1:9333`）就能像调试网页一样调试它。数据落在 `%APPDATA%\codes.ozif.quiz.desktop\banks\`，可以直接看文件有没有写出来。
+
 ## 本地启动与局域网访问
 
 电脑与手机连**同一个 Wi-Fi**，服务监听 `0.0.0.0`，手机用电脑的局域网 IP 访问。
@@ -294,6 +345,7 @@ scripts/      migrate.ts（建库）· gen-design-css.mjs（生成样式）· ch
 data/         运行时数据（index.db、题库 JSON、知识点 PDF、安装包、会话密钥）
 public/       guofeng.js（设计稿运行时）· img/（背景图 + 图标源）· .well-known/webmcp.md
 android/      App 的 Android 工程（Capacitor 生成，出 APK 用）；构建产物与 local.properties 不入库
+src-tauri/    桌面版的 Tauri 壳：Cargo.toml / src/main.rs（只挂 fs 与 opener 两个插件）· tauri.conf.json（窗口 / 图标 / 安装包）· capabilities/（权限）· rust-toolchain.toml（专用 Rust 版本）· icons/；target/ 不入库
 根目录        nuxt.config.ts（网站 / App 两种构建共用）· capacitor.config.ts（App 打包参数）· .env.example
 ```
 

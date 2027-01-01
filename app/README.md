@@ -61,9 +61,10 @@ Nuxt 自动导入 `utils/` 下的导出，页面里直接写函数名。
 | `site-links.ts` | `REPO_URL` | GitHub 仓库地址，全站只有这一处定义：首页 hero 的「GitHub」、底部导航与页脚的「GitHub」、App 里替代版本发布页的入口都指向它。网站与 App 两个分支共用同一个文件，换地址只改这里 |
 | | `isNavCurrent(to, path)` | 某个导航项在当前路径下算不算「当前页」（答题 / 背诵 / 知识点页都让「学习」高亮） |
 | | `getPageName(path)` | 按路径推算页面名（手机页头中间显示的那个字） |
-| `app-storage.ts` | `getAppStorage()` | **App 的本地文件存储**，两套实现按运行环境自动选：原生壳里用 Capacitor Filesystem 写 `Directory.Data`（App 私有目录，随卸载删除；**不需要任何存储权限**，只有写公共目录 `Documents` / `ExternalStorage` 才要申请）；不在原生壳里（电脑浏览器预览）降级为 localStorage 模拟（前缀 `zhujian.appfs:`，只求逻辑一致、仍是 5MB）。返回 `{ readText, writeText, writeBinary, remove, list }`；`writeBinary(path, base64)` 写图片并返回能直接给 `<img>` 的地址（原生的 `file://` 要经 `Capacitor.convertFileSrc` 换过才能在 WebView 里显示）；`remove` 连同同名的 `-assets` 图片目录一起删。写文件一律带 `recursive: true`（父目录不存在时自动建；插件默认是 false——2026-12-30 真机「新建科目」报「写入本机文件失败」的真因）。失败一律返回 `Error`，提示里带插件给的原因和错误码（真机上看不了控制台，只能靠提示文字带出来） |
+| `app-storage.ts` | `getAppStorage()` | **App 的本地文件存储**，三套实现按运行环境自动选（桌面壳 → 手机原生壳 → 浏览器）：桌面壳（Tauri，2027-01-02 加）用 `@tauri-apps/plugin-fs` 写 App 数据目录 `%APPDATA%\codes.ozif.quiz.desktop\`（权限只放行这个目录，见 `src-tauri/capabilities/default.json`；图片地址用 `convertFileSrc` 换成 `http://asset.localhost/…`）；手机原生壳里用 Capacitor Filesystem 写 `Directory.Data`（App 私有目录，随卸载删除；**不需要任何存储权限**，只有写公共目录 `Documents` / `ExternalStorage` 才要申请）；都不是（电脑浏览器预览）降级为 localStorage 模拟（前缀 `zhujian.appfs:`，只求逻辑一致、仍是 5MB）。返回 `{ readText, writeText, writeBinary, remove, list }`；`writeBinary(path, base64)` 写图片并返回能直接给 `<img>` 的地址；`remove` 连同同名的 `-assets` 图片目录一起删。写文件前先把父目录建好（两家插件都不会自动建——2026-12-30 真机「新建科目」报「写入本机文件失败」的真因）。失败一律返回 `Error`，提示里带插件给的原因（真机上看不了控制台，只能靠提示文字带出来） |
 | | `makeLocalId(prefix)` | 生成本机 id（题库 / 科目 / 服务器用） |
-| | `isNativeApp()` | 是否跑在原生壳里（看 `window.__ZJ_NATIVE__`，由 `plugins/app-init.client.ts` 打上标记） |
+| | `isNativeApp()` | 是否跑在手机原生壳里（看 `window.__ZJ_NATIVE__`，由 `plugins/app-init.client.ts` 打上标记） |
+| | `isTauriShell()` | 是否跑在桌面壳里（官方 `isTauri()`，异步——`@tauri-apps/api` 是动态引入的，网站构建不会把它打进产物） |
 
 ### `types/` — 类型声明
 

@@ -149,6 +149,8 @@ uv run --no-project --with pillow python scripts/make-app-icons.py
 
 生成 Android App 的全套启动器图标与启动画面，**全部覆盖写到 `android/app/src/main/res/`**（都是生成物，**不要手改**，改了下次生成就没了）。风格沿用 uni-app 版 App 的图标——纸色渐变底 + 朱红圆角方印 + 白色楷体字，那一版印的是「简」，2026-12-30 用户要求换成「竹」、其余保持差不多；颜色和比例都是从旧版 192×192 图上量出来的。
 
+桌面版（`src-tauri/`）的图标源图也由它画：加 `--desktop-only` 只输出一张 1024×1024 的 `src-tauri/app-icon.png`（纸底方印，与传统图标同一布局），不碰 Android 资源；再 `npx tauri icon src-tauri/app-icon.png` 生成 `src-tauri/icons/` 全套（ico / 各尺寸 png）。
+
 | 产物 | 位置（都在 `android/app/src/main/res/` 下） | 规格 |
 |---|---|---|
 | 传统图标 | `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | 48dp；纸色渐变铺满，印章占 72% |

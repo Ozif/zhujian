@@ -3,10 +3,13 @@
 # 2026-12-30 用户要求换成「竹」字、其余保持差不多。
 # 用法（在仓库根目录执行。Python 只经 uv 运行，Pillow 临时装进 uv 的缓存，不碰全局环境）：
 #   uv run --no-project --with pillow python scripts/make-app-icons.py
+#   只生成桌面版（Tauri）的图标源图 src-tauri/app-icon.png、不动 Android 资源：
+#   uv run --no-project --with pillow python scripts/make-app-icons.py --desktop-only
 # 改字、改颜色只动下面「参数」一节，重跑一遍就会覆盖 android/app/src/main/res 下的全部图标与启动画面。
 # @see ../android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml（自适应图标怎样拼前景层与背景色）
-#      ../README.md（App 形态说明）
+#      ../README.md（App 形态说明）、../src-tauri/（桌面版；app-icon.png 再经 `npx tauri icon` 生成全套 ico / png）
 
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -42,6 +45,8 @@ LEGACY_ICON_DP = 48
 
 # 启动画面里印章的边长占画面短边的比例
 SPLASH_SEAL_RATIO = 0.30
+# 桌面版（Windows exe）图标源图的边长：`npx tauri icon` 从这一张图缩出全套尺寸，所以要给足够大的
+DESKTOP_ICON_PX = 1024
 
 # 先按这个倍数画，再缩小到目标尺寸：圆角和笔画边缘才平滑
 SS = 4
@@ -175,6 +180,12 @@ def write_background_color():
 
 
 def main():
+    # --desktop-only：只画桌面版的图标源图（纸底方印，与传统图标同一布局），不碰 Android 那一套
+    if '--desktop-only' in sys.argv:
+        print('生成桌面版图标源图：')
+        save(make_icon(DESKTOP_ICON_PX, SEAL_RATIO_LEGACY, 'square'), ROOT / 'src-tauri' / 'app-icon.png')
+        return
+
     print('生成启动器图标：')
     for name, density in DENSITIES.items():
         folder = RES / f'mipmap-{name}'

@@ -1,9 +1,11 @@
 // @description 竹简学习台 2.0 站点配置：SEO / sitemap / 预渲染 + 水墨主题属性 + better-sqlite3 原生模块外置
-// @see ../quiz-v2-目录树.md（结构真源）、capacitor.config.ts（App 形态）
+// @see ../quiz-v2-目录树.md（结构真源）、capacitor.config.ts（App 形态）、src-tauri/tauri.conf.json（桌面版形态）
 // 同一仓库的两种构建（2026-12-29 App 改造）：
 //   - 网站（默认）：npm run build → SSR 全栈（server/ 接口 + SQLite + sitemap + 预渲染）
 //   - App（Capacitor）：npm run build:app → BUILD_TARGET=app，纯前端 SPA（无服务端），
 //     页面数据在运行时从「用户添加的服务器」拉取，产物 .output/public 即 Capacitor 的 webDir。
+//     桌面版（Tauri，2027-01-02 加）直接复用这一份产物（src-tauri/tauri.conf.json 的 frontendDist 也指向 .output/public），
+//     文件存储与外链在运行时按壳自动选（Tauri / Capacitor / 浏览器），不需要第三种构建。
 //     不用第二份配置文件的原因：@nuxt/cli 的 -c 指定另一个配置时 nitro 会把配置文件路径当目录 mkdir（ENOTDIR），踩过。
 // 站内禁止收录的地址统一加这个响应头。页面里的 <meta name="robots" content="noindex"> 是第一道，这里兜底：
 // 没有 <meta> 的响应（接口返回的 JSON、重定向响应、CSR 应用壳）也带着 noindex，搜索引擎不会把它们当成可收录的页面

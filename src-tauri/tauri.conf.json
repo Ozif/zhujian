@@ -1,0 +1,54 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "竹简学习台",
+  "identifier": "codes.ozif.quiz.desktop",
+  "build": {
+    "frontendDist": "../.output/public",
+    "beforeBuildCommand": "npm run build:app"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "竹简学习台",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 640,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPDATA", "$APPDATA/**"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Ozif",
+    "shortDescription": "竹简学习台桌面版",
+    "longDescription": "按科目答题、背诵与错题练习的桌面版；题库可从服务器或本地文件导入，数据保存在本机。",
+    "category": "Education",
+    "copyright": "© 2026 Ozif",
+    "homepage": "https://quiz.ozif.codes",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["SimpChinese", "English"]
+      }
+    }
+  }
+}
