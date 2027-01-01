@@ -15,9 +15,10 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // App 的版本号：versionCode 每出一个要发布 / 分发的包 +1（整数），versionName 是给人看的。
         // 200 = 第一个 Capacitor 包（0.2.0，2026-12-30 13:46）；201 = 底部导航加 GitHub + 示例题库换旧站示例（0.2.1，同日晚）；
-        // 202 = 练习模式加本轮题数 / 答题记录 / 答题卡弹窗，全局模式补操作按钮（0.2.2，2026-12-31）
-        versionCode 202
-        versionName "0.2.2"
+        // 202 = 练习模式加本轮题数 / 答题记录 / 答题卡弹窗，全局模式补操作按钮（0.2.2，2026-12-31）；
+        // 203 = 修「加入错题」按钮文字不更新（进度桶不在 computed 里建）+ 错题模式移出后重建本轮（0.2.3，2027-01-02）
+        versionCode 203
+        versionName "0.2.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

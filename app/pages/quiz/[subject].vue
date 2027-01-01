@@ -38,10 +38,29 @@ onMounted(() => {
   try {
     const raw = localStorage.getItem('zhujian.serverProgress.quiz')
     if (raw) serverProgress.value = JSON.parse(raw)
+    // 存档整份换过了：当前题库在新对象里可能还没有自己的桶，补建一次
+    ensureServerProgress()
   } catch { /* 损坏当作没有 */ }
 })
 function saveServer(): void {
   if (import.meta.client) localStorage.setItem('zhujian.serverProgress.quiz', JSON.stringify(serverProgress.value))
+}
+
+// 没选题库时 progressRef 的占位：没人会往里写（没题可答）
+const NO_PROGRESS: Record<string, QuestionProgress> = {}
+
+/**
+ * @description 保证当前题库在 serverProgress 里有自己的进度桶（没有就建一个空的）。
+ *   切库时与存档整份换掉时各调一次，必须发生在下面 progressRef 被读到之前。
+ *   为什么不直接写在 computed 里：原来 getter 写的是 `serverProgress.value[bankId.value] ??= {}`，等于在求值过程中
+ *   改自己依赖的响应式数据（触发自己），Vue 3.5 的依赖链会从第二次写入起不再通知订阅者——答题卡计数只在第一次作答时更新、
+ *   「加入错题」的按钮文字永远不变（2027-01-02 用户在 App 上报告，桌面版复测时抓到）。只有新题库第一次打开才会触发建桶这一步，
+ *   已有答题记录的题库在挂载时整份换进了新对象、getter 不走建桶，所以之前在预览里一直复现不了
+ */
+function ensureServerProgress(): void {
+  const id = bankId.value
+  if (!id || id === 'local') return
+  serverProgress.value[id] ??= {}
 }
 
 // ---- 当前题库正文 ----
@@ -89,10 +108,10 @@ async function loadBank(id: string): Promise<void> {
   }
 }
 
-// 进度：本地题库用 useLocalBank 的；服务端题库按 bankId 分桶
+// 进度：本地题库用 useLocalBank 的；服务端题库按 bankId 分桶。这里只读不写（桶由 ensureServerProgress 建，见上面的说明）
 const progressRef = computed<Record<string, QuestionProgress>>(() => {
   if (bankId.value === 'local') return localProgress.value
-  return (serverProgress.value[bankId.value] ??= {})
+  return serverProgress.value[bankId.value] ?? NO_PROGRESS
 })
 function saveProgress(): void {
   if (bankId.value === 'local') saveLocal()
@@ -111,6 +130,8 @@ watch(banks, (list) => {
 // 切库 → 加载 → 应用设置重建 round（显式链，不靠 watch length）；immediate 是为了本地路由：它的 bankId 一开始就有值
 watch(bankId, async (id) => {
   if (!id) return
+  // 先给新题库把进度桶建好，再去读 progressRef
+  ensureServerProgress()
   await loadBank(id)
   session.applySettings()
 }, { immediate: true })

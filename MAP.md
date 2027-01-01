@@ -188,6 +188,8 @@
 | 公式不渲染 / 显示源码 | `app/utils/text.ts` 的 `withMath()` → `QuestionCard.vue` / `ReciteCard.vue` 里挂载后的 KaTeX 调用 → `app.css` 的 KaTeX 一节 |
 | 题目图片不显示 | `server/api/media/[id]/[...path].get.ts`；图片要放在 `data/quiz/img/` 或 `data/recite/img/` 下 |
 | 答题进度 / 错题本 / 答题记录丢了或不回填 | `app/composables/useQuizSession.ts`（答题记录每答一题写进 `progress[题号].answer`，进页面时回填；答题卡弹窗底栏的「清除答题记录」只删 `answer` / `correct`，不动错题标记）；存储键 `zhujian.serverProgress.quiz`（网站的服务器题库；App 也沿用这个键名，经本机存储层落盘）、`zhujian.localProgress.quiz`（网站导入的本地题库）、`zhujian.lastBank.quiz.{科目}` |
+| 新题库第一次打开时点「加入错题」按钮文字不变、答题卡「已答」数不更新（已有答题记录的题库却正常） | `app/pages/quiz/[subject].vue` 的 `progressRef`：**computed 里只能读**，进度桶由 `ensureServerProgress()` 在切库 / 存档换新时建好。原来写成 `serverProgress.value[bankId.value] ??= {}`，等于在 computed 求值时改自己依赖的数据，Vue 3.5 的依赖链从第二次写入起就不再通知订阅者（2027-01-02 用户在 App 上报告，桌面版复测时抓到；只在题库第一次打开、需要建桶时触发，所以已有记录的题库复现不了） |
+| 错题模式下点「移出错题」后那道题还留在列表里、按钮变回「加入错题」、计数不变 | `app/composables/useQuizSession.ts` 的 `toggleWrong`：错题模式下移出 / 加入后要立即重建本轮并停在原位置（2026-01-02 修复；之前的版本不重建，看起来像「移出了还在错题里」） |
 | 本轮题数不对 / 乱序抽到答过的题 / 「全部」模式下答过的题不见了 / 答题卡点题号没跳过去 | 都在 `useQuizSession.ts` 的 `buildRound(startIdx?)` 与 `jumpTo()`：限了题数（20 / 50 / 100 / 自定义）时顺序从第一道没答的题往后取、乱序只抽没答的；选「全部」时整库都进本轮（顺序从第 1 题开始，乱序整库打乱，答过的照样回填显示）；`QuizCountPicker.vue` 只管把数字写进 `settings.count`；`QuizAnswerSheet.vue` 点题号先让设置生效再跳 |
 | 本地题库串到另一个模式 / 丢失 | `app/composables/useLocalBank.ts`（注意 mode 参数要传 getter）；界面在 `LocalBankCard.vue`、`LocalBankModal.vue` |
 | `/quiz/local`、`/recite/local` 打开是空白 | 对应 `[subject].vue` 里 `bankId` 的初始值必须是 `'local'` |

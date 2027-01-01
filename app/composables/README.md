@@ -70,6 +70,7 @@ useQuizSession(
 - 三种模式：`practice` 练习 / `wrong` 错题 / `recite` 背题；两种显示：`single` 逐题 / `all` 全局。
 - 判分规则在 `judge(q, userAnswer)`：返回 `true` / `false`，未作答返回 `null`。多选要求完全一致；填空按每个空比对。
 - **「显示答案」时如果答错，自动加入错题本**；背题模式下答案始终展示（`toggleReveal` 返回 `'recite'` 提示页面弹 toast）。逐题卡和全局模式的紧凑卡都有这两颗按钮（2026-12-30 用户要求补上紧凑卡的）。
+- **手动加入 / 移出错题本**：`toggleWrong(idx)`，按钮文字由页面读 `session.wrongSet` 决定。**错题模式下移出后立即重建本轮、尽量停在原位置**（2026-01-02 修：之前不重建，被移出的题还留在列表里、按钮变回「加入错题」、计数也不变，看起来像「移出了还在错题里」——用户在 App 上报告的错题按钮问题，复测时抓到的）。
 - 进度怎么存由页面决定（服务端题库存 `zhujian.serverProgress.quiz`，本地题库交给 `useLocalBank`，App 存本机），本函数只管调 `saveProgress()`。
 - **答题记录（2026-12-30）**：每答一题就把作答写进 `progress[题号].answer`（选择 / 填空 / 简答都记），下次进入或刷新自动回填；清空输入框则删掉这条记录。`progress[题号].correct` 记揭示答案时判的对错。`clearAnswers()` 只删 `answer` / `correct`，错题标记 `wrong` 保留。
 - **本轮题数（2026-12-30，只在练习模式生效）**：`settings.count` 是 `'all'` 或一个正整数（20 / 50 / 100 / 自定义）。
