@@ -268,13 +268,25 @@ export function useQuizSession(
     saveProgress()
   }
 
-  /** 手动加入 / 移出错题本；返回新状态 */
+  /**
+   * @description 手动加入 / 移出错题本；返回新状态（true = 现在在错题本里）。
+   *   错题模式下本轮就是错题列表，移出后要立刻重建本轮——否则那道题还留在页面上（按钮变成「加入错题」、计数也不变），
+   *   看起来像「移出了还在错题里」（2027-01-02 用户在 App 上报告的错题按钮问题，复测时抓到的）
+   * @param idx 题库下标
+   * @returns 操作后这道题在不在错题本里
+   */
   function toggleWrong(idx: number): boolean {
     const key = String(idx)
     const prev = progress.value[key] ?? {}
     const next = !prev.wrong
     progress.value[key] = { ...prev, wrong: next }
     saveProgress()
+    if (applied.value.mode === 'wrong') {
+      // 尽量停在原来的位置：移出后由下一道错题补上来，而不是跳回第一题
+      const pos = current.value
+      buildRound()
+      current.value = Math.min(pos, Math.max(0, round.value.length - 1))
+    }
     return next
   }
 
